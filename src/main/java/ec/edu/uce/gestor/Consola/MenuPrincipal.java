@@ -82,7 +82,7 @@ public class MenuPrincipal {
             }
 
             System.out.println("\n================================================");
-            System.out.println("      GESTOR DE CONTENIDO Y VALORACIONES        ");
+            System.out.println("      GESTOR DE LECTURA Y ENTRETENIMIENTO        ");
             System.out.println("             MENÚ PRINCIPAL - NIVEL 0           ");
             System.out.println(" Rol / Estado: " + rolActual);
             System.out.println("================================================");

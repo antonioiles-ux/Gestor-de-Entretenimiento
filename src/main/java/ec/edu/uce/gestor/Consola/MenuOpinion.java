@@ -122,7 +122,7 @@ public class MenuOpinion {
         for (Contenido c : MenuPrincipal.gestorGlobal.listarContenidos()) {
             for (Opinion op : c.listarOpiniones()) {
                 String autor = (op.getAutor() != null) ? op.getAutor().getNombreCompleto() : "Anónimo";
-                System.out.println(" Contenido: " + c.getTitulo() + " | Autor: " + autor + " | " + op);
+                System.out.println(" Contenido: " + c.getTitulo() + " | Usuario: " + autor + " | " + op);
                 hayOpiniones = true;
             }
         }
@@ -154,7 +154,7 @@ public class MenuOpinion {
             Opinion op = c.buscarOpinion(comentarioBuscar);
             if (op != null) {
                 if (op.getAutor() != null && !op.getAutor().equals(MenuPrincipal.usuarioActivo)) {
-                    System.out.println("[ACCESO DENEGADO]: Solo el autor puede editar esta opinión.");
+                    System.out.println("[ACCESO DENEGADO]: Solo el usuario puede editar esta opinión.");
                     return;
                 }
 

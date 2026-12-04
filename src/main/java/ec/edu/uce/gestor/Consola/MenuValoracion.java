@@ -82,7 +82,7 @@ public class MenuValoracion {
             contadorIdValoracion++;
             System.out.println("\n[VALORACIÓN CREADA]: Sobre -> " + contenidoSeleccionado.getTitulo());
             System.out.println(" -> " + nueva);
-            System.out.printf(" -> Promedio actual: %.1f/5.0%n", contenidoSeleccionado.calcularPromedioValoraciones());
+            System.out.printf(" -> Promedio actual: %.1f/5.0%n ", contenidoSeleccionado.calcularPromedioValoraciones());
         } else {
             System.out.println("\n[ERROR]: Ya has valorado este contenido anteriormente (usa la opción 4 para actualizar).");
         }
@@ -95,7 +95,7 @@ public class MenuValoracion {
         for (Contenido c : MenuPrincipal.gestorGlobal.listarContenidos()) {
             for (Valoracion v : c.listarValoraciones()) {
                 String autor = (v.getAutor() != null) ? v.getAutor().getNombreCompleto() : "Anónimo";
-                System.out.println(" Contenido: " + c.getTitulo() + " | Autor: " + autor + " | " + v);
+                System.out.println(" Contenido: " + c.getTitulo() + " | Usuario: " + autor + " | " + v);
                 hayValoraciones = true;
             }
         }
@@ -117,7 +117,7 @@ public class MenuValoracion {
         if (contenido.editarValoracion(autorActual, nuevaCalificacion, obtenerFechaActual())) {
             Valoracion actualizada = contenido.buscarValoracion(autorActual);
             System.out.println("\n[ACTUALIZACIÓN EXITOSA]: " + actualizada);
-            System.out.printf(" -> Nuevo promedio: %.1f/5.0%n", contenido.calcularPromedioValoraciones());
+            System.out.printf(" -> Nuevo promedio: %.1f/5.0%n ", contenido.calcularPromedioValoraciones());
         } else {
             System.out.println("[ERROR]: No se pudo actualizar la valoración.");
         }
