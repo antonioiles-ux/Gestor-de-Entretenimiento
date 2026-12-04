@@ -215,7 +215,9 @@ public class Contenido {
             return false;
         }
         if (cantidadValoraciones == valoraciones.length) {
-            valoraciones = Arrays.copyOf(valoraciones, valoraciones.length * 2);
+            Valoracion[] valoracionAux = valoraciones;
+            //valoraciones = new Valoracion[cantidadValoraciones];
+            valoraciones = Arrays.copyOf(valoracionAux, cantidadValoraciones + 1);
         }
         valoracion.setContenido(this); // vincula la valoración con el contenido dueño
         valoraciones[cantidadValoraciones] = valoracion;
@@ -226,6 +228,14 @@ public class Contenido {
     // LISTAR (copia para proteger el arreglo interno)
     public Valoracion[] listarValoraciones() {
         return Arrays.copyOf(valoraciones, cantidadValoraciones);
+    }
+
+    public String listar() {
+        String texto = "";
+        for (Valoracion val : valoraciones) {
+            texto += val + "\r\n";
+        }
+        return texto;
     }
 
     // BUSCAR por autor (nombre completo del usuario que hizo la valoración)
