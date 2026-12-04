@@ -145,6 +145,23 @@ public class Contenido {
         return this.genero.equalsIgnoreCase(otro.genero);
     }
 
+    //Metodo para que el usuario solo pueda opinar una ves sobre un contenido
+    private boolean existeOpinionUsuario(Usuario usuario) {
+
+        if (usuario == null) {
+            return false;
+        }
+
+        for (int i = 0; i < cantidadOpiniones; i++) {
+
+            if (opiniones[i].getAutor() != null && opiniones[i].getAutor().equals(usuario)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // =========================================================================
     // COMPOSICIÓN 1: GESTIÓN DE OPINIONES (Opinion[]), clave de negocio: comentario
     // =========================================================================
@@ -165,15 +182,27 @@ public class Contenido {
     /**
      * Guarda una nueva opinión dentro de este contenido.
      * Primero revisa que no venga vacía ni repetida; si el arreglo alcanzó su límite,
+     * Ademas verifica que que si ya existe una opinion no se pueda volver a ingresar otra usando el mismo metodo.
      * lo agranda en 1 posición usando Arrays.copyOf y enlaza la opinión con este contenido.
      */
     public boolean agregarOpinion(Opinion opinion) {
-        if (opinion == null || buscarIndiceOpinion(opinion.getComentario()) != -1) {
+
+        if (opinion == null) {
             return false;
         }
+
+        if (buscarIndiceOpinion(opinion.getComentario()) != -1) {
+            return false;
+        }
+
+        if (existeOpinionUsuario(opinion.getAutor())) {
+            return false;
+        }
+
         if (cantidadOpiniones == opiniones.length) {
             opiniones = Arrays.copyOf(opiniones, opiniones.length + 1);
         }
+
         opinion.setContenido(this);
         opiniones[cantidadOpiniones++] = opinion;
         return true;
