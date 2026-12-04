@@ -40,6 +40,38 @@ public class MenuContenido {
                     + ": " + c.getTitulo() + " (Autor: " + c.getAutor() + ")");
         }
     }
+    public static boolean coincideTipo(Contenido contenido, String tipo) {
+        if (contenido == null || tipo == null) {
+            return false;
+        }
+
+        String tipoBuscado = tipo.trim();
+
+        // Permite escribir Pelicula o Película.
+        if (tipoBuscado.equalsIgnoreCase("Pelicula")) {
+            tipoBuscado = "Película";
+        }
+
+        return obtenerEtiquetaTipo(contenido).equalsIgnoreCase(tipoBuscado);
+    }
+
+    public static boolean mostrarResumenContenidos(String tipo) {
+        boolean hayCoincidencias = false;
+        System.out.println("\n--- CONTENIDOS DISPONIBLES DE TIPO " + tipo + " ---");
+
+        for (Contenido c : MenuPrincipal.gestorGlobal.listarContenidos()) {
+            if (coincideTipo(c, tipo)) {
+                System.out.println(" [ID: " + c.getIdContenido() + "] " + obtenerEtiquetaTipo(c) + ": " + c.getTitulo() + " (Autor: " + c.getAutor() + ")");
+                hayCoincidencias = true;
+            }
+        }
+
+        if (!hayCoincidencias) {
+            System.out.println("[AVISO]: No hay contenidos de ese tipo para adjuntar.");
+        }
+
+        return hayCoincidencias;
+    }
 
     public static Contenido obtenerContenidoPorId(int id) {
         return MenuPrincipal.gestorGlobal.buscarContenido(id);

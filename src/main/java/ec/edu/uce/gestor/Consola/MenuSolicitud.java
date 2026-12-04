@@ -62,16 +62,28 @@ public class MenuSolicitud {
         } while (!valido);
 
         // AGREGACIÓN: Asociar un contenido real del catálogo si existen registrados
-        if (MenuContenido.hayContenidoRegistrado()) {
-            MenuContenido.mostrarResumenContenidos();
-            System.out.print("Ingrese el ID de un contenido para adjuntar (o 0 para omitir): ");
-            String idContTxt = sc.nextLine();
-            if (Validaciones.validarNumeros(idContTxt) && Integer.parseInt(idContTxt) > 0) {
-                Contenido c = MenuContenido.obtenerContenidoPorId(Integer.parseInt(idContTxt));
-                if (c != null) {
-                    nueva.agregarContenido(c);
+        String tipo = nueva.getTipoContenido();
+
+        if (MenuContenido.mostrarResumenContenidos(tipo)) {
+            boolean seleccionValida = false;
+            do {
+                System.out.print("Ingrese el ID de un contenido para adjuntar (o 0 para omitir): ");
+                String idContTxt = sc.nextLine().trim();
+                if (!Validaciones.validarNumeros(idContTxt)) {
+                    System.out.println("[ERROR]: Ingrese un ID numérico.");
+                    continue;
                 }
-            }
+                int idContenido = Integer.parseInt(idContTxt);
+                if (idContenido == 0) {
+                    break;
+                }
+                Contenido contenido = MenuContenido.obtenerContenidoPorId(idContenido);
+                if (MenuContenido.coincideTipo(contenido, tipo)) {
+                    seleccionValida = nueva.agregarContenido(contenido);
+                } else {
+                    System.out.println("[ERROR]: El ID debe corresponder a un contenido de tipo " + tipo + ".");
+                }
+            } while (!seleccionValida);
         }
 
         nueva.setIdSolicitud(contadorIdSolicitud);
