@@ -7,6 +7,10 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Scanner;
 
+/**
+ * Menú de consola para que el usuario califique contenidos del catálogo (1 a 5),
+ * consulte valoraciones, las actualice o las elimine.
+ */
 public class MenuValoracion {
 
     private static final SimpleDateFormat FORMATO_FECHA = new SimpleDateFormat("dd/MM/yyyy");
@@ -14,7 +18,7 @@ public class MenuValoracion {
 
     public static void mostrarMenu() {
         Scanner sc = new Scanner(System.in);
-        int opcion = -1;
+        int opcion;
 
         do {
             System.out.println("\n===(H4). GESTIONAR VALORACIONES ===");
@@ -23,24 +27,34 @@ public class MenuValoracion {
             System.out.println("3. Eliminar Valoración");
             System.out.println("4. Actualizar Valoración");
             System.out.println("0. Regresar");
-            System.out.print("Seleccione una opción: ");
 
-            String entrada = sc.nextLine();
-            if (!Validaciones.validarNumeros(entrada)) {
-                System.out.println("[ERROR]: Ingrese solo números.");
-                continue;
-            }
-            opcion = Integer.parseInt(entrada);
+            opcion = MenuPrincipal.leerNumero(sc, "Seleccione una opción: ");
 
             switch (opcion) {
-                case 1 -> crearValoracion(sc);
-                case 2 -> consultarValoracion();
-                case 3 -> eliminarValoracion(sc);
-                case 4 -> actualizarValoracion(sc);
-                case 0 -> System.out.println("Regresando al menú principal...");
-                default -> System.out.println("[ERROR]: Opción inválida.");
-            }
+                case 1:
+                    crearValoracion(sc);
+                    break;
 
+                case 2:
+                    consultarValoracion();
+                    break;
+
+                case 3:
+                    eliminarValoracion(sc);
+                    break;
+
+                case 4:
+                    actualizarValoracion(sc);
+                    break;
+
+                case 0:
+                    System.out.println("Regresando al menú principal...");
+                    break;
+
+                default:
+                    System.out.println("[ERROR]: Opción inválida.");
+                    break;
+            }
         } while (opcion != 0);
     }
 

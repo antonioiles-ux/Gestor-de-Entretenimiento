@@ -11,7 +11,8 @@ import ec.edu.uce.gestor.dominio.Usuario;
 import java.util.Date;
 
 /**
- * Clase de demostración directa (Test en consola) de POO, relaciones y CRUD con {@code Arrays.copyOf}.
+ * Prueba rápida en consola para demostrar herencia, polimorfismo, relaciones
+ * (composición, asociación y agregación) y el CRUD con redimensionamiento Arrays.copyOf.
  */
 public class Main {
 

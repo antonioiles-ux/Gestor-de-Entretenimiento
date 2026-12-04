@@ -4,9 +4,9 @@ import ec.edu.uce.gestor.Util.Validaciones;
 import java.util.Objects;
 
 /**
- * Opinión registrada sobre un {@link Contenido}.
- * <p>Mantiene <b>Asociación (1 a 1)</b> con el {@link Usuario} autor y el {@link Contenido} opinado,
- * y forma parte de una <b>Composición (1 a muchos)</b> dentro de {@link Contenido}.</p>
+ * Comentario escrito por un usuario sobre un contenido.
+ * Tiene Asociación 1 a 1 con el Usuario autor y con el Contenido opinado,
+ * y vive dentro de Contenido en un arreglo por Composición 1 a muchos.
  */
 public class Opinion {
     private int idOpinion;
