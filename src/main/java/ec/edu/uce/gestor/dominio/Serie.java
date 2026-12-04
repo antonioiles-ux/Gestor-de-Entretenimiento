@@ -3,6 +3,11 @@ package ec.edu.uce.gestor.dominio;
 import java.util.Objects;
 import java.util.Date;
 
+/**
+ * Representa una serie dentro del catálogo.
+ * <p>Hereda de {@link Contenido} y aplica <b>Polimorfismo / Sobreescritura</b> en {@link #calcularTiempoConsumo()}
+ * y <b>Sobrecarga</b> en {@link #calcularTiempoConsumo(int)}.</p>
+ */
 public class Serie extends Contenido {
     private int numeroTemporadas;
     private int numeroEpisodios;
@@ -46,13 +51,22 @@ public class Serie extends Contenido {
         return super.toString() + "Temporadas: " + this.getNumeroTemporadas() + ", Episodios: " + this.getNumeroEpisodios() + ", ";
     }
 
-    // --- POLIMORFISMO / SOBREESCRITURA (Heredado de Contenido) ---
+    /**
+     * Calcula el tiempo estimado de consumo asumiendo 45 minutos por episodio.
+     *
+     * @return minutos totales estimados
+     */
     @Override
     public int calcularTiempoConsumo() {
         return this.numeroEpisodios * 45;
     }
 
-    // --- SOBRECARGA DE MÉTODOS (incluye referencia de objeto) ---
+    /**
+     * Sobrecarga: calcula el tiempo de consumo según los minutos por episodio.
+     *
+     * @param minutosPorEpisodio duración promedio de cada episodio
+     * @return minutos totales o 0 si el valor no es positivo
+     */
     public int calcularTiempoConsumo(int minutosPorEpisodio) {
         if (minutosPorEpisodio <= 0) {
             return 0;

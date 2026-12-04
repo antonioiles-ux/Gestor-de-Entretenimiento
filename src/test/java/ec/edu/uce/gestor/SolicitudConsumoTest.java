@@ -198,5 +198,19 @@ public class SolicitudConsumoTest {
         assertFalse(solicitud.agregarContenido(libro2));
     }
 
+    @Test
+    void testBuscarYEditarContenidoPorPosicion() {
+        Libro libro1 = new Libro(1, "Clean Code", "Robert Martin", "Programacion", new Date(), 450, "Buenas practicas");
+        Libro libro2 = new Libro(2, "Effective Java", "Joshua Bloch", "Programacion", new Date(), 500, "Java avanzado");
+        solicitud.agregarContenido(libro1);
+
+        assertEquals(libro1, solicitud.buscarContenidoPorPosicion(0));
+        assertNull(solicitud.buscarContenidoPorPosicion(5));
+
+        assertTrue(solicitud.editarContenidoPorPosicion(0, libro2));
+        assertEquals(libro2, solicitud.buscarContenidoPorPosicion(0));
+        assertFalse(solicitud.editarContenidoPorPosicion(0, null));
+    }
+
 }
 

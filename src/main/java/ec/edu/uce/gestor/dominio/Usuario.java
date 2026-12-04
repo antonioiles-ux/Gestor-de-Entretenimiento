@@ -5,6 +5,11 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.Objects;
 
+/**
+ * Representa a un usuario registrado en el sistema.
+ * <p>Modela <b>Composición (1 a 1)</b> con {@link Cuenta} (creada y poseída por el usuario)
+ * y <b>Asociación (1 a muchos)</b> con {@link SolicitudConsumo} mediante un arreglo redimensionable con {@code Arrays.copyOf}.</p>
+ */
 public class Usuario {
 
     // =========================================================================
@@ -148,157 +153,177 @@ public class Usuario {
     // 5. CRUD DE SOLICITUDES DE CONSUMO (ASOCIACIÓN: SolicitudConsumo[])
     // =========================================================================
 
-    // CREAR
-    public boolean agregarSolicitud(SolicitudConsumo solicitud) {
-        if (solicitud == null || cantidadSolicitudes == solicitudes.length
-                || esSolicitudDuplicada(solicitud)) {
+    private boolean aplicarCambioEstado(SolicitudConsumo encontrada, String nuevoEstado) {
+        if (encontrada == null || nuevoEstado == null || nuevoEstado.isBlank()) {
             return false;
         }
-        solicitud.setSolicitante(this);
-        solicitudes[cantidadSolicitudes] = solicitud;
-        cantidadSolicitudes++;
+        if (encontrada.setEstado(nuevoEstado)) {
+            encontrada.setFechaSolicitud(new Date());
+            return true;
+        }
+        return false;
+    }
+
+    private boolean eliminarSolicitudEnPosicion(int pos) {
+        if (pos < 0 || pos >= cantidadSolicitudes) {
+            return false;
+        }
+        for (int j = pos; j < cantidadSolicitudes - 1; j++) {
+            solicitudes[j] = solicitudes[j + 1];
+        }
+        cantidadSolicitudes--;
+        solicitudes = Arrays.copyOf(solicitudes, cantidadSolicitudes);
         return true;
     }
 
-    // LISTAR (con Arrays.copyOf para evitar huecos null)
+    /**
+     * Agrega una solicitud al arreglo, redimensionándolo con {@code Arrays.copyOf} si está lleno.
+     *
+     * @param solicitud solicitud a registrar
+     * @return {@code true} si se agregó; {@code false} si es nula o duplicada
+     */
+    public boolean agregarSolicitud(SolicitudConsumo solicitud) {
+        if (solicitud == null || esSolicitudDuplicada(solicitud)) {
+            return false;
+        }
+        if (cantidadSolicitudes == solicitudes.length) {
+            solicitudes = Arrays.copyOf(solicitudes, solicitudes.length + 1);
+        }
+        solicitud.setSolicitante(this);
+        solicitudes[cantidadSolicitudes++] = solicitud;
+        return true;
+    }
+
+    /**
+     * Lista las solicitudes activas usando {@code Arrays.copyOf} para evitar huecos nulos.
+     *
+     * @return copia del arreglo de solicitudes
+     */
     public SolicitudConsumo[] listarSolicitudes() {
         return Arrays.copyOf(solicitudes, cantidadSolicitudes);
     }
 
-    // BUSCAR (por atributo natural: tipo de contenido)
+    /**
+     * Busca una solicitud por su tipo de contenido (atributo natural de negocio).
+     *
+     * @param tipoContenido tipo de contenido buscado
+     * @return solicitud encontrada o {@code null}
+     */
     public SolicitudConsumo buscarSolicitud(String tipoContenido) {
         if (tipoContenido == null || tipoContenido.isBlank()) {
             return null;
         }
-        for (SolicitudConsumo s : solicitudes) {
-            if (s != null && tipoContenido.trim().equalsIgnoreCase(s.getTipoContenido())) {
-                return s;
+        String objetivo = tipoContenido.trim();
+        for (int i = 0; i < cantidadSolicitudes; i++) {
+            if (objetivo.equalsIgnoreCase(solicitudes[i].getTipoContenido())) {
+                return solicitudes[i];
             }
         }
         return null;
     }
 
-    // BUSCAR (sobrecarga por referencia de objeto)
+    /**
+     * Sobrecarga: busca una solicitud por referencia/igualdad de objeto.
+     *
+     * @param solicitud objeto solicitud a buscar
+     * @return solicitud encontrada o {@code null}
+     */
     public SolicitudConsumo buscarSolicitud(SolicitudConsumo solicitud) {
         if (solicitud == null) {
             return null;
         }
-        for (SolicitudConsumo s : solicitudes) {
-            if (s != null && s.equals(solicitud)) {
-                return s;
+        for (int i = 0; i < cantidadSolicitudes; i++) {
+            if (solicitudes[i].equals(solicitud)) {
+                return solicitudes[i];
             }
         }
         return null;
     }
 
-    // BUSCAR (sobrecarga por ID)
+    /**
+     * Sobrecarga: busca una solicitud por su ID.
+     *
+     * @param idSolicitud identificador de la solicitud
+     * @return solicitud encontrada o {@code null}
+     */
     public SolicitudConsumo buscarSolicitud(int idSolicitud) {
-        for (SolicitudConsumo s : solicitudes) {
-            if (s != null && s.getIdSolicitud() == idSolicitud) {
-                return s;
+        for (int i = 0; i < cantidadSolicitudes; i++) {
+            if (solicitudes[i].getIdSolicitud() == idSolicitud) {
+                return solicitudes[i];
             }
         }
         return null;
     }
 
-    // ACTUALIZAR (por atributo natural: tipo de contenido)
+    /**
+     * Devuelve una solicitud por su posición en el arreglo.
+     *
+     * @param posicion índice en base 0
+     * @return solicitud en esa posición o {@code null} si el índice es inválido
+     */
+    public SolicitudConsumo buscarSolicitudPorPosicion(int posicion) {
+        if (posicion < 0 || posicion >= cantidadSolicitudes) {
+            return null;
+        }
+        return solicitudes[posicion];
+    }
+
     public boolean actualizarEstadoSolicitud(String tipoContenido, String nuevoEstado) {
-        if (nuevoEstado == null || nuevoEstado.isBlank()) {
-            return false;
-        }
-        SolicitudConsumo encontrada = buscarSolicitud(tipoContenido);
-        if (encontrada == null) {
-            return false;
-        }
-        if (encontrada.setEstado(nuevoEstado)) {
-            encontrada.setFechaSolicitud(new Date());
-            return true;
-        }
-        return false;
+        return aplicarCambioEstado(buscarSolicitud(tipoContenido), nuevoEstado);
     }
 
-    // ACTUALIZAR (sobrecarga por referencia de objeto)
     public boolean actualizarEstadoSolicitud(SolicitudConsumo solicitud, String nuevoEstado) {
-        if (nuevoEstado == null || nuevoEstado.isBlank()) {
-            return false;
-        }
-        SolicitudConsumo encontrada = buscarSolicitud(solicitud);
-        if (encontrada == null) {
-            return false;
-        }
-        if (encontrada.setEstado(nuevoEstado)) {
-            encontrada.setFechaSolicitud(new Date());
-            return true;
-        }
-        return false;
+        return aplicarCambioEstado(buscarSolicitud(solicitud), nuevoEstado);
     }
 
-    // ACTUALIZAR (sobrecarga por ID)
     public boolean actualizarEstadoSolicitud(int idSolicitud, String nuevoEstado) {
-        if (nuevoEstado == null || nuevoEstado.isBlank()) {
-            return false;
-        }
-        SolicitudConsumo encontrada = buscarSolicitud(idSolicitud);
-        if (encontrada == null) {
-            return false;
-        }
-        if (encontrada.setEstado(nuevoEstado)) {
-            encontrada.setFechaSolicitud(new Date());
-            return true;
-        }
-        return false;
+        return aplicarCambioEstado(buscarSolicitud(idSolicitud), nuevoEstado);
     }
 
     public boolean editarSolicitud(int idSolicitud, String nuevoEstado) {
         return actualizarEstadoSolicitud(idSolicitud, nuevoEstado);
     }
 
-    // ELIMINAR (por atributo natural con desplazamiento a la izquierda)
+    /**
+     * Edita el estado de una solicitud ubicada en la posición indicada.
+     *
+     * @param posicion índice en base 0
+     * @param nuevoEstado nuevo estado válido
+     * @return {@code true} si se actualizó
+     */
+    public boolean editarSolicitudPorPosicion(int posicion, String nuevoEstado) {
+        return aplicarCambioEstado(buscarSolicitudPorPosicion(posicion), nuevoEstado);
+    }
+
     public boolean eliminarSolicitud(String tipoContenido) {
         if (tipoContenido == null || tipoContenido.isBlank()) {
             return false;
         }
+        String objetivo = tipoContenido.trim();
         for (int i = 0; i < cantidadSolicitudes; i++) {
-            if (solicitudes[i] != null && tipoContenido.trim().equalsIgnoreCase(solicitudes[i].getTipoContenido())) {
-                for (int j = i; j < cantidadSolicitudes - 1; j++) {
-                    solicitudes[j] = solicitudes[j + 1];
-                }
-                solicitudes[cantidadSolicitudes - 1] = null;
-                cantidadSolicitudes--;
-                return true;
+            if (objetivo.equalsIgnoreCase(solicitudes[i].getTipoContenido())) {
+                return eliminarSolicitudEnPosicion(i);
             }
         }
         return false;
     }
 
-    // ELIMINAR (sobrecarga por referencia de objeto)
     public boolean eliminarSolicitud(SolicitudConsumo solicitud) {
         if (solicitud == null) {
             return false;
         }
         for (int i = 0; i < cantidadSolicitudes; i++) {
-            if (solicitudes[i] != null && solicitudes[i].equals(solicitud)) {
-                for (int j = i; j < cantidadSolicitudes - 1; j++) {
-                    solicitudes[j] = solicitudes[j + 1];
-                }
-                solicitudes[cantidadSolicitudes - 1] = null;
-                cantidadSolicitudes--;
-                return true;
+            if (solicitudes[i].equals(solicitud)) {
+                return eliminarSolicitudEnPosicion(i);
             }
         }
         return false;
     }
 
-    // ELIMINAR (sobrecarga por ID)
     public boolean eliminarSolicitud(int idSolicitud) {
         for (int i = 0; i < cantidadSolicitudes; i++) {
-            if (solicitudes[i] != null && solicitudes[i].getIdSolicitud() == idSolicitud) {
-                for (int j = i; j < cantidadSolicitudes - 1; j++) {
-                    solicitudes[j] = solicitudes[j + 1];
-                }
-                solicitudes[cantidadSolicitudes - 1] = null;
-                cantidadSolicitudes--;
-                return true;
+            if (solicitudes[i].getIdSolicitud() == idSolicitud) {
+                return eliminarSolicitudEnPosicion(i);
             }
         }
         return false;

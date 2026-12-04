@@ -2,6 +2,11 @@ package ec.edu.uce.gestor.dominio;
 
 import java.util.Objects;
 
+/**
+ * Calificación numérica (1 a 5) sobre un {@link Contenido}.
+ * <p>Mantiene <b>Asociación (1 a 1)</b> con {@link Usuario}, {@link Contenido} y {@link SolicitudConsumo},
+ * y pertenece por <b>Composición (1 a muchos)</b> a {@link Contenido}.</p>
+ */
 public class Valoracion {
 
     private int idValoracion;

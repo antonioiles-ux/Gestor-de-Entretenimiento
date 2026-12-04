@@ -4,6 +4,11 @@ import java.util.Date;
 import ec.edu.uce.gestor.Util.Validaciones;
 import java.util.Objects;
 
+/**
+ * Representa un videojuego dentro del catálogo.
+ * <p>Hereda de {@link Contenido} y aplica <b>Polimorfismo / Sobreescritura</b> en {@link #calcularTiempoConsumo()}
+ * y <b>Sobrecarga</b> en {@link #calcularTiempoConsumo(int)}.</p>
+ */
 public class Videojuego extends Contenido {
     private String plataforma;
     private String clasificacionEdad;
@@ -55,13 +60,22 @@ public class Videojuego extends Contenido {
                 this.getClasificacionEdad() + ", ";
     }
 
-    // --- POLIMORFISMO / SOBREESCRITURA (Heredado de Contenido) ---
+    /**
+     * Devuelve el tiempo base estimado para completar el videojuego (600 minutos).
+     *
+     * @return tiempo base en minutos
+     */
     @Override
     public int calcularTiempoConsumo() {
         return 600;
     }
 
-    // --- SOBRECARGA DE MÉTODOS (incluye referencia de objeto) ---
+    /**
+     * Sobrecarga: convierte horas jugadas a minutos.
+     *
+     * @param horasJugadas cantidad de horas jugadas
+     * @return minutos totales o 0 si el valor no es positivo
+     */
     public int calcularTiempoConsumo(int horasJugadas) {
         if (horasJugadas <= 0) {
             return 0;

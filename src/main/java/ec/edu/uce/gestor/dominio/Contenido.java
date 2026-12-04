@@ -6,6 +6,12 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.Objects;
 
+/**
+ * Clase base del catálogo de entretenimiento.
+ * <p>Aplica <b>Herencia</b> hacia {@link Libro}, {@link Pelicula}, {@link Serie} y {@link Videojuego},
+ * <b>Polimorfismo</b> en {@link #calcularTiempoConsumo()}, <b>Sobrecarga</b> en {@link #obtenerFicha()},
+ * y relación de <b>Composición (1 a muchos)</b> con {@link Opinion} y {@link Valoracion} mediante arreglos.</p>
+ */
 public class Contenido {
     private int idContenido;
     private String titulo;
@@ -140,144 +146,244 @@ public class Contenido {
     }
 
     // =========================================================================
-    // COMPOSICIÓN 1: GESTIÓN DE OPINIONES (Opinion[]), clave de búsqueda: comentario
+    // COMPOSICIÓN 1: GESTIÓN DE OPINIONES (Opinion[]), clave de negocio: comentario
     // =========================================================================
 
-    // CREAR
+    private int buscarIndiceOpinion(String comentario) {
+        if (comentario == null) {
+            return -1;
+        }
+        String objetivo = comentario.trim();
+        for (int i = 0; i < cantidadOpiniones; i++) {
+            if (opiniones[i].getComentario().equalsIgnoreCase(objetivo)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Agrega una opinión al arreglo, redimensionándolo con {@code Arrays.copyOf} si está lleno.
+     *
+     * @param opinion opinión a registrar
+     * @return {@code true} si se agregó; {@code false} si es nula o está duplicada
+     */
     public boolean agregarOpinion(Opinion opinion) {
-        if (opinion == null || buscarOpinion(opinion.getComentario()) != null) {
+        if (opinion == null || buscarIndiceOpinion(opinion.getComentario()) != -1) {
             return false;
         }
         if (cantidadOpiniones == opiniones.length) {
-            opiniones = Arrays.copyOf(opiniones, opiniones.length * 2);
+            opiniones = Arrays.copyOf(opiniones, opiniones.length + 1);
         }
-        opinion.setContenido(this); // vincula la opinión con el contenido dueño
-        opiniones[cantidadOpiniones] = opinion;
-        cantidadOpiniones++;
+        opinion.setContenido(this);
+        opiniones[cantidadOpiniones++] = opinion;
         return true;
     }
 
-    // LISTAR (copia para proteger el arreglo interno)
+    /**
+     * Lista las opiniones registradas usando {@code Arrays.copyOf} para evitar posiciones nulas.
+     *
+     * @return copia del arreglo de opiniones activas
+     */
     public Opinion[] listarOpiniones() {
         return Arrays.copyOf(opiniones, cantidadOpiniones);
     }
 
-    // BUSCAR por comentario
+    /**
+     * Busca una opinión por su comentario (clave de negocio).
+     *
+     * @param comentario texto del comentario a buscar
+     * @return la opinión encontrada o {@code null} si no existe
+     */
     public Opinion buscarOpinion(String comentario) {
-        if (comentario == null) {
+        int indice = buscarIndiceOpinion(comentario);
+        return (indice != -1) ? opiniones[indice] : null;
+    }
+
+    /**
+     * Busca una opinión por su posición dentro del arreglo.
+     *
+     * @param posicion índice en base 0
+     * @return la opinión en esa posición o {@code null} si el índice es inválido
+     */
+    public Opinion buscarOpinionPorPosicion(int posicion) {
+        if (posicion < 0 || posicion >= cantidadOpiniones) {
             return null;
         }
-        for (Opinion op : listarOpiniones()) {
-            if (op.getComentario().equalsIgnoreCase(comentario.trim())) {
-                return op;
-            }
-        }
-        return null;
+        return opiniones[posicion];
     }
 
-    // EDITAR
+    /**
+     * Edita una opinión buscándola por su comentario actual.
+     *
+     * @param comentario comentario actual
+     * @param nuevoComentario nuevo texto
+     * @param nuevaFechaEdicion fecha de edición en formato dd/MM/yyyy
+     * @return {@code true} si se actualizó correctamente
+     */
     public boolean editarOpinion(String comentario, String nuevoComentario, String nuevaFechaEdicion) {
-        Opinion op = buscarOpinion(comentario);
-        if (op == null || buscarOpinion(nuevoComentario) != null) {
-            return false; // no existe, o el nuevo comentario ya está usado
+        int indice = buscarIndiceOpinion(comentario);
+        if (indice == -1) {
+            return false;
         }
-        return op.actualizarComentario(nuevoComentario, nuevaFechaEdicion);
+        return editarOpinionPorPosicion(indice, nuevoComentario, nuevaFechaEdicion);
     }
 
-    // ELIMINAR (desplaza los elementos a la izquierda)
+    /**
+     * Edita una opinión ubicada en la posición indicada.
+     *
+     * @param posicion índice en base 0
+     * @param nuevoComentario nuevo texto
+     * @param nuevaFechaEdicion fecha de edición en formato dd/MM/yyyy
+     * @return {@code true} si se actualizó correctamente
+     */
+    public boolean editarOpinionPorPosicion(int posicion, String nuevoComentario, String nuevaFechaEdicion) {
+        if (posicion < 0 || posicion >= cantidadOpiniones) {
+            return false;
+        }
+        int indiceDuplicado = buscarIndiceOpinion(nuevoComentario);
+        if (indiceDuplicado != -1) {
+            return false;
+        }
+        return opiniones[posicion].actualizarComentario(nuevoComentario, nuevaFechaEdicion);
+    }
+
+    /**
+     * Elimina una opinión por comentario desplazando elementos y redimensionando con {@code Arrays.copyOf}.
+     *
+     * @param comentario comentario de la opinión a eliminar
+     * @return {@code true} si se eliminó
+     */
     public boolean eliminarOpinion(String comentario) {
-        if (comentario == null) {
+        int posicion = buscarIndiceOpinion(comentario);
+        if (posicion == -1) {
             return false;
         }
-        int posicion = 0;
-        for (Opinion op : listarOpiniones()) {
-            if (op.getComentario().equalsIgnoreCase(comentario.trim())) {
-                for (int j = posicion; j < cantidadOpiniones - 1; j++) {
-                    opiniones[j] = opiniones[j + 1];
-                }
-                opiniones[cantidadOpiniones - 1] = null;
-                cantidadOpiniones--;
-                return true;
-            }
-            posicion++;
+        for (int j = posicion; j < cantidadOpiniones - 1; j++) {
+            opiniones[j] = opiniones[j + 1];
         }
-        return false;
-    }
-
-    // =========================================================================
-    // COMPOSICIÓN 2: GESTIÓN DE VALORACIONES (Valoracion[]), clave de búsqueda: autor
-    // =========================================================================
-
-    // CREAR
-    public boolean agregarValoracion(Valoracion valoracion) {
-        if (valoracion == null || valoracion.getAutor() == null
-                || buscarValoracion(valoracion.getAutor().getNombreCompleto()) != null) {
-            return false;
-        }
-        if (cantidadValoraciones == valoraciones.length) {
-            Valoracion[] valoracionAux = valoraciones;
-            //valoraciones = new Valoracion[cantidadValoraciones];
-            valoraciones = Arrays.copyOf(valoracionAux, cantidadValoraciones + 1);
-        }
-        valoracion.setContenido(this); // vincula la valoración con el contenido dueño
-        valoraciones[cantidadValoraciones] = valoracion;
-        cantidadValoraciones++;
+        cantidadOpiniones--;
+        opiniones = Arrays.copyOf(opiniones, cantidadOpiniones);
         return true;
     }
 
-    // LISTAR (copia para proteger el arreglo interno)
+    // =========================================================================
+    // COMPOSICIÓN 2: GESTIÓN DE VALORACIONES (Valoracion[]), clave de negocio: autor
+    // =========================================================================
+
+    private int buscarIndiceValoracion(String autor) {
+        if (autor == null) {
+            return -1;
+        }
+        for (int i = 0; i < cantidadValoraciones; i++) {
+            if (valoraciones[i].getAutor() != null
+                    && valoraciones[i].getAutor().getNombreCompleto().equals(autor)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Agrega una valoración al arreglo, redimensionándolo con {@code Arrays.copyOf} si está lleno.
+     *
+     * @param valoracion valoración a registrar
+     * @return {@code true} si se agregó; {@code false} si es inválida o el autor ya valoró este contenido
+     */
+    public boolean agregarValoracion(Valoracion valoracion) {
+        if (valoracion == null || valoracion.getAutor() == null
+                || buscarIndiceValoracion(valoracion.getAutor().getNombreCompleto()) != -1) {
+            return false;
+        }
+        if (cantidadValoraciones == valoraciones.length) {
+            valoraciones = Arrays.copyOf(valoraciones, valoraciones.length + 1);
+        }
+        valoracion.setContenido(this);
+        valoraciones[cantidadValoraciones++] = valoracion;
+        return true;
+    }
+
+    /**
+     * Lista las valoraciones activas usando {@code Arrays.copyOf}.
+     *
+     * @return copia del arreglo de valoraciones
+     */
     public Valoracion[] listarValoraciones() {
         return Arrays.copyOf(valoraciones, cantidadValoraciones);
     }
 
-    public String listar() {
-        String texto = "";
-        for (Valoracion val : valoraciones) {
-            texto += val + "\r\n";
-        }
-        return texto;
+    /**
+     * Busca una valoración por el nombre completo del autor (clave de negocio).
+     *
+     * @param autor nombre completo del autor
+     * @return valoración encontrada o {@code null} si no existe
+     */
+    public Valoracion buscarValoracion(String autor) {
+        int indice = buscarIndiceValoracion(autor);
+        return (indice != -1) ? valoraciones[indice] : null;
     }
 
-    // BUSCAR por autor (nombre completo del usuario que hizo la valoración)
-    public Valoracion buscarValoracion(String autor) {
-        if (autor == null) {
+    /**
+     * Busca una valoración por su posición en el arreglo.
+     *
+     * @param posicion índice en base 0
+     * @return valoración en esa posición o {@code null} si el índice es inválido
+     */
+    public Valoracion buscarValoracionPorPosicion(int posicion) {
+        if (posicion < 0 || posicion >= cantidadValoraciones) {
             return null;
         }
-        for (Valoracion val : listarValoraciones()) {
-            if (val.getAutor().getNombreCompleto().equals(autor)) {
-                return val;
-            }
-        }
-        return null;
+        return valoraciones[posicion];
     }
 
-    // EDITAR
+    /**
+     * Edita la calificación y fecha de una valoración buscada por autor.
+     *
+     * @param autor nombre completo del autor
+     * @param nuevaCalificacion calificación entre 1 y 5
+     * @param nuevaFecha nueva fecha de valoración
+     * @return {@code true} si se actualizó
+     */
     public boolean editarValoracion(String autor, int nuevaCalificacion, String nuevaFecha) {
-        Valoracion val = buscarValoracion(autor);
-        if (val == null) {
+        int indice = buscarIndiceValoracion(autor);
+        if (indice == -1) {
             return false;
         }
-        return val.actualizarValoracion(nuevaCalificacion, nuevaFecha);
+        return editarValoracionPorPosicion(indice, nuevaCalificacion, nuevaFecha);
     }
 
-    // ELIMINAR (desplaza los elementos a la izquierda)
-    public boolean eliminarValoracion(String autor) {
-        if (autor == null) {
+    /**
+     * Edita una valoración ubicada en la posición indicada.
+     *
+     * @param posicion índice en base 0
+     * @param nuevaCalificacion calificación entre 1 y 5
+     * @param nuevaFecha nueva fecha de valoración
+     * @return {@code true} si se actualizó
+     */
+    public boolean editarValoracionPorPosicion(int posicion, int nuevaCalificacion, String nuevaFecha) {
+        if (posicion < 0 || posicion >= cantidadValoraciones) {
             return false;
         }
-        int posicion = 0;
-        for (Valoracion val : listarValoraciones()) {
-            if (val.getAutor().getNombreCompleto().equals(autor)) {
-                for (int j = posicion; j < cantidadValoraciones - 1; j++) {
-                    valoraciones[j] = valoraciones[j + 1];
-                }
-                valoraciones[cantidadValoraciones - 1] = null;
-                cantidadValoraciones--;
-                return true;
-            }
-            posicion++;
+        return valoraciones[posicion].actualizarValoracion(nuevaCalificacion, nuevaFecha);
+    }
+
+    /**
+     * Elimina una valoración por autor desplazando elementos y redimensionando con {@code Arrays.copyOf}.
+     *
+     * @param autor nombre completo del autor
+     * @return {@code true} si se eliminó
+     */
+    public boolean eliminarValoracion(String autor) {
+        int posicion = buscarIndiceValoracion(autor);
+        if (posicion == -1) {
+            return false;
         }
-        return false;
+        for (int j = posicion; j < cantidadValoraciones - 1; j++) {
+            valoraciones[j] = valoraciones[j + 1];
+        }
+        cantidadValoraciones--;
+        valoraciones = Arrays.copyOf(valoraciones, cantidadValoraciones);
+        return true;
     }
 
     public double calcularPromedioValoraciones() {

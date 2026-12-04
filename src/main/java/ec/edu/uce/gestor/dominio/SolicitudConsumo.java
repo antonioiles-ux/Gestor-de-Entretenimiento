@@ -4,6 +4,11 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.Objects;
 
+/**
+ * Solicitud de consumo realizada por un {@link Usuario}.
+ * <p>Representa <b>Asociación (1 a 1)</b> con {@link Usuario} ({@code solicitante})
+ * y <b>Agregación (1 a muchos)</b> con {@link Contenido} mediante un arreglo redimensionable con {@code Arrays.copyOf}.</p>
+ */
 public class SolicitudConsumo {
 
     private int idSolicitud;
@@ -135,64 +140,106 @@ public class SolicitudConsumo {
     // AGREGACIÓN: GESTIÓN DE CONTENIDOS EN LA SOLICITUD (Contenido[])
     // =========================================================================
 
-    // CREAR
-    public boolean agregarContenido(Contenido contenido) {
+    private int buscarIndiceContenido(String titulo, String autor) {
+        if (titulo == null || autor == null) {
+            return -1;
+        }
+        for (int i = 0; i < cantidadContenidos; i++) {
+            if (contenidos[i].getTitulo().equalsIgnoreCase(titulo)
+                    && contenidos[i].getAutor().equalsIgnoreCase(autor)) {
+                return i;
+            }
+        }
+        return -1;
+    }
 
-        if (contenido == null
-                || cantidadContenidos == contenidos.length
-                || esContenidoDuplicado(contenido)) {
+    /**
+     * Agrega un contenido a la solicitud, redimensionando el arreglo con {@code Arrays.copyOf} si está lleno.
+     *
+     * @param contenido contenido del catálogo a adjuntar
+     * @return {@code true} si se agregó; {@code false} si es nulo o duplicado
+     */
+    public boolean agregarContenido(Contenido contenido) {
+        if (contenido == null || esContenidoDuplicado(contenido)) {
             return false;
         }
-
+        if (cantidadContenidos == contenidos.length) {
+            contenidos = Arrays.copyOf(contenidos, contenidos.length + 1);
+        }
         contenidos[cantidadContenidos++] = contenido;
         return true;
     }
 
+    /**
+     * Busca un contenido dentro de la solicitud por título y autor.
+     *
+     * @param titulo título del contenido
+     * @param autor autor del contenido
+     * @return el contenido encontrado o {@code null}
+     */
     public Contenido buscarContenido(String titulo, String autor) {
-        for (Contenido contenido : listarContenidos()) {
-            if (contenido.getTitulo().equalsIgnoreCase(titulo)
-                    && contenido.getAutor().equalsIgnoreCase(autor)) {
-                return contenido;
-            }
-        }
-        return null;
+        int indice = buscarIndiceContenido(titulo, autor);
+        return (indice != -1) ? contenidos[indice] : null;
     }
 
-    // EDITAR (reemplazar un contenido de la solicitud por otro del catálogo)
-    public boolean reemplazarContenido(String titulo, String autor, Contenido nuevoContenido) {
+    /**
+     * Devuelve un contenido de la solicitud por su posición en el arreglo.
+     *
+     * @param posicion índice en base 0
+     * @return el contenido en esa posición o {@code null} si el índice es inválido
+     */
+    public Contenido buscarContenidoPorPosicion(int posicion) {
+        if (posicion < 0 || posicion >= cantidadContenidos) {
+            return null;
+        }
+        return contenidos[posicion];
+    }
 
-        if (nuevoContenido == null) {
+    /**
+     * Reemplaza un contenido buscado por título y autor.
+     *
+     * @param titulo título actual
+     * @param autor autor actual
+     * @param nuevoContenido nuevo contenido
+     * @return {@code true} si se reemplazó
+     */
+    public boolean reemplazarContenido(String titulo, String autor, Contenido nuevoContenido) {
+        return editarContenidoPorPosicion(buscarIndiceContenido(titulo, autor), nuevoContenido);
+    }
+
+    /**
+     * Reemplaza el contenido ubicado en la posición indicada.
+     *
+     * @param posicion índice en base 0
+     * @param nuevoContenido nuevo contenido
+     * @return {@code true} si se reemplazó
+     */
+    public boolean editarContenidoPorPosicion(int posicion, Contenido nuevoContenido) {
+        if (nuevoContenido == null || posicion < 0 || posicion >= cantidadContenidos) {
             return false;
         }
-        for (int i = 0; i < cantidadContenidos; i++) {
-
-            if (contenidos[i].getTitulo().equalsIgnoreCase(titulo)
-                    && contenidos[i].getAutor().equalsIgnoreCase(autor)) {
-                contenidos[i] = nuevoContenido;
-                return true;
-            }
-        }
-
-        return false;
+        contenidos[posicion] = nuevoContenido;
+        return true;
     }
 
-    // ELIMINAR (con desplazamiento a la izquierda)
+    /**
+     * Elimina un contenido desplazando elementos y redimensionando con {@code Arrays.copyOf}.
+     *
+     * @param titulo título del contenido
+     * @param autor autor del contenido
+     * @return {@code true} si se eliminó
+     */
     public boolean eliminarContenido(String titulo, String autor) {
-        for (int i = 0; i < cantidadContenidos; i++) {
-
-            if (contenidos[i].getTitulo().equalsIgnoreCase(titulo)
-                    && contenidos[i].getAutor().equalsIgnoreCase(autor)) {
-                for (int j = i; j < cantidadContenidos - 1; j++) {
-                    contenidos[j] = contenidos[j + 1];
-                }
-                contenidos[cantidadContenidos - 1] = null;
-                cantidadContenidos--;
-
-                return true;
-            }
+        int i = buscarIndiceContenido(titulo, autor);
+        if (i == -1) {
+            return false;
         }
-
-        return false;
+        for (int j = i; j < cantidadContenidos - 1; j++) {
+            contenidos[j] = contenidos[j + 1];
+        }
+        cantidadContenidos--;
+        contenidos = Arrays.copyOf(contenidos, cantidadContenidos);
+        return true;
     }
 
     public void visualizarContenido() {
@@ -201,9 +248,14 @@ public class SolicitudConsumo {
         }
     }
 
-      public Contenido[] listarContenidos() {
-          return Arrays.copyOf(contenidos, cantidadContenidos);
-      }
+    /**
+     * Lista los contenidos de la solicitud usando {@code Arrays.copyOf}.
+     *
+     * @return copia del arreglo de contenidos activos
+     */
+    public Contenido[] listarContenidos() {
+        return Arrays.copyOf(contenidos, cantidadContenidos);
+    }
 
     public int getCantidadContenidos() {
         return cantidadContenidos;

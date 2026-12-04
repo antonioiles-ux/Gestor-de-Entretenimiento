@@ -273,6 +273,48 @@ public class GestorContenidoTest {
                 usuarios[1].getNombreCompleto());
     }
 
+    @Test
+    public void testBuscarYEditarContenidoPorTituloYPosicion() {
+        ec.edu.uce.gestor.dominio.Libro libro = new ec.edu.uce.gestor.dominio.Libro(
+                1, "Clean Code", "Robert Martin", "Programacion", new Date(), 400, "Clasico");
+        assertTrue(gestor.agregarContenido(libro));
+
+        assertEquals(libro, gestor.buscarContenido("clean code"));
+        assertEquals(libro, gestor.buscarContenidoPorPosicion(0));
+        assertNull(gestor.buscarContenidoPorPosicion(3));
+
+        assertTrue(gestor.editarContenidoPorPosicion(0, "Clean Architecture"));
+        assertEquals("Clean Architecture", gestor.buscarContenidoPorPosicion(0).getTitulo());
+        assertTrue(gestor.eliminarContenido("Clean Architecture"));
+        assertEquals(0, gestor.getCantidadContenidos());
+    }
+
+    @Test
+    public void testBuscarYEditarUsuarioPorNombreYPosicion() {
+        Usuario u = new Usuario("Ana Lopez", 1);
+        assertTrue(gestor.agregarUsuario(u));
+
+        assertEquals(u, gestor.buscarUsuario("ana lopez"));
+        assertEquals(u, gestor.buscarUsuarioPorPosicion(0));
+        assertNull(gestor.buscarUsuarioPorPosicion(-1));
+
+        assertTrue(gestor.editarUsuarioPorPosicion(0, "Ana Maria Lopez"));
+        assertEquals("Ana Maria Lopez", gestor.buscarUsuarioPorPosicion(0).getNombreCompleto());
+        assertTrue(gestor.eliminarUsuario("Ana Maria Lopez"));
+        assertEquals(0, gestor.getCantidadUsuarios());
+    }
+
+    @Test
+    public void testRedimensionamientoCatalogoConArraysCopyOf() {
+        for (int i = 1; i <= 51; i++) {
+            assertTrue(gestor.agregarContenido(new ec.edu.uce.gestor.dominio.Libro(
+                    i, "Libro " + i, "Autor " + i, "Novela", new Date(), 100, "Desc")));
+        }
+        assertEquals(51, gestor.getCantidadContenidos());
+        assertTrue(gestor.eliminarContenido("Libro 51"));
+        assertEquals(50, gestor.getCantidadContenidos());
+    }
+
     //Duplicaciones
     @Test
     public void testAgregarUsuarioCorreoDuplicado() {

@@ -5,6 +5,11 @@ import ec.edu.uce.gestor.Util.Validaciones;
 import java.util.Objects;
 import java.util.Date;
 
+/**
+ * Representa un libro dentro del catálogo.
+ * <p>Hereda de {@link Contenido} y aplica <b>Polimorfismo / Sobreescritura</b> en {@link #calcularTiempoConsumo()}
+ * y <b>Sobrecarga</b> en {@link #calcularTiempoConsumo(int)}.</p>
+ */
 public class Libro extends Contenido {
 
     private int numeroPaginas;
@@ -50,13 +55,22 @@ public class Libro extends Contenido {
                 this.getDescripcion() + ", ";
     }
 
-    // --- POLIMORFISMO / SOBREESCRITURA (Heredado de Contenido) ---
+    /**
+     * Calcula el tiempo estimado de lectura asumiendo 2 minutos por página.
+     *
+     * @return minutos totales estimados
+     */
     @Override
     public int calcularTiempoConsumo() {
         return this.numeroPaginas * 2;
     }
 
-    // --- SOBRECARGA DE MÉTODOS (incluye referencia de objeto) ---
+    /**
+     * Sobrecarga: calcula el tiempo de lectura con un ritmo personalizado.
+     *
+     * @param minutosPorPagina minutos por página (debe ser mayor a 0)
+     * @return minutos totales o 0 si el parámetro no es válido
+     */
     public int calcularTiempoConsumo(int minutosPorPagina) {
         if (minutosPorPagina <= 0) {
             return 0;

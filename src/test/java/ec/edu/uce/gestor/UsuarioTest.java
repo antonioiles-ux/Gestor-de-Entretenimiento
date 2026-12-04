@@ -98,12 +98,12 @@ class UsuarioTest {
     }
 
     @Test
-    void noPermiteSuperarCapacidadDelArreglo() {
+    void redimensionaArregloConArraysCopyOfAlSuperarCapacidadInicial() {
         Usuario usuarioLimitado = new Usuario(2);
         assertTrue(usuarioLimitado.agregarSolicitud(new SolicitudConsumo(1, "Pendiente", new Date(), "Libro")));
         assertTrue(usuarioLimitado.agregarSolicitud(new SolicitudConsumo(2, "Pendiente", new Date(), "Pelicula")));
-        assertFalse(usuarioLimitado.agregarSolicitud(new SolicitudConsumo(3, "Pendiente", new Date(), "Serie")));
-        assertEquals(2, usuarioLimitado.getCantidadSolicitudes());
+        assertTrue(usuarioLimitado.agregarSolicitud(new SolicitudConsumo(3, "Pendiente", new Date(), "Serie")));
+        assertEquals(3, usuarioLimitado.getCantidadSolicitudes());
     }
 
     @Test
@@ -193,6 +193,20 @@ class UsuarioTest {
 
         assertSame(s, usuario.buscarSolicitud(1));
         assertNull(usuario.buscarSolicitud(99));
+    }
+
+    @Test
+    void buscarYEditarSolicitudPorPosicion() {
+        SolicitudConsumo s = new SolicitudConsumo(1, "Pendiente", new Date(), "Libro");
+        usuario.agregarSolicitud(s);
+
+        assertSame(s, usuario.buscarSolicitudPorPosicion(0));
+        assertNull(usuario.buscarSolicitudPorPosicion(-1));
+        assertNull(usuario.buscarSolicitudPorPosicion(1));
+
+        assertTrue(usuario.editarSolicitudPorPosicion(0, "Aprobada"));
+        assertEquals("Aprobada", usuario.buscarSolicitudPorPosicion(0).getEstado());
+        assertFalse(usuario.editarSolicitudPorPosicion(5, "Consumido"));
     }
 
     // =========================================================================

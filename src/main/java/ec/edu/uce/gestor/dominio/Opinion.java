@@ -3,6 +3,11 @@ package ec.edu.uce.gestor.dominio;
 import ec.edu.uce.gestor.Util.Validaciones;
 import java.util.Objects;
 
+/**
+ * Opinión registrada sobre un {@link Contenido}.
+ * <p>Mantiene <b>Asociación (1 a 1)</b> con el {@link Usuario} autor y el {@link Contenido} opinado,
+ * y forma parte de una <b>Composición (1 a muchos)</b> dentro de {@link Contenido}.</p>
+ */
 public class Opinion {
     private int idOpinion;
     private String comentario;

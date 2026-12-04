@@ -259,6 +259,18 @@ public class ContenidoTest {
         assertEquals(op, opiniones[0]);
     }
 
+    @Test
+    void buscarYEditarOpinionPorPosicion() {
+        Opinion op = new Opinion(1, "Comentario inicial", "10/10/2026", "10/10/2026");
+        contenido.agregarOpinion(op);
+
+        assertEquals(op, contenido.buscarOpinionPorPosicion(0));
+        assertNull(contenido.buscarOpinionPorPosicion(2));
+
+        assertTrue(contenido.editarOpinionPorPosicion(0, "Comentario editado", "11/10/2026"));
+        assertEquals("Comentario editado", contenido.buscarOpinionPorPosicion(0).getComentario());
+    }
+
     // ---------- VALORACIONES (clave de búsqueda: autor) ----------
 
     // Crea una valoración con su autor ya asignado
@@ -327,6 +339,18 @@ public class ContenidoTest {
 
         assertEquals(1, valoraciones.length);
         assertEquals(v, valoraciones[0]);
+    }
+
+    @Test
+    void buscarYEditarValoracionPorPosicion() {
+        Valoracion v = crearValoracion(1, 3, autorValoracion);
+        contenido.agregarValoracion(v);
+
+        assertEquals(v, contenido.buscarValoracionPorPosicion(0));
+        assertNull(contenido.buscarValoracionPorPosicion(-1));
+
+        assertTrue(contenido.editarValoracionPorPosicion(0, 5, "11/10/2026"));
+        assertEquals(5, contenido.buscarValoracionPorPosicion(0).getCalificacion());
     }
 
 }

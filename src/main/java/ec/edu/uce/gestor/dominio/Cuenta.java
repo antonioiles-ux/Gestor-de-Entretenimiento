@@ -4,6 +4,10 @@ import ec.edu.uce.gestor.Util.Validaciones;
 import java.util.Date;
 import java.util.Objects;
 
+/**
+ * Cuenta de acceso vinculada por <b>Composición (1 a 1)</b> a un {@link Usuario}.
+ * <p>Valida credenciales mediante métodos sobrecargados.</p>
+ */
 public class Cuenta {
 
     // =========================================================================
