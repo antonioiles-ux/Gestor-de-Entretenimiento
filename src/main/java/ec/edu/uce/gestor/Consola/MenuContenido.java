@@ -55,6 +55,8 @@ public class MenuContenido {
         return obtenerEtiquetaTipo(contenido).equalsIgnoreCase(tipoBuscado);
     }
 
+    //Correcion
+
     public static boolean mostrarResumenContenidos(String tipo) {
         boolean hayCoincidencias = false;
         System.out.println("\n--- CONTENIDOS DISPONIBLES DE TIPO " + tipo + " ---");

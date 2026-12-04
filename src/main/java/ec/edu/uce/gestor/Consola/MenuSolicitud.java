@@ -62,6 +62,7 @@ public class MenuSolicitud {
         } while (!valido);
 
         // AGREGACIÓN: Asociar un contenido real del catálogo si existen registrados
+        //corrección 
         String tipo = nueva.getTipoContenido();
 
         if (MenuContenido.mostrarResumenContenidos(tipo)) {
