@@ -5,8 +5,8 @@ import java.util.Date;
 import java.util.Objects;
 
 /**
- * Cuenta de acceso vinculada por <b>Composición (1 a 1)</b> a un {@link Usuario}.
- * <p>Valida credenciales mediante métodos sobrecargados.</p>
+ * Cuenta de acceso que pertenece por completo a un Usuario (relación de Composición 1 a 1).
+ * Almacena el correo, contraseña y estado activo, y valida el ingreso con métodos sobrecargados.
  */
 public class Cuenta {
 

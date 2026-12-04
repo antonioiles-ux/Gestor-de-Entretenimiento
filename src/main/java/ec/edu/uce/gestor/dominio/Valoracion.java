@@ -3,9 +3,9 @@ package ec.edu.uce.gestor.dominio;
 import java.util.Objects;
 
 /**
- * Calificación numérica (1 a 5) sobre un {@link Contenido}.
- * <p>Mantiene <b>Asociación (1 a 1)</b> con {@link Usuario}, {@link Contenido} y {@link SolicitudConsumo},
- * y pertenece por <b>Composición (1 a muchos)</b> a {@link Contenido}.</p>
+ * Calificación de 1 a 5 estrellas que da un usuario a un contenido.
+ * Tiene Asociación 1 a 1 con el Usuario autor, el Contenido valorado y la SolicitudConsumo,
+ * y pertenece al arreglo interno de Contenido por Composición 1 a muchos.
  */
 public class Valoracion {
 

@@ -4,9 +4,10 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * Gestor central del sistema.
- * <p>Representa relaciones uno a muchos mediante arreglos con redimensionamiento dinámico ({@code Arrays.copyOf}):
- * <b>Agregación</b> con {@link Contenido} ({@code catalogo}) y <b>Asociación</b> con {@link Usuario} ({@code usuarios}).</p>
+ * Clase central que administra el catálogo de contenidos y la lista de usuarios del sistema.
+ * Maneja dos arreglos (relación uno a muchos) que se redimensionan con Arrays.copyOf:
+ * - catalogo (Agregación): guarda cualquier subtipo de Contenido (Libro, Pelicula, Serie, Videojuego).
+ * - usuarios (Asociación): guarda los usuarios registrados en la plataforma.
  */
 public class GestorContenido {
     private int idGestor;
@@ -123,10 +124,8 @@ public class GestorContenido {
     // =========================================================================
 
     /**
-     * Agrega un contenido al catálogo, redimensionando el arreglo con {@code Arrays.copyOf} si está lleno.
-     *
-     * @param contenido contenido polimórfico a registrar
-     * @return {@code true} si se agregó; {@code false} si es nulo o duplicado
+     * Añade un contenido al catálogo si no es nulo ni está repetido (por ID o por título + autor).
+     * Si el arreglo ya no tiene espacio, lo agranda con Arrays.copyOf antes de guardarlo.
      */
     public boolean agregarContenido(Contenido contenido) {
         if (contenido == null || esDuplicadoEnCatalogo(contenido)) {
@@ -140,10 +139,7 @@ public class GestorContenido {
     }
 
     /**
-     * Busca un contenido por su ID.
-     *
-     * @param idContenido identificador del contenido
-     * @return el contenido o {@code null} si no existe
+     * Busca un contenido recorriendo el catálogo y comparando su ID.
      */
     public Contenido buscarContenido(int idContenido) {
         for (int i = 0; i < cantidadContenidos; i++) {
@@ -155,10 +151,8 @@ public class GestorContenido {
     }
 
     /**
-     * Sobrecarga: busca un contenido por su título (atributo natural de negocio).
-     *
-     * @param titulo título del contenido
-     * @return el contenido encontrado o {@code null} si no existe
+     * Sobrecarga: busca un contenido por su título sin importar mayúsculas o espacios extras.
+     * Aplica el enfoque del modelo de negocio (buscar por nombre en lugar de ID).
      */
     public Contenido buscarContenido(String titulo) {
         if (titulo == null || titulo.isBlank()) {
@@ -174,10 +168,7 @@ public class GestorContenido {
     }
 
     /**
-     * Devuelve un contenido por su posición en el arreglo.
-     *
-     * @param posicion índice en base 0
-     * @return contenido en esa posición o {@code null} si el índice es inválido
+     * Devuelve el contenido guardado en una posición específica del arreglo (base 0).
      */
     public Contenido buscarContenidoPorPosicion(int posicion) {
         if (posicion < 0 || posicion >= cantidadContenidos) {
@@ -187,11 +178,7 @@ public class GestorContenido {
     }
 
     /**
-     * Edita el título de un contenido buscándolo por su ID.
-     *
-     * @param idContenido identificador del contenido
-     * @param nuevoTitulo nuevo título
-     * @return {@code true} si se actualizó
+     * Busca el contenido por ID y cambia su título si el nuevo texto es válido.
      */
     public boolean editarContenido(int idContenido, String nuevoTitulo) {
         Contenido c = buscarContenido(idContenido);
@@ -199,11 +186,7 @@ public class GestorContenido {
     }
 
     /**
-     * Sobrecarga: edita el título de un contenido buscándolo por su título actual.
-     *
-     * @param tituloActual título actual del contenido
-     * @param nuevoTitulo nuevo título
-     * @return {@code true} si se actualizó
+     * Sobrecarga: busca el contenido por su título actual y lo reemplaza por el nuevo título.
      */
     public boolean editarContenido(String tituloActual, String nuevoTitulo) {
         Contenido c = buscarContenido(tituloActual);
@@ -211,11 +194,7 @@ public class GestorContenido {
     }
 
     /**
-     * Edita el título de un contenido por su posición en el arreglo.
-     *
-     * @param posicion índice en base 0
-     * @param nuevoTitulo nuevo título
-     * @return {@code true} si se actualizó
+     * Cambia el título del contenido ubicado en la posición indicada del arreglo.
      */
     public boolean editarContenidoPorPosicion(int posicion, String nuevoTitulo) {
         Contenido c = buscarContenidoPorPosicion(posicion);
@@ -223,10 +202,8 @@ public class GestorContenido {
     }
 
     /**
-     * Elimina un contenido por ID desplazando elementos y redimensionando con {@code Arrays.copyOf}.
-     *
-     * @param idContenido identificador del contenido
-     * @return {@code true} si se eliminó
+     * Quita un contenido del catálogo por ID, mueve los demás a la izquierda
+     * y recorta el arreglo al tamaño exacto con Arrays.copyOf.
      */
     public boolean eliminarContenido(int idContenido) {
         for (int i = 0; i < cantidadContenidos; i++) {
@@ -243,10 +220,7 @@ public class GestorContenido {
     }
 
     /**
-     * Sobrecarga: elimina un contenido por su título (atributo natural de negocio).
-     *
-     * @param titulo título del contenido
-     * @return {@code true} si se eliminó
+     * Sobrecarga: busca el contenido por su título y lo elimina del catálogo.
      */
     public boolean eliminarContenido(String titulo) {
         Contenido c = buscarContenido(titulo);
@@ -254,9 +228,7 @@ public class GestorContenido {
     }
 
     /**
-     * Lista los contenidos activos usando {@code Arrays.copyOf}.
-     *
-     * @return copia exacta del catálogo activo
+     * Devuelve una copia exacta de los contenidos registrados (sin espacios null) usando Arrays.copyOf.
      */
     public Contenido[] listarContenidos() {
         return Arrays.copyOf(catalogo, cantidadContenidos);
@@ -271,10 +243,8 @@ public class GestorContenido {
     // =========================================================================
 
     /**
-     * Registra un usuario en el arreglo, redimensionándolo con {@code Arrays.copyOf} si está lleno.
-     *
-     * @param usuario usuario a registrar
-     * @return {@code true} si se registró; {@code false} si es nulo o duplicado
+     * Registra un usuario nuevo si no tiene ID ni correo repetido.
+     * Cuando el arreglo está lleno, lo amplía con Arrays.copyOf antes de guardarlo.
      */
     public boolean agregarUsuario(Usuario usuario) {
         if (usuario == null || esUsuarioDuplicado(usuario)) {
@@ -288,10 +258,7 @@ public class GestorContenido {
     }
 
     /**
-     * Busca un usuario por su ID.
-     *
-     * @param idUsuario identificador del usuario
-     * @return usuario encontrado o {@code null} si no existe
+     * Busca un usuario por su ID numérico.
      */
     public Usuario buscarUsuario(int idUsuario) {
         for (int i = 0; i < cantidadUsuarios; i++) {
@@ -303,10 +270,7 @@ public class GestorContenido {
     }
 
     /**
-     * Sobrecarga: busca un usuario por su nombre completo (atributo natural de negocio).
-     *
-     * @param nombreCompleto nombre completo del usuario
-     * @return usuario encontrado o {@code null} si no existe
+     * Sobrecarga: busca un usuario por su nombre completo (búsqueda por atributo de negocio).
      */
     public Usuario buscarUsuario(String nombreCompleto) {
         if (nombreCompleto == null || nombreCompleto.isBlank()) {
@@ -322,10 +286,7 @@ public class GestorContenido {
     }
 
     /**
-     * Devuelve un usuario por su posición en el arreglo.
-     *
-     * @param posicion índice en base 0
-     * @return usuario en esa posición o {@code null} si el índice es inválido
+     * Devuelve el usuario ubicado en la posición indicada del arreglo (base 0).
      */
     public Usuario buscarUsuarioPorPosicion(int posicion) {
         if (posicion < 0 || posicion >= cantidadUsuarios) {
@@ -353,11 +314,7 @@ public class GestorContenido {
     }
 
     /**
-     * Edita el nombre completo de un usuario por su posición en el arreglo.
-     *
-     * @param posicion índice en base 0
-     * @param nuevoNombre nuevo nombre completo
-     * @return {@code true} si se actualizó
+     * Modifica el nombre completo del usuario ubicado en la posición indicada.
      */
     public boolean editarUsuarioPorPosicion(int posicion, String nuevoNombre) {
         Usuario u = buscarUsuarioPorPosicion(posicion);
@@ -365,10 +322,8 @@ public class GestorContenido {
     }
 
     /**
-     * Elimina un usuario por ID desplazando elementos y redimensionando con {@code Arrays.copyOf}.
-     *
-     * @param idUsuario identificador del usuario
-     * @return {@code true} si se eliminó
+     * Elimina un usuario por ID, corre los siguientes a la izquierda
+     * y recorta el arreglo con Arrays.copyOf.
      */
     public boolean eliminarUsuario(int idUsuario) {
         for (int i = 0; i < cantidadUsuarios; i++) {
@@ -385,10 +340,7 @@ public class GestorContenido {
     }
 
     /**
-     * Sobrecarga: elimina un usuario por su nombre completo.
-     *
-     * @param nombreCompleto nombre completo del usuario
-     * @return {@code true} si se eliminó
+     * Sobrecarga: busca un usuario por su nombre completo y lo elimina del arreglo.
      */
     public boolean eliminarUsuario(String nombreCompleto) {
         Usuario u = buscarUsuario(nombreCompleto);
@@ -396,9 +348,7 @@ public class GestorContenido {
     }
 
     /**
-     * Lista los usuarios registrados usando {@code Arrays.copyOf}.
-     *
-     * @return copia del arreglo de usuarios activos
+     * Devuelve una copia limpia del arreglo con solo los usuarios activos usando Arrays.copyOf.
      */
     public Usuario[] listarUsuarios() {
         return Arrays.copyOf(usuarios, cantidadUsuarios);

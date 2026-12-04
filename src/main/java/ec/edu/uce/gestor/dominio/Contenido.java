@@ -7,10 +7,10 @@ import java.util.Date;
 import java.util.Objects;
 
 /**
- * Clase base del catálogo de entretenimiento.
- * <p>Aplica <b>Herencia</b> hacia {@link Libro}, {@link Pelicula}, {@link Serie} y {@link Videojuego},
- * <b>Polimorfismo</b> en {@link #calcularTiempoConsumo()}, <b>Sobrecarga</b> en {@link #obtenerFicha()},
- * y relación de <b>Composición (1 a muchos)</b> con {@link Opinion} y {@link Valoracion} mediante arreglos.</p>
+ * Clase padre que representa cualquier contenido del catálogo (libro, película, serie o videojuego).
+ * De aquí heredan las clases hijas (herencia) y adaptan el cálculo del tiempo de consumo (polimorfismo).
+ * También es dueña directa de sus opiniones y valoraciones mediante arreglos (composición uno a muchos):
+ * si el contenido desaparece, sus opiniones y valoraciones también.
  */
 public class Contenido {
     private int idContenido;
@@ -163,10 +163,9 @@ public class Contenido {
     }
 
     /**
-     * Agrega una opinión al arreglo, redimensionándolo con {@code Arrays.copyOf} si está lleno.
-     *
-     * @param opinion opinión a registrar
-     * @return {@code true} si se agregó; {@code false} si es nula o está duplicada
+     * Guarda una nueva opinión dentro de este contenido.
+     * Primero revisa que no venga vacía ni repetida; si el arreglo alcanzó su límite,
+     * lo agranda en 1 posición usando Arrays.copyOf y enlaza la opinión con este contenido.
      */
     public boolean agregarOpinion(Opinion opinion) {
         if (opinion == null || buscarIndiceOpinion(opinion.getComentario()) != -1) {
@@ -181,19 +180,15 @@ public class Contenido {
     }
 
     /**
-     * Lista las opiniones registradas usando {@code Arrays.copyOf} para evitar posiciones nulas.
-     *
-     * @return copia del arreglo de opiniones activas
+     * Devuelve una copia exacta del arreglo con solo las opiniones registradas,
+     * usando Arrays.copyOf para no mostrar espacios vacíos (null).
      */
     public Opinion[] listarOpiniones() {
         return Arrays.copyOf(opiniones, cantidadOpiniones);
     }
 
     /**
-     * Busca una opinión por su comentario (clave de negocio).
-     *
-     * @param comentario texto del comentario a buscar
-     * @return la opinión encontrada o {@code null} si no existe
+     * Busca una opinión comparando el texto del comentario (búsqueda por atributo del negocio, sin usar ID).
      */
     public Opinion buscarOpinion(String comentario) {
         int indice = buscarIndiceOpinion(comentario);
@@ -201,10 +196,8 @@ public class Contenido {
     }
 
     /**
-     * Busca una opinión por su posición dentro del arreglo.
-     *
-     * @param posicion índice en base 0
-     * @return la opinión en esa posición o {@code null} si el índice es inválido
+     * Devuelve la opinión ubicada en una posición exacta del arreglo (empezando en 0).
+     * Si la posición no existe, devuelve null.
      */
     public Opinion buscarOpinionPorPosicion(int posicion) {
         if (posicion < 0 || posicion >= cantidadOpiniones) {
@@ -214,12 +207,7 @@ public class Contenido {
     }
 
     /**
-     * Edita una opinión buscándola por su comentario actual.
-     *
-     * @param comentario comentario actual
-     * @param nuevoComentario nuevo texto
-     * @param nuevaFechaEdicion fecha de edición en formato dd/MM/yyyy
-     * @return {@code true} si se actualizó correctamente
+     * Busca una opinión por su comentario actual y actualiza su texto y fecha de edición.
      */
     public boolean editarOpinion(String comentario, String nuevoComentario, String nuevaFechaEdicion) {
         int indice = buscarIndiceOpinion(comentario);
@@ -230,12 +218,8 @@ public class Contenido {
     }
 
     /**
-     * Edita una opinión ubicada en la posición indicada.
-     *
-     * @param posicion índice en base 0
-     * @param nuevoComentario nuevo texto
-     * @param nuevaFechaEdicion fecha de edición en formato dd/MM/yyyy
-     * @return {@code true} si se actualizó correctamente
+     * Modifica el comentario y la fecha de la opinión que está en la posición indicada,
+     * verificando antes que el nuevo texto no esté repetido en otra opinión.
      */
     public boolean editarOpinionPorPosicion(int posicion, String nuevoComentario, String nuevaFechaEdicion) {
         if (posicion < 0 || posicion >= cantidadOpiniones) {
@@ -249,10 +233,9 @@ public class Contenido {
     }
 
     /**
-     * Elimina una opinión por comentario desplazando elementos y redimensionando con {@code Arrays.copyOf}.
-     *
-     * @param comentario comentario de la opinión a eliminar
-     * @return {@code true} si se eliminó
+     * Elimina una opinión buscándola por su comentario.
+     * Corre los elementos restantes hacia la izquierda para no dejar huecos
+     * y recorta el arreglo al nuevo tamaño real con Arrays.copyOf.
      */
     public boolean eliminarOpinion(String comentario) {
         int posicion = buscarIndiceOpinion(comentario);
@@ -285,10 +268,9 @@ public class Contenido {
     }
 
     /**
-     * Agrega una valoración al arreglo, redimensionándolo con {@code Arrays.copyOf} si está lleno.
-     *
-     * @param valoracion valoración a registrar
-     * @return {@code true} si se agregó; {@code false} si es inválida o el autor ya valoró este contenido
+     * Registra una nueva valoración en este contenido.
+     * Verifica que tenga autor y que ese usuario no haya calificado ya este contenido;
+     * si el arreglo está lleno, lo agranda con Arrays.copyOf.
      */
     public boolean agregarValoracion(Valoracion valoracion) {
         if (valoracion == null || valoracion.getAutor() == null
@@ -304,19 +286,14 @@ public class Contenido {
     }
 
     /**
-     * Lista las valoraciones activas usando {@code Arrays.copyOf}.
-     *
-     * @return copia del arreglo de valoraciones
+     * Devuelve una copia del arreglo con solo las valoraciones guardadas (sin espacios nulos).
      */
     public Valoracion[] listarValoraciones() {
         return Arrays.copyOf(valoraciones, cantidadValoraciones);
     }
 
     /**
-     * Busca una valoración por el nombre completo del autor (clave de negocio).
-     *
-     * @param autor nombre completo del autor
-     * @return valoración encontrada o {@code null} si no existe
+     * Busca una valoración por el nombre completo del usuario que la escribió.
      */
     public Valoracion buscarValoracion(String autor) {
         int indice = buscarIndiceValoracion(autor);
@@ -324,10 +301,7 @@ public class Contenido {
     }
 
     /**
-     * Busca una valoración por su posición en el arreglo.
-     *
-     * @param posicion índice en base 0
-     * @return valoración en esa posición o {@code null} si el índice es inválido
+     * Devuelve la valoración ubicada en la posición indicada del arreglo (o null si está fuera de rango).
      */
     public Valoracion buscarValoracionPorPosicion(int posicion) {
         if (posicion < 0 || posicion >= cantidadValoraciones) {
@@ -337,12 +311,7 @@ public class Contenido {
     }
 
     /**
-     * Edita la calificación y fecha de una valoración buscada por autor.
-     *
-     * @param autor nombre completo del autor
-     * @param nuevaCalificacion calificación entre 1 y 5
-     * @param nuevaFecha nueva fecha de valoración
-     * @return {@code true} si se actualizó
+     * Cambia la calificación y la fecha de la valoración hecha por un autor específico.
      */
     public boolean editarValoracion(String autor, int nuevaCalificacion, String nuevaFecha) {
         int indice = buscarIndiceValoracion(autor);
@@ -353,12 +322,7 @@ public class Contenido {
     }
 
     /**
-     * Edita una valoración ubicada en la posición indicada.
-     *
-     * @param posicion índice en base 0
-     * @param nuevaCalificacion calificación entre 1 y 5
-     * @param nuevaFecha nueva fecha de valoración
-     * @return {@code true} si se actualizó
+     * Modifica la calificación y la fecha de la valoración que está en la posición indicada.
      */
     public boolean editarValoracionPorPosicion(int posicion, int nuevaCalificacion, String nuevaFecha) {
         if (posicion < 0 || posicion >= cantidadValoraciones) {
@@ -368,10 +332,8 @@ public class Contenido {
     }
 
     /**
-     * Elimina una valoración por autor desplazando elementos y redimensionando con {@code Arrays.copyOf}.
-     *
-     * @param autor nombre completo del autor
-     * @return {@code true} si se eliminó
+     * Elimina la valoración de un autor, desplaza los elementos siguientes a la izquierda
+     * y ajusta el tamaño del arreglo con Arrays.copyOf.
      */
     public boolean eliminarValoracion(String autor) {
         int posicion = buscarIndiceValoracion(autor);

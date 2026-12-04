@@ -5,29 +5,21 @@ import ec.edu.uce.gestor.Util.Validaciones;
 import java.util.Objects;
 
 /**
- * Representa un videojuego dentro del catálogo.
- * <p>Hereda de {@link Contenido} y aplica <b>Polimorfismo / Sobreescritura</b> en {@link #calcularTiempoConsumo()}
- * y <b>Sobrecarga</b> en {@link #calcularTiempoConsumo(int)}.</p>
+ * Representa un videojuego del catálogo.
+ * Hereda de Contenido y adapta el tiempo de consumo a juegos (sobreescritura y sobrecarga).
  */
 public class Videojuego extends Contenido {
     private String plataforma;
     private String clasificacionEdad;
 
     public Videojuego() {
-        super();
-        this.plataforma = "Sin plataforma";
-        this.clasificacionEdad = "Sin Clasificacion";
+        this(0, "sin titulo", "sin autor", "sin genero", null, "Sin plataforma", "Sin Clasificacion");
     }
 
     public Videojuego(int idContenido, String titulo, String autor, String genero, Date fechaPublicacion, String plataforma, String clasificacionEdad) {
-        this();
-        setIdContenido(idContenido);
-        setTitulo(titulo);
-        setAutor(autor);
-        setGenero(genero);
-        setFechaPublicacion(fechaPublicacion);
-        setPlataforma(plataforma);
-        setClasificacionEdad(clasificacionEdad);
+        super(idContenido, titulo, autor, genero, fechaPublicacion);
+        this.plataforma = plataforma;
+        this.clasificacionEdad = clasificacionEdad;
     }
 
     public String getPlataforma(){
@@ -61,9 +53,7 @@ public class Videojuego extends Contenido {
     }
 
     /**
-     * Devuelve el tiempo base estimado para completar el videojuego (600 minutos).
-     *
-     * @return tiempo base en minutos
+     * Sobreescritura: devuelve un tiempo base estimado de 600 minutos (10 horas) para el videojuego.
      */
     @Override
     public int calcularTiempoConsumo() {
@@ -71,10 +61,7 @@ public class Videojuego extends Contenido {
     }
 
     /**
-     * Sobrecarga: convierte horas jugadas a minutos.
-     *
-     * @param horasJugadas cantidad de horas jugadas
-     * @return minutos totales o 0 si el valor no es positivo
+     * Sobrecarga: convierte las horas jugadas a minutos.
      */
     public int calcularTiempoConsumo(int horasJugadas) {
         if (horasJugadas <= 0) {

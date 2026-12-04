@@ -1,24 +1,26 @@
 package ec.edu.uce.gestor.Consola;
 
-import ec.edu.uce.gestor.Util.Validaciones;
 import ec.edu.uce.gestor.dominio.Cuenta;
-import ec.edu.uce.gestor.dominio.GestorContenido;
 import ec.edu.uce.gestor.dominio.Usuario;
 import java.util.Date;
 import java.util.Scanner;
 
+/**
+ * Menú de consola para registrar usuarios, iniciar sesión y administrar cuentas.
+ * Muestra la relación de Composición 1 a 1 entre Usuario y Cuenta al registrarse y autenticarse.
+ */
 public class MenuCuenta {
 
     private static int contadorIdUsuario = 1;
     private static int contadorIdCuenta = 1;
-
-    // Credenciales institucionales predefinidas del Administrador
     private static Cuenta cuentaAdmin = new Cuenta(99, "adminJose@uce.edu.ec", "admin123", new Date());
 
+    /**
+     * Muestra las opciones de cuenta en pantalla y procesa cada caso con un switch clásico.
+     */
     public static void mostrarMenu() {
-
         Scanner sc = new Scanner(System.in);
-        int opcion = -1;
+        int opcion;
 
         do {
             System.out.println("\n===(H1). GESTIONAR CUENTA ===");
@@ -36,14 +38,7 @@ public class MenuCuenta {
             }
 
             System.out.println("0. Regresar");
-            System.out.print("Seleccione una opción: ");
-
-            String entrada = sc.nextLine();
-            if (!Validaciones.validarNumeros(entrada)) {
-                System.out.println("[ERROR]: Ingrese solo números.");
-                continue;
-            }
-            opcion = Integer.parseInt(entrada);
+            opcion = MenuPrincipal.leerNumero(sc, "Seleccione una opción: ");
 
             switch (opcion) {
                 case 1:
@@ -72,9 +67,7 @@ public class MenuCuenta {
 
                 case 6:
                     if (MenuPrincipal.sesionIniciada) {
-                        MenuPrincipal.sesionIniciada = false;
-                        MenuPrincipal.esAdmin = false;
-                        MenuPrincipal.usuarioActivo = null;
+                        MenuPrincipal.cerrarSesion();
                         System.out.println("\n[SISTEMA]: Sesión cerrada correctamente.");
                     } else {
                         System.out.println("[ERROR]: Opción no válida.");
@@ -87,13 +80,16 @@ public class MenuCuenta {
 
                 default:
                     System.out.println("[ERROR]: Opción no válida.");
+                    break;
             }
-
         } while (opcion != 0);
     }
 
+    /**
+     * Crea un usuario (que internamente crea su propia Cuenta por composición),
+     * valida cada campo con bucles do-while y lo guarda en el gestor global.
+     */
     private static void registrarUsuario(Scanner sc) {
-        // COMPOSICIÓN: Usuario crea su propia Cuenta interna en su constructor
         Usuario nuevoUsuario = new Usuario();
         boolean valido;
 
@@ -102,23 +98,25 @@ public class MenuCuenta {
         do {
             System.out.print("Ingrese nombre completo (solo letras): ");
             valido = nuevoUsuario.setNombreCompleto(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Nombre inválido. Use únicamente letras y espacios.");
+            if (!valido) {
+                System.out.println("[ERROR]: Nombre inválido. Use únicamente letras y espacios.");
+            }
         } while (!valido);
 
         do {
             System.out.print("Ingrese correo electrónico (ej. Joseiles@uce.edu.ec): ");
-            String correoTxt = sc.nextLine();
-            valido = Validaciones.validarCorreo(correoTxt)
-                    && nuevoUsuario.getCuenta().setCorreoElectronico(correoTxt);
-            if (!valido) System.out.println("[ERROR]: Correo inválido. Debe contener '@' y un dominio válido.");
+            valido = nuevoUsuario.getCuenta().setCorreoElectronico(sc.nextLine());
+            if (!valido) {
+                System.out.println("[ERROR]: Correo inválido. Debe contener '@' y un dominio válido.");
+            }
         } while (!valido);
 
         do {
             System.out.print("Ingrese contraseña (mínimo 6 caracteres sin espacios): ");
-            String passTxt = sc.nextLine();
-            valido = Validaciones.validarContrasena(passTxt)
-                    && nuevoUsuario.getCuenta().setContrasena(passTxt);
-            if (!valido) System.out.println("[ERROR]: Contraseña inválida. Mínimo 6 caracteres y sin espacios.");
+            valido = nuevoUsuario.getCuenta().setContrasena(sc.nextLine());
+            if (!valido) {
+                System.out.println("[ERROR]: Contraseña inválida. Mínimo 6 caracteres y sin espacios.");
+            }
         } while (!valido);
 
         nuevoUsuario.setIdUsuario(contadorIdUsuario);
@@ -129,36 +127,24 @@ public class MenuCuenta {
             contadorIdUsuario++;
             contadorIdCuenta++;
             System.out.println("\n[REGISTRO EXITOSO]: Usuario y cuenta compuesta almacenados:");
-            System.out.println(" -> " + nuevoUsuario.toString());
-            System.out.println(" -> " + nuevoUsuario.getCuenta().toString());
+            System.out.println(" -> " + nuevoUsuario);
+            System.out.println(" -> " + nuevoUsuario.getCuenta());
         } else {
-            System.out.println("\n[ERROR]: No se pudo registrar (correo duplicado o límite alcanzado).");
+            System.out.println("\n[ERROR]: No se pudo registrar (correo duplicado).");
         }
     }
 
+    /**
+     * Pide correo y contraseña al usuario, lo busca en el arreglo y verifica si su cuenta está activa.
+     */
     private static void iniciarSesionUsuario(Scanner sc) {
         if (MenuPrincipal.gestorGlobal.getCantidadUsuarios() == 0) {
             System.out.println("\n[AVISO]: No existen usuarios registrados todavía. Primero regístrese en la opción 2.");
             return;
         }
 
-        Cuenta cuentaTemp = new Cuenta();
-        boolean valido;
-
         System.out.println("\n--- INICIAR SESIÓN USUARIO ---");
-
-        do {
-            System.out.print("Correo electrónico: ");
-            valido = cuentaTemp.setCorreoElectronico(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Formato de correo inválido.");
-        } while (!valido);
-
-        do {
-            System.out.print("Contraseña: ");
-            valido = cuentaTemp.setContrasena(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Formato de contraseña inválido.");
-        } while (!valido);
-
+        Cuenta cuentaTemp = leerCredenciales(sc, "Correo electrónico: ", "Contraseña: ");
         Usuario encontrado = MenuPrincipal.gestorGlobal.buscarUsuarioPorCorreo(cuentaTemp.getCorreoElectronico());
 
         if (encontrado != null && encontrado.getCuenta().validarCredenciales(cuentaTemp)) {
@@ -175,33 +161,45 @@ public class MenuCuenta {
         }
     }
 
+    /**
+     * Valida las credenciales del administrador para habilitar las opciones de moderación.
+     */
     private static void iniciarSesionAdmin(Scanner sc) {
-        Cuenta cuentaTemp = new Cuenta();
-        boolean valido;
-
         System.out.println("\n--- INICIAR SESIÓN ADMINISTRADOR ---");
         System.out.println("(Credenciales demo: adminJose@uce.edu.ec / admin123)");
-
-        do {
-            System.out.print("Correo Administrador: ");
-            valido = cuentaTemp.setCorreoElectronico(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Formato de correo inválido.");
-        } while (!valido);
-
-        do {
-            System.out.print("Contraseña Administrador: ");
-            valido = cuentaTemp.setContrasena(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Formato de contraseña inválido.");
-        } while (!valido);
+        Cuenta cuentaTemp = leerCredenciales(sc, "Correo Administrador: ", "Contraseña Administrador: ");
 
         if (cuentaAdmin.validarCredenciales(cuentaTemp)) {
             MenuPrincipal.sesionIniciada = true;
             MenuPrincipal.esAdmin = true;
             MenuPrincipal.usuarioActivo = null;
-            System.out.println("\nIngreso exitoso como Administrador (" + MenuPrincipal.gestorGlobal.toString() + ").");
+            System.out.println("\nIngreso exitoso como Administrador (" + MenuPrincipal.gestorGlobal + ").");
         } else {
             System.out.println("\n[ERROR]: Credenciales de administrador incorrectas.");
         }
+    }
+
+    private static Cuenta leerCredenciales(Scanner sc, String textoCorreo, String textoClave) {
+        Cuenta cuentaTemp = new Cuenta();
+        boolean valido;
+
+        do {
+            System.out.print(textoCorreo);
+            valido = cuentaTemp.setCorreoElectronico(sc.nextLine());
+            if (!valido) {
+                System.out.println("[ERROR]: Formato de correo inválido.");
+            }
+        } while (!valido);
+
+        do {
+            System.out.print(textoClave);
+            valido = cuentaTemp.setContrasena(sc.nextLine());
+            if (!valido) {
+                System.out.println("[ERROR]: Formato de contraseña inválido.");
+            }
+        } while (!valido);
+
+        return cuentaTemp;
     }
 
     private static void consultarCuentas() {
@@ -215,10 +213,13 @@ public class MenuCuenta {
         for (Usuario u : lista) {
             Cuenta c = u.getCuenta();
             String estado = c.isActiva() ? "ACTIVA" : "SUSPENDIDA";
-            System.out.println(" -> " + u.toString() + " | " + c.toString() + " | Estado: " + estado);
+            System.out.println(" -> " + u + " | " + c + " | Estado: " + estado);
         }
     }
 
+    /**
+     * Permite al administrador suspender, reactivar, renombrar o eliminar un usuario del sistema.
+     */
     private static void panelAdministrador(Scanner sc) {
         if (MenuPrincipal.gestorGlobal.getCantidadUsuarios() == 0) {
             System.out.println("\n[RESTRICCIÓN]: No existe ninguna cuenta de usuario registrada para administrar.");
@@ -226,22 +227,7 @@ public class MenuCuenta {
         }
 
         consultarCuentas();
-
-        int idBuscar = 0;
-        boolean valido;
-
-        do {
-            System.out.print("Ingrese el ID del Usuario a gestionar: ");
-            String idTxt = sc.nextLine();
-            if (Validaciones.validarNumeros(idTxt) && Integer.parseInt(idTxt) > 0) {
-                idBuscar = Integer.parseInt(idTxt);
-                valido = true;
-            } else {
-                System.out.println("[ERROR]: ID inválido.");
-                valido = false;
-            }
-        } while (!valido);
-
+        int idBuscar = MenuPrincipal.leerIdPositivo(sc, "Ingrese el ID del Usuario a gestionar: ");
         Usuario objetivo = MenuPrincipal.gestorGlobal.buscarUsuario(idBuscar);
         if (objetivo == null) {
             System.out.println("[ERROR]: El ID no coincide con ningún usuario registrado.");
@@ -261,11 +247,13 @@ public class MenuCuenta {
                     System.out.println("[SISTEMA]: La cuenta de " + objetivo.getNombreCompleto() + " ahora está SUSPENDIDA.");
                 }
                 break;
+
             case "2":
                 if (MenuPrincipal.gestorGlobal.reactivarCuenta(idBuscar)) {
                     System.out.println("[SISTEMA]: La cuenta de " + objetivo.getNombreCompleto() + " ahora está ACTIVA.");
                 }
                 break;
+
             case "3":
                 System.out.print("Ingrese nuevo nombre completo: ");
                 if (MenuPrincipal.gestorGlobal.actualizarNombreUsuario(idBuscar, sc.nextLine())) {
@@ -274,13 +262,16 @@ public class MenuCuenta {
                     System.out.println("[ERROR]: Nombre inválido.");
                 }
                 break;
+
             case "4":
                 if (MenuPrincipal.gestorGlobal.eliminarUsuario(idBuscar)) {
                     System.out.println("[SISTEMA]: Usuario y cuenta eliminados permanentemente.");
                 }
                 break;
+
             default:
                 System.out.println("[ERROR]: Acción no válida.");
+                break;
         }
     }
 }

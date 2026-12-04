@@ -6,9 +6,8 @@ import java.util.Objects;
 import java.util.Date;
 
 /**
- * Representa un libro dentro del catálogo.
- * <p>Hereda de {@link Contenido} y aplica <b>Polimorfismo / Sobreescritura</b> en {@link #calcularTiempoConsumo()}
- * y <b>Sobrecarga</b> en {@link #calcularTiempoConsumo(int)}.</p>
+ * Representa un libro del catálogo.
+ * Hereda de Contenido y redefine el cálculo del tiempo de lectura (sobreescritura y polimorfismo).
  */
 public class Libro extends Contenido {
 
@@ -56,9 +55,7 @@ public class Libro extends Contenido {
     }
 
     /**
-     * Calcula el tiempo estimado de lectura asumiendo 2 minutos por página.
-     *
-     * @return minutos totales estimados
+     * Sobreescritura: calcula el tiempo estimado de lectura asumiendo 2 minutos por página.
      */
     @Override
     public int calcularTiempoConsumo() {
@@ -66,10 +63,7 @@ public class Libro extends Contenido {
     }
 
     /**
-     * Sobrecarga: calcula el tiempo de lectura con un ritmo personalizado.
-     *
-     * @param minutosPorPagina minutos por página (debe ser mayor a 0)
-     * @return minutos totales o 0 si el parámetro no es válido
+     * Sobrecarga: calcula el tiempo de lectura multiplicando las páginas por el ritmo en minutos que se indique.
      */
     public int calcularTiempoConsumo(int minutosPorPagina) {
         if (minutosPorPagina <= 0) {

@@ -5,9 +5,8 @@ import ec.edu.uce.gestor.Util.Validaciones;
 import java.util.Objects;
 
 /**
- * Representa una película dentro del catálogo.
- * <p>Hereda de {@link Contenido} y aplica <b>Polimorfismo / Sobreescritura</b> en {@link #calcularTiempoConsumo()}
- * y <b>Sobrecarga</b> en {@link #calcularTiempoConsumo(int)}.</p>
+ * Representa una película del catálogo.
+ * Hereda de Contenido y redefine el tiempo de consumo devolviendo su duración en minutos.
  */
 public class Pelicula extends Contenido {
     private int duracion;
@@ -53,9 +52,7 @@ public class Pelicula extends Contenido {
     }
 
     /**
-     * Devuelve la duración de la película en minutos.
-     *
-     * @return duración en minutos
+     * Sobreescritura: devuelve directamente la duración de la película en minutos.
      */
     @Override
     public int calcularTiempoConsumo() {
@@ -63,10 +60,7 @@ public class Pelicula extends Contenido {
     }
 
     /**
-     * Sobrecarga: calcula el tiempo total según la cantidad de repeticiones.
-     *
-     * @param repeticiones número de visualizaciones
-     * @return minutos totales o 0 si el valor no es positivo
+     * Sobrecarga: calcula el tiempo total multiplicando la duración por las veces que se ve la película.
      */
     public int calcularTiempoConsumo(int repeticiones) {
         if (repeticiones <= 0) {

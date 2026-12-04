@@ -6,9 +6,9 @@ import java.util.Date;
 import java.util.Objects;
 
 /**
- * Representa a un usuario registrado en el sistema.
- * <p>Modela <b>Composición (1 a 1)</b> con {@link Cuenta} (creada y poseída por el usuario)
- * y <b>Asociación (1 a muchos)</b> con {@link SolicitudConsumo} mediante un arreglo redimensionable con {@code Arrays.copyOf}.</p>
+ * Representa a un usuario del sistema.
+ * - Tiene una relación de Composición 1 a 1 con Cuenta: cada usuario crea su propia cuenta interna.
+ * - Tiene una relación de Asociación 1 a muchos con SolicitudConsumo usando un arreglo redimensionable.
  */
 public class Usuario {
 
@@ -45,8 +45,8 @@ public class Usuario {
 
     public Usuario(String nombreCompleto, int idUsuario) {
         this(50);
-        setNombreCompleto(nombreCompleto);
-        setIdUsuario(idUsuario);
+        this.nombreCompleto = nombreCompleto;
+        this.idUsuario = idUsuario;
     }
 
     public Usuario(String nombreCompleto, int idUsuario, Cuenta cuenta) {
@@ -177,10 +177,9 @@ public class Usuario {
     }
 
     /**
-     * Agrega una solicitud al arreglo, redimensionándolo con {@code Arrays.copyOf} si está lleno.
-     *
-     * @param solicitud solicitud a registrar
-     * @return {@code true} si se agregó; {@code false} si es nula o duplicada
+     * Registra una nueva solicitud para este usuario.
+     * Revisa que no esté repetida, agranda el arreglo con Arrays.copyOf si está lleno
+     * y marca a este usuario como solicitante.
      */
     public boolean agregarSolicitud(SolicitudConsumo solicitud) {
         if (solicitud == null || esSolicitudDuplicada(solicitud)) {
@@ -195,19 +194,14 @@ public class Usuario {
     }
 
     /**
-     * Lista las solicitudes activas usando {@code Arrays.copyOf} para evitar huecos nulos.
-     *
-     * @return copia del arreglo de solicitudes
+     * Devuelve una copia del arreglo solo con las solicitudes activas (sin espacios null) usando Arrays.copyOf.
      */
     public SolicitudConsumo[] listarSolicitudes() {
         return Arrays.copyOf(solicitudes, cantidadSolicitudes);
     }
 
     /**
-     * Busca una solicitud por su tipo de contenido (atributo natural de negocio).
-     *
-     * @param tipoContenido tipo de contenido buscado
-     * @return solicitud encontrada o {@code null}
+     * Busca la primera solicitud que coincida con el tipo de contenido indicado (por ejemplo, Libro o Pelicula).
      */
     public SolicitudConsumo buscarSolicitud(String tipoContenido) {
         if (tipoContenido == null || tipoContenido.isBlank()) {
@@ -223,10 +217,7 @@ public class Usuario {
     }
 
     /**
-     * Sobrecarga: busca una solicitud por referencia/igualdad de objeto.
-     *
-     * @param solicitud objeto solicitud a buscar
-     * @return solicitud encontrada o {@code null}
+     * Sobrecarga: busca una solicitud comparando directamente otro objeto SolicitudConsumo con equals.
      */
     public SolicitudConsumo buscarSolicitud(SolicitudConsumo solicitud) {
         if (solicitud == null) {
@@ -241,10 +232,7 @@ public class Usuario {
     }
 
     /**
-     * Sobrecarga: busca una solicitud por su ID.
-     *
-     * @param idSolicitud identificador de la solicitud
-     * @return solicitud encontrada o {@code null}
+     * Sobrecarga: busca una solicitud por su ID numérico.
      */
     public SolicitudConsumo buscarSolicitud(int idSolicitud) {
         for (int i = 0; i < cantidadSolicitudes; i++) {
@@ -256,10 +244,7 @@ public class Usuario {
     }
 
     /**
-     * Devuelve una solicitud por su posición en el arreglo.
-     *
-     * @param posicion índice en base 0
-     * @return solicitud en esa posición o {@code null} si el índice es inválido
+     * Devuelve la solicitud ubicada en la posición indicada del arreglo (empezando en 0).
      */
     public SolicitudConsumo buscarSolicitudPorPosicion(int posicion) {
         if (posicion < 0 || posicion >= cantidadSolicitudes) {
@@ -285,11 +270,7 @@ public class Usuario {
     }
 
     /**
-     * Edita el estado de una solicitud ubicada en la posición indicada.
-     *
-     * @param posicion índice en base 0
-     * @param nuevoEstado nuevo estado válido
-     * @return {@code true} si se actualizó
+     * Cambia el estado de la solicitud que está en la posición indicada y actualiza su fecha.
      */
     public boolean editarSolicitudPorPosicion(int posicion, String nuevoEstado) {
         return aplicarCambioEstado(buscarSolicitudPorPosicion(posicion), nuevoEstado);

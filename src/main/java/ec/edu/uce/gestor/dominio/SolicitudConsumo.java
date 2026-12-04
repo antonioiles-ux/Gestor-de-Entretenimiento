@@ -5,9 +5,10 @@ import java.util.Date;
 import java.util.Objects;
 
 /**
- * Solicitud de consumo realizada por un {@link Usuario}.
- * <p>Representa <b>Asociación (1 a 1)</b> con {@link Usuario} ({@code solicitante})
- * y <b>Agregación (1 a muchos)</b> con {@link Contenido} mediante un arreglo redimensionable con {@code Arrays.copyOf}.</p>
+ * Representa una solicitud de consumo hecha por un usuario.
+ * - Tiene Asociación 1 a 1 con el Usuario solicitante.
+ * - Tiene Agregación 1 a muchos con Contenido mediante un arreglo: los contenidos existen en el catálogo
+ *   aunque la solicitud se borre.
  */
 public class SolicitudConsumo {
 
@@ -154,10 +155,8 @@ public class SolicitudConsumo {
     }
 
     /**
-     * Agrega un contenido a la solicitud, redimensionando el arreglo con {@code Arrays.copyOf} si está lleno.
-     *
-     * @param contenido contenido del catálogo a adjuntar
-     * @return {@code true} si se agregó; {@code false} si es nulo o duplicado
+     * Adjunta un contenido del catálogo a esta solicitud si no está repetido.
+     * Si el arreglo está lleno, lo agranda automáticamente con Arrays.copyOf.
      */
     public boolean agregarContenido(Contenido contenido) {
         if (contenido == null || esContenidoDuplicado(contenido)) {
@@ -171,11 +170,7 @@ public class SolicitudConsumo {
     }
 
     /**
-     * Busca un contenido dentro de la solicitud por título y autor.
-     *
-     * @param titulo título del contenido
-     * @param autor autor del contenido
-     * @return el contenido encontrado o {@code null}
+     * Busca un contenido adjunto por su título y autor (atributos del negocio).
      */
     public Contenido buscarContenido(String titulo, String autor) {
         int indice = buscarIndiceContenido(titulo, autor);
@@ -183,10 +178,7 @@ public class SolicitudConsumo {
     }
 
     /**
-     * Devuelve un contenido de la solicitud por su posición en el arreglo.
-     *
-     * @param posicion índice en base 0
-     * @return el contenido en esa posición o {@code null} si el índice es inválido
+     * Devuelve el contenido ubicado en la posición indicada dentro de la solicitud.
      */
     public Contenido buscarContenidoPorPosicion(int posicion) {
         if (posicion < 0 || posicion >= cantidadContenidos) {
@@ -196,23 +188,14 @@ public class SolicitudConsumo {
     }
 
     /**
-     * Reemplaza un contenido buscado por título y autor.
-     *
-     * @param titulo título actual
-     * @param autor autor actual
-     * @param nuevoContenido nuevo contenido
-     * @return {@code true} si se reemplazó
+     * Busca un contenido por título y autor y lo reemplaza por otro contenido del catálogo.
      */
     public boolean reemplazarContenido(String titulo, String autor, Contenido nuevoContenido) {
         return editarContenidoPorPosicion(buscarIndiceContenido(titulo, autor), nuevoContenido);
     }
 
     /**
-     * Reemplaza el contenido ubicado en la posición indicada.
-     *
-     * @param posicion índice en base 0
-     * @param nuevoContenido nuevo contenido
-     * @return {@code true} si se reemplazó
+     * Reemplaza el contenido ubicado en la posición indicada por uno nuevo.
      */
     public boolean editarContenidoPorPosicion(int posicion, Contenido nuevoContenido) {
         if (nuevoContenido == null || posicion < 0 || posicion >= cantidadContenidos) {
@@ -223,11 +206,8 @@ public class SolicitudConsumo {
     }
 
     /**
-     * Elimina un contenido desplazando elementos y redimensionando con {@code Arrays.copyOf}.
-     *
-     * @param titulo título del contenido
-     * @param autor autor del contenido
-     * @return {@code true} si se eliminó
+     * Quita un contenido de la solicitud por título y autor, corre los demás a la izquierda
+     * y recorta el arreglo con Arrays.copyOf.
      */
     public boolean eliminarContenido(String titulo, String autor) {
         int i = buscarIndiceContenido(titulo, autor);
@@ -249,9 +229,7 @@ public class SolicitudConsumo {
     }
 
     /**
-     * Lista los contenidos de la solicitud usando {@code Arrays.copyOf}.
-     *
-     * @return copia del arreglo de contenidos activos
+     * Devuelve una copia limpia del arreglo con solo los contenidos adjuntos usando Arrays.copyOf.
      */
     public Contenido[] listarContenidos() {
         return Arrays.copyOf(contenidos, cantidadContenidos);

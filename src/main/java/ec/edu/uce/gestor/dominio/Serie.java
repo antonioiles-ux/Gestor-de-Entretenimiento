@@ -4,9 +4,8 @@ import java.util.Objects;
 import java.util.Date;
 
 /**
- * Representa una serie dentro del catálogo.
- * <p>Hereda de {@link Contenido} y aplica <b>Polimorfismo / Sobreescritura</b> en {@link #calcularTiempoConsumo()}
- * y <b>Sobrecarga</b> en {@link #calcularTiempoConsumo(int)}.</p>
+ * Representa una serie del catálogo.
+ * Hereda de Contenido y calcula el tiempo total según sus episodios (sobreescritura y polimorfismo).
  */
 public class Serie extends Contenido {
     private int numeroTemporadas;
@@ -52,9 +51,7 @@ public class Serie extends Contenido {
     }
 
     /**
-     * Calcula el tiempo estimado de consumo asumiendo 45 minutos por episodio.
-     *
-     * @return minutos totales estimados
+     * Sobreescritura: calcula el tiempo de la serie asumiendo 45 minutos por episodio.
      */
     @Override
     public int calcularTiempoConsumo() {
@@ -62,10 +59,7 @@ public class Serie extends Contenido {
     }
 
     /**
-     * Sobrecarga: calcula el tiempo de consumo según los minutos por episodio.
-     *
-     * @param minutosPorEpisodio duración promedio de cada episodio
-     * @return minutos totales o 0 si el valor no es positivo
+     * Sobrecarga: calcula el tiempo total usando la duración real por episodio que se indique.
      */
     public int calcularTiempoConsumo(int minutosPorEpisodio) {
         if (minutosPorEpisodio <= 0) {
