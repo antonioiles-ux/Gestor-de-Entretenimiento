@@ -186,10 +186,12 @@ public class Usuario {
             return false;
         }
         if (cantidadSolicitudes == solicitudes.length) {
-            solicitudes = Arrays.copyOf(solicitudes, solicitudes.length + 1);
+            solicitudes = Arrays.copyOf(solicitudes, cantidadSolicitudes + 1);
         }
+
         solicitud.setSolicitante(this);
-        solicitudes[cantidadSolicitudes++] = solicitud;
+        solicitudes[cantidadSolicitudes] = solicitud;
+        cantidadSolicitudes++;
         return true;
     }
 

@@ -200,11 +200,12 @@ public class Contenido {
         }
 
         if (cantidadOpiniones == opiniones.length) {
-            opiniones = Arrays.copyOf(opiniones, opiniones.length + 1);
+            opiniones = Arrays.copyOf(opiniones, cantidadOpiniones + 1);
         }
 
         opinion.setContenido(this);
-        opiniones[cantidadOpiniones++] = opinion;
+        opiniones[cantidadOpiniones] = opinion;
+        cantidadOpiniones++;
         return true;
     }
 
@@ -307,10 +308,12 @@ public class Contenido {
             return false;
         }
         if (cantidadValoraciones == valoraciones.length) {
-            valoraciones = Arrays.copyOf(valoraciones, valoraciones.length + 1);
+            valoraciones = Arrays.copyOf(valoraciones, cantidadValoraciones + 1);
         }
+
         valoracion.setContenido(this);
-        valoraciones[cantidadValoraciones++] = valoracion;
+        valoraciones[cantidadValoraciones] = valoracion;
+        cantidadValoraciones++;
         return true;
     }
 

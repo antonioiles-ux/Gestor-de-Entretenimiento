@@ -163,9 +163,10 @@ public class SolicitudConsumo {
             return false;
         }
         if (cantidadContenidos == contenidos.length) {
-            contenidos = Arrays.copyOf(contenidos, contenidos.length + 1);
+            contenidos = Arrays.copyOf(contenidos, cantidadContenidos + 1);
         }
-        contenidos[cantidadContenidos++] = contenido;
+        contenidos[cantidadContenidos] = contenido;
+        cantidadContenidos++;
         return true;
     }
 

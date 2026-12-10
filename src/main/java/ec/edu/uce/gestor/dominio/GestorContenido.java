@@ -94,8 +94,7 @@ public class GestorContenido {
             if (actual.getIdContenido() == contenido.getIdContenido()) {
                 return true;
             }
-            if (actual.getTitulo() != null && contenido.getTitulo() != null
-                    && actual.getAutor() != null && contenido.getAutor() != null) {
+            if (actual.getTitulo() != null && contenido.getTitulo() != null && actual.getAutor() != null && contenido.getAutor() != null) {
                 boolean mismoTitulo = actual.getTitulo().trim().equalsIgnoreCase(contenido.getTitulo().trim());
                 boolean mismoAutor = actual.getAutor().trim().equalsIgnoreCase(contenido.getAutor().trim());
                 if (mismoTitulo && mismoAutor) {
@@ -132,9 +131,10 @@ public class GestorContenido {
             return false;
         }
         if (cantidadContenidos == catalogo.length) {
-            catalogo = Arrays.copyOf(catalogo, catalogo.length + 1);
+            catalogo = Arrays.copyOf(catalogo, cantidadContenidos + 1);
         }
-        catalogo[cantidadContenidos++] = contenido;
+        catalogo[cantidadContenidos] = contenido;
+        cantidadContenidos++;
         return true;
     }
 
