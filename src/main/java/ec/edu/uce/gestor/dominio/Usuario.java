@@ -10,6 +10,7 @@ import java.util.Objects;
  * - Tiene una relación de Composición 1 a 1 con Cuenta: cada usuario crea su propia cuenta interna.
  * - Tiene una relación de Asociación 1 a muchos con SolicitudConsumo usando un arreglo redimensionable.
  */
+
 public class Usuario {
 
     // =========================================================================

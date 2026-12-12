@@ -137,7 +137,7 @@ public class Contenido {
         return obtenerFicha();
     }
 
-    // Sobrecarga con referencia de objeto
+
     public boolean tieneMismoGenero(Contenido otro) {
         if (otro == null || this.genero == null) {
             return false;

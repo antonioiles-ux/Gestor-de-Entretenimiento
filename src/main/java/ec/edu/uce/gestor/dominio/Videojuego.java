@@ -55,6 +55,7 @@ public class Videojuego extends Contenido {
     /**
      * Sobreescritura: devuelve un tiempo base estimado de 600 minutos (10 horas) para el videojuego.
      */
+
     @Override
     public int calcularTiempoConsumo() {
         return 600;
