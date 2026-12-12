@@ -12,6 +12,7 @@ import java.util.Objects;
  * - COMPOSICIÓN 1 a 1, cada usuario crea y posee su propia cuenta
  *   si el usuario desaparece, su cuenta también.
  */
+
 public class Usuario {
 
     //ATRIBUTOS

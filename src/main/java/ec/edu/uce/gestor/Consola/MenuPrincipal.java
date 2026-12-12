@@ -10,6 +10,7 @@ import java.util.Scanner;
  * Controla el inicio y cierre de sesión y abre cada submódulo según el rol activo
  * (visitante, usuario o administrador).
  */
+
 public class MenuPrincipal {
 
     public static boolean sesionIniciada = false;

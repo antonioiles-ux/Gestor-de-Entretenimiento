@@ -5,9 +5,9 @@ import java.util.Objects;
 
 /**
  * Clase central que administra el catálogo de contenidos y la lista de usuarios del sistema.
- * Maneja dos arreglos (relación uno a muchos) que se redimensionan con Arrays.copyOf:
- * - catalogo (Agregación): guarda cualquier subtipo de Contenido (Libro, Pelicula, Serie, Videojuego).
- * - usuarios (Asociación): guarda los usuarios registrados en la plataforma.
+ * Maneja dos arreglos (relación uno a muchos)
+ * - catalogo: guarda cualquier subtipo de Contenido (Libro, Pelicula, Serie, Videojuego).
+ * - usuarios: guarda los usuarios registrados en la plataforma.
  */
 public class GestorContenido {
     private int idGestor;
@@ -84,52 +84,38 @@ public class GestorContenido {
         return Objects.hash(idGestor);
     }
 
-    // =========================================================================
-    // MÉTODOS AUXILIARES PARA VALIDAR DUPLICADOS
-    // =========================================================================
 
-    private boolean esDuplicadoEnCatalogo(Contenido contenido) {
+
+    // VALIDAR DUPLICADOS
+
+    public boolean existeContenido(Contenido contenido) {
+        if (contenido == null) {
+            return false;
+        }
         for (int i = 0; i < cantidadContenidos; i++) {
-            Contenido actual = catalogo[i];
-            if (actual.getIdContenido() == contenido.getIdContenido()) {
+            if (catalogo[i].equals(contenido)) {
                 return true;
             }
-            if (actual.getTitulo() != null && contenido.getTitulo() != null && actual.getAutor() != null && contenido.getAutor() != null) {
-                boolean mismoTitulo = actual.getTitulo().trim().equalsIgnoreCase(contenido.getTitulo().trim());
-                boolean mismoAutor = actual.getAutor().trim().equalsIgnoreCase(contenido.getAutor().trim());
-                if (mismoTitulo && mismoAutor) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private boolean esUsuarioDuplicado(Usuario usuario) {
-        if (buscarUsuario(usuario.getIdUsuario()) != null) {
-            return true;
-        }
-        if (usuario.getCuenta() != null) {
-            String correo = usuario.getCuenta().getCorreoElectronico();
-            if (correo != null && !correo.equalsIgnoreCase("sin correo") && buscarUsuarioPorCorreo(correo) != null) {
+            if (catalogo[i].getTitulo() != null && contenido.getTitulo() != null
+                    && catalogo[i].getAutor() != null && contenido.getAutor() != null
+                    && catalogo[i].getTitulo().equalsIgnoreCase(contenido.getTitulo())
+                    && catalogo[i].getAutor().equalsIgnoreCase(contenido.getAutor())) {
                 return true;
             }
         }
         return false;
     }
-
-    // =========================================================================
-    // AGREGACIÓN: GESTIÓN DE CONTENIDOS (Contenido[]) - CRUD CON Arrays.copyOf
-    // =========================================================================
 
     /**
      * Añade un contenido al catálogo si no es nulo ni está repetido (por ID o por título + autor).
      * Si el arreglo ya no tiene espacio, lo agranda con Arrays.copyOf antes de guardarlo.
      */
+
     public boolean agregarContenido(Contenido contenido) {
-        if (contenido == null || esDuplicadoEnCatalogo(contenido)) {
+        if (contenido == null || existeContenido(contenido)) {
             return false;
         }
+
         if (cantidadContenidos == catalogo.length) {
             catalogo = Arrays.copyOf(catalogo, cantidadContenidos + 1);
         }
@@ -137,6 +123,10 @@ public class GestorContenido {
         cantidadContenidos++;
         return true;
     }
+
+    // =========================================================================
+    // AGREGACIÓN: GESTIÓN DE CONTENIDOS (Contenido[]) - CRUD CON Arrays.copyOf
+    // =========================================================================
 
     /**
      * Busca un contenido recorriendo el catálogo y comparando su ID.
@@ -238,22 +228,38 @@ public class GestorContenido {
         return cantidadContenidos;
     }
 
-    // =========================================================================
-    // ASOCIACIÓN: GESTIÓN DE USUARIOS (Usuario[]) - CRUD CON Arrays.copyOf
-    // =========================================================================
+    // GESTIÓN DE USUARIOS (Usuario[])
 
     /**
      * Registra un usuario nuevo si no tiene ID ni correo repetido.
      * Cuando el arreglo está lleno, lo amplía con Arrays.copyOf antes de guardarlo.
      */
+    public boolean existeUsuario(Usuario usuario) {
+        if (usuario == null) {
+            return false;
+        }
+        for (int i = 0; i < cantidadUsuarios; i++) {
+            if (usuarios[i].equals(usuario)) {
+                return true;
+            }
+            if (usuarios[i].getCuenta() != null && usuario.getCuenta() != null
+                    && usuarios[i].getCuenta().getCorreoElectronico()
+                    .equalsIgnoreCase(usuario.getCuenta().getCorreoElectronico())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean agregarUsuario(Usuario usuario) {
-        if (usuario == null || esUsuarioDuplicado(usuario)) {
+        if (usuario == null || existeUsuario(usuario)) {
             return false;
         }
         if (cantidadUsuarios == usuarios.length) {
             usuarios = Arrays.copyOf(usuarios, usuarios.length + 1);
         }
-        usuarios[cantidadUsuarios++] = usuario;
+        usuarios[cantidadUsuarios] = usuario;
+        cantidadUsuarios++;
         return true;
     }
 
