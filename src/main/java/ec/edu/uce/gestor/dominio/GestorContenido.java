@@ -62,28 +62,6 @@ public class GestorContenido {
         return this.idGestor > 0;
     }
 
-    @Override
-    public String toString() {
-        return "Gestor Contenido"+ ", Id gestor: " +idGestor;
-    }
-
-    // --- EQUALS Y HASHCODE ---
-    @Override
-    public boolean equals(Object otro) {
-        if (this == otro) {
-            return true;
-        }
-        if (!(otro instanceof GestorContenido g)) {
-            return false;
-        }
-        return this.idGestor == g.idGestor;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(idGestor);
-    }
-
 
 
     // VALIDAR DUPLICADOS
@@ -258,8 +236,7 @@ public class GestorContenido {
     // GESTIÓN DE USUARIOS (Usuario[])
 
     /**
-     * Registra un usuario nuevo si no tiene ID ni correo repetido.
-     * Cuando el arreglo está lleno, lo amplía con Arrays.copyOf antes de guardarlo.
+     * Registra un usuario nuevo si no tiene correo repetido.
      */
 
     public boolean existeUsuario(Usuario usuario) {
@@ -279,108 +256,118 @@ public class GestorContenido {
         return false;
     }
 
+    /**
+     * Agrega un usuario al sistema si no es null ni está duplicado.
+     * El arreglo crece de una en una posición con Arrays.copyOf.
+     */
     public boolean agregarUsuario(Usuario usuario) {
         if (usuario == null || existeUsuario(usuario)) {
             return false;
         }
-        if (cantidadUsuarios == usuarios.length) {
-            usuarios = Arrays.copyOf(usuarios, usuarios.length + 1);
-        }
-        usuarios[cantidadUsuarios] = usuario;
-        cantidadUsuarios++;
+        usuarios = Arrays.copyOf(usuarios, usuarios.length + 1);
+        usuarios[usuarios.length - 1] = usuario;
         return true;
     }
 
     /**
-     * Busca un usuario por su ID numérico.
+     * Sobrecarga: crea un usuario a partir de sus datos y lo agrega al sistema.
      */
-    public Usuario buscarUsuario(int idUsuario) {
-        for (int i = 0; i < cantidadUsuarios; i++) {
-            if (usuarios[i].getIdUsuario() == idUsuario) {
-                return usuarios[i];
-            }
+
+    public boolean agregarUsuario(String nombreCompleto, int idUsuario) {
+        Usuario nuevo = new Usuario(nombreCompleto, idUsuario);
+        return agregarUsuario(nuevo);
+    }
+
+    /**
+     * Devuelve el usuario en la posición indicada (desde 0) o null si está fuera de rango.
+     */
+    public Usuario consultarUsuario(int indice) {
+        if (indice >= 0 && indice < usuarios.length) {
+            return usuarios[indice];
         }
         return null;
     }
 
     /**
-     * Sobrecarga: busca un usuario por su nombre completo (búsqueda por atributo de negocio).
+     * Sobrecarga: devuelve el usuario almacenado que sea igual al buscado, o null si no existe.
      */
-    public Usuario buscarUsuario(String nombreCompleto) {
-        if (nombreCompleto == null || nombreCompleto.isBlank()) {
+    public Usuario consultarUsuario(Usuario buscado) {
+        if (buscado == null) {
             return null;
         }
-        for (int i = 0; i < cantidadUsuarios; i++) {
-            if (usuarios[i].getNombreCompleto() != null
-                    && usuarios[i].getNombreCompleto().trim().equalsIgnoreCase(nombreCompleto.trim())) {
-                return usuarios[i];
+        for (Usuario u : usuarios) {
+            if (u != null && u.equals(buscado)) {
+                return u;
             }
         }
         return null;
     }
 
+    // Editar
+
     /**
-     * Devuelve el usuario ubicado en la posición indicada del arreglo (base 0).
+     * Reemplaza el usuario de la posición indicada por uno nuevo.
      */
-    public Usuario buscarUsuarioPorPosicion(int posicion) {
-        if (posicion < 0 || posicion >= cantidadUsuarios) {
-            return null;
+    public boolean editarUsuario(int indice, Usuario nuevoUsuario) {
+        if (indice < 0 || indice >= usuarios.length || nuevoUsuario == null) {
+            return false;
         }
-        return usuarios[posicion];
-    }
-
-    public Usuario buscarUsuarioPorCorreo(String correo) {
-        if (correo == null) {
-            return null;
+        if (!usuarios[indice].equals(nuevoUsuario) && existeUsuario(nuevoUsuario)) {
+            return false;
         }
-        for (int i = 0; i < cantidadUsuarios; i++) {
-            Cuenta c = usuarios[i].getCuenta();
-            if (c != null && correo.trim().equalsIgnoreCase(c.getCorreoElectronico())) {
-                return usuarios[i];
-            }
-        }
-        return null;
-    }
-
-    public boolean actualizarNombreUsuario(int idUsuario, String nuevoNombre) {
-        Usuario u = buscarUsuario(idUsuario);
-        return u != null && u.setNombreCompleto(nuevoNombre);
+        usuarios[indice] = nuevoUsuario;
+        return true;
     }
 
     /**
-     * Modifica el nombre completo del usuario ubicado en la posición indicada.
+     * Sobrecarga: busca el usuario actual y lo reemplaza por el nuevo.
      */
-    public boolean editarUsuarioPorPosicion(int posicion, String nuevoNombre) {
-        Usuario u = buscarUsuarioPorPosicion(posicion);
-        return u != null && u.setNombreCompleto(nuevoNombre);
-    }
-
-    /**
-     * Elimina un usuario por ID, corre los siguientes a la izquierda
-     * y recorta el arreglo con Arrays.copyOf.
-     */
-    public boolean eliminarUsuario(int idUsuario) {
-        for (int i = 0; i < cantidadUsuarios; i++) {
-            if (usuarios[i].getIdUsuario() == idUsuario) {
-                for (int j = i; j < cantidadUsuarios - 1; j++) {
-                    usuarios[j] = usuarios[j + 1];
-                }
-                cantidadUsuarios--;
-                usuarios = Arrays.copyOf(usuarios, cantidadUsuarios);
-                return true;
+    public boolean editarUsuario(Usuario actual, Usuario nuevoUsuario) {
+        if (actual == null || nuevoUsuario == null) {
+            return false;
+        }
+        for (int i = 0; i < usuarios.length; i++) {
+            if (usuarios[i] != null && usuarios[i].equals(actual)) {
+                return editarUsuario(i, nuevoUsuario);
             }
         }
         return false;
     }
 
     /**
-     * Sobrecarga: busca un usuario por su nombre completo y lo elimina del arreglo.
+     * Elimina el usuario de la posición indicada y lo devuelve.
+     * Construye un arreglo nuevo de tamaño exacto, sin dejar huecos.
      */
-    public boolean eliminarUsuario(String nombreCompleto) {
-        Usuario u = buscarUsuario(nombreCompleto);
-        return u != null && eliminarUsuario(u.getIdUsuario());
+    public Usuario eliminarUsuario(int indice) {
+        if (indice < 0 || indice >= usuarios.length) {
+            return null;
+        }
+        Usuario eliminado = usuarios[indice];
+        Usuario[] nuevo = new Usuario[usuarios.length - 1];
+        for (int i = 0, j = 0; i < usuarios.length; i++) {
+            if (i != indice) {
+                nuevo[j++] = usuarios[i];
+            }
+        }
+        usuarios = nuevo;
+        return eliminado;
     }
 
+    /**
+     * Sobrecarga: elimina el usuario indicado (buscándolo con equals). Devuelve true si se eliminó.
+     */
+    public boolean eliminarUsuario(Usuario usuario) {
+        if (usuario == null) {
+            return false;
+        }
+        for (int i = 0; i < usuarios.length; i++) {
+            if (usuarios[i] != null && usuarios[i].equals(usuario)) {
+                eliminarUsuario(i);
+                return true;
+            }
+        }
+        return false;
+    }
     /**
      * Devuelve una copia limpia del arreglo con solo los usuarios activos usando Arrays.copyOf.
      */
@@ -392,9 +379,9 @@ public class GestorContenido {
         return cantidadUsuarios;
     }
 
-    // Sobrecargas para suspender/reactivar usuarios específicos del arreglo
-    public boolean suspenderCuenta(int idUsuario) {
-        Usuario u = buscarUsuario(idUsuario);
+    // MÉTODOS DE NEGOCIO
+    public boolean suspenderCuenta(int indiceUsuario) {
+        Usuario u = consultarUsuario(indiceUsuario);
         if (this.idGestor <= 0 || u == null || u.getCuenta() == null) {
             return false;
         }
@@ -402,8 +389,8 @@ public class GestorContenido {
         return true;
     }
 
-    public boolean reactivarCuenta(int idUsuario) {
-        Usuario u = buscarUsuario(idUsuario);
+    public boolean reactivarCuenta(int indiceUsuario) {
+        Usuario u = consultarUsuario(indiceUsuario);
         if (this.idGestor <= 0 || u == null || u.getCuenta() == null) {
             return false;
         }
@@ -411,4 +398,26 @@ public class GestorContenido {
         return true;
     }
 
+
+    @Override
+    public String toString() {
+        return "Gestor Contenido"+ ", Id gestor: " +idGestor;
+    }
+
+    // --- EQUALS Y HASHCODE ---
+    @Override
+    public boolean equals(Object otro) {
+        if (this == otro) {
+            return true;
+        }
+        if (!(otro instanceof GestorContenido g)) {
+            return false;
+        }
+        return this.idGestor == g.idGestor;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(idGestor);
+    }
 }

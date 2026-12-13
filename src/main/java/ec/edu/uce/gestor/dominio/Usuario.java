@@ -10,7 +10,6 @@ import java.util.Objects;
  * Representa a un usuario del sistema.
  * - Tiene una relación de Composición 1 a 1 con Cuenta: cada usuario crea su propia cuenta interna.
  * - Tiene una relación de Asociación 1 a muchos con SolicitudConsumo
- * <p>
  * - COMPOSICIÓN 1 a 1, cada usuario crea y posee su propia cuenta
  *   si el usuario desaparece, su cuenta también.
  */
@@ -125,7 +124,6 @@ public class Usuario {
         return false;
     }
 
-    // Crear
 
     /**
      * Agrega una solicitud a este usuario.
@@ -176,9 +174,7 @@ public class Usuario {
         }
         return null;
     }
-
-    // Editar
-
+    
     /**
      * Reemplaza la solicitud de la posición indicada por una nueva.
      * Falla si el índice es inválido, si la nueva es null o si ya existe otra igual.
