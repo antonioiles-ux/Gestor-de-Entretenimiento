@@ -10,9 +10,9 @@ import java.util.Objects;
 public class Valoracion {
 
     // ATRIBUTOS
-    private int idValoracion;
+    private final int idValoracion;
     private int calificacion;
-    private String fechaValoracion;
+    private final String fechaValoracion;
 
     private Usuario usuario;
     private Contenido contenido;
@@ -47,15 +47,6 @@ public class Valoracion {
         return idValoracion;
     }
 
-    /** Asigna el id solo si es mayor que 0. */
-    public boolean setIdValoracion(int idValoracion) {
-        if (idValoracion <= 0) {
-            return false;
-        }
-        this.idValoracion = idValoracion;
-        return true;
-    }
-
     /** Devuelve la calificación (de 1 a 5). */
     public int getCalificacion() {
         return calificacion;
@@ -73,15 +64,6 @@ public class Valoracion {
     /** Devuelve la fecha en que se hizo la valoración. */
     public String getFechaValoracion() {
         return fechaValoracion;
-    }
-
-    /** Asigna la fecha solo si no es null ni está vacía. */
-    public boolean setFechaValoracion(String fechaValoracion) {
-        if (fechaValoracion == null || fechaValoracion.equals("")) {
-            return false;
-        }
-        this.fechaValoracion = fechaValoracion;
-        return true;
     }
 
     /** Devuelve el usuario que dio la valoración. */
