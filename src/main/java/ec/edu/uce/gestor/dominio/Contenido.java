@@ -15,7 +15,7 @@ import java.util.Objects;
 public abstract class Contenido {
 
     // ATRIBUTOS
-    private int idContenido;
+    private final int idContenido;
     private String titulo;
     private String autor;
     private String genero;
@@ -47,15 +47,6 @@ public abstract class Contenido {
 
     public int getIdContenido() {
         return idContenido;
-    }
-
-    /** Asigna el id solo si es mayor que 0. */
-    public boolean setIdContenido(int idContenido) {
-        if (idContenido <= 0) {
-            return false;
-        }
-        this.idContenido = idContenido;
-        return true;
     }
 
     public String getTitulo() {
