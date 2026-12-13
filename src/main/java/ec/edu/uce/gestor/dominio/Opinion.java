@@ -14,9 +14,9 @@ public class Opinion {
     public static final String SIN_FECHA_EDICION = "Sin fecha de edicion";
 
     // ATRIBUTOS
-    private int idOpinion;
+    private final int idOpinion;
     private String comentario;
-    private String fechaRegistroOp;
+    private final String fechaRegistroOp;
     private String fechaEdicion;
 
     private Usuario usuario;
@@ -52,14 +52,6 @@ public class Opinion {
         return idOpinion;
     }
 
-    /** Asigna el id solo si es mayor que 0. */
-    public boolean setIdOpinion(int idOpinion) {
-        if (idOpinion <= 0) {
-            return false;
-        }
-        this.idOpinion = idOpinion;
-        return true;
-    }
 
     /** Devuelve el texto del comentario. */
     public String getComentario() {
@@ -80,14 +72,6 @@ public class Opinion {
         return fechaRegistroOp;
     }
 
-    /** Asigna la fecha de registro solo si tiene un formato de fecha válido. */
-    public boolean setFechaRegistro(String fechaRegistroOp) {
-        if (!Validaciones.validarFecha(fechaRegistroOp)) {
-            return false;
-        }
-        this.fechaRegistroOp = fechaRegistroOp;
-        return true;
-    }
 
     /** Devuelve la fecha de la última edición de la opinión. */
     public String getFechaEdicion() {
