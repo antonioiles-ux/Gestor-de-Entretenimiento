@@ -1,5 +1,7 @@
 package ec.edu.uce.gestor.dominio;
 
+import ec.edu.uce.gestor.Enum.EstadoSolicitud;
+import ec.edu.uce.gestor.Enum.TipoContenido;
 import ec.edu.uce.gestor.Util.Validaciones;
 
 import java.util.Arrays;
@@ -119,8 +121,15 @@ public class Usuario {
      */
     public boolean existeSolicitud(SolicitudConsumo solicitud) {
         if (solicitud == null) return false;
-        for (SolicitudConsumo s : solicitudes) {
-            if (s != null && s.equals(solicitud)) {
+        for (SolicitudConsumo actual : solicitudes) {
+            if (actual != null && actual.equals(solicitud)) {
+                return true;
+            }
+            if (actual != null
+                    && actual.getEstado() == EstadoSolicitud.PENDIENTE
+                    && solicitud.getEstado() == EstadoSolicitud.PENDIENTE
+                    && actual.getTipoContenido() != TipoContenido.SIN_ASIGNAR
+                    && actual.getTipoContenido() == solicitud.getTipoContenido()) {
                 return true;
             }
         }
@@ -152,11 +161,10 @@ public class Usuario {
      *
      * @return true si se agregó, false si estaba duplicada
      */
-    public boolean agregarSolicitud(int idSolicitud, String estado, String tipoContenido) {
+    public boolean agregarSolicitud(int idSolicitud, EstadoSolicitud estado, TipoContenido tipoContenido) {
         SolicitudConsumo nueva = new SolicitudConsumo(idSolicitud, estado, new Date(), tipoContenido);
         return agregarSolicitud(nueva);
     }
-
     // Consultar
 
     /** Devuelve la solicitud en la posición indicada (desde 0) o null si está fuera de rango. */
@@ -210,9 +218,9 @@ public class Usuario {
      *
      * @return true si el estado fue válido y se aplicó
      */
-    public boolean actualizarEstadoSolicitud(int indice, String nuevoEstado) {
+    public boolean actualizarEstadoSolicitud(int indice, EstadoSolicitud nuevoEstado) {
         SolicitudConsumo encontrada = consultarSolicitud(indice);
-        if (encontrada == null || nuevoEstado == null || nuevoEstado.isBlank()) {
+        if (encontrada == null || nuevoEstado == null) {
             return false;
         }
         if (encontrada.setEstado(nuevoEstado)) {
@@ -223,14 +231,15 @@ public class Usuario {
     }
 
     /** Cambia el estado de la solicitud indicada. */
-    public boolean actualizarEstadoSolicitud(SolicitudConsumo solicitud, String nuevoEstado) {
-        if (solicitud == null) return false;
+    public boolean actualizarEstadoSolicitud(SolicitudConsumo solicitud, EstadoSolicitud nuevoEstado) {
+        if (solicitud == null || nuevoEstado == null) return false;
         for (int i = 0; i < solicitudes.length; i++) {
             if (solicitudes[i] != null && solicitudes[i].equals(solicitud)) {
                 return actualizarEstadoSolicitud(i, nuevoEstado);
             }
         }
         return false;
+
     }
 
     // Eliminar

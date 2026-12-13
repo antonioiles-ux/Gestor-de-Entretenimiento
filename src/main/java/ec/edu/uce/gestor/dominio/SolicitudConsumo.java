@@ -1,5 +1,8 @@
 package ec.edu.uce.gestor.dominio;
 
+import ec.edu.uce.gestor.Enum.EstadoSolicitud;
+import ec.edu.uce.gestor.Enum.TipoContenido;
+
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Objects;
@@ -13,9 +16,9 @@ import java.util.Objects;
 public class SolicitudConsumo {
 
     private int idSolicitud;
-    private String estado;
     private Date fechaSolicitud;
-    private String tipoContenido;
+    private EstadoSolicitud estado;
+    private TipoContenido tipoContenido;
 
     // RELACIÓN: ASOCIACIÓN (Usuario que realiza la solicitud)
     private Usuario solicitante;
@@ -25,21 +28,23 @@ public class SolicitudConsumo {
     private int cantidadContenidos;
 
     public SolicitudConsumo() {
-        this(0, "Pendiente", new Date(), "Sin asignar");
+        this(0, EstadoSolicitud.PENDIENTE, new Date(), TipoContenido.SIN_ASIGNAR);
     }
 
-    public SolicitudConsumo(int idSolicitud, String estado, Date fechaSolicitud, String tipoContenido) {
+    public SolicitudConsumo(int idSolicitud, EstadoSolicitud estado, Date fechaSolicitud, TipoContenido tipoContenido) {
         this.idSolicitud = idSolicitud;
-        this.estado = estado;
+        this.estado = (estado != null) ? estado : EstadoSolicitud.PENDIENTE;
         this.fechaSolicitud = fechaSolicitud;
-        this.tipoContenido = tipoContenido;
+        this.tipoContenido = (tipoContenido != null) ? tipoContenido : TipoContenido.SIN_ASIGNAR;
         this.solicitante = null;
         this.catalogo = new Contenido[20];
         this.cantidadContenidos = 0;
     }
 
     // Constructor sobrecargado con Asociación
-    public SolicitudConsumo(int idSolicitud, String estado, Date fechaSolicitud, String tipoContenido, Usuario solicitante) {
+    // Constructor sobrecargado con Asociación
+
+    public SolicitudConsumo(int idSolicitud, EstadoSolicitud estado, Date fechaSolicitud, TipoContenido tipoContenido, Usuario solicitante) {
         this(idSolicitud, estado, fechaSolicitud, tipoContenido);
         this.solicitante = solicitante;
     }
@@ -56,15 +61,27 @@ public class SolicitudConsumo {
         return false;
     }
 
-    public String getEstado() {
+    public EstadoSolicitud getEstado() {
         return estado;
     }
 
-    public boolean setEstado(String estado) {
-        if (estado == null || estado.matches(".*\\d.*")) {
+    public boolean setEstado(EstadoSolicitud estado) {
+        if (estado == null) {
             return false;
         }
         this.estado = estado;
+        return true;
+    }
+
+    public TipoContenido getTipoContenido() {
+        return tipoContenido;
+    }
+
+    public boolean setTipoContenido(TipoContenido tipoContenido) {
+        if (tipoContenido == null) {
+            return false;
+        }
+        this.tipoContenido = tipoContenido;
         return true;
     }
 
@@ -77,37 +94,26 @@ public class SolicitudConsumo {
         return true;
     }
 
-    public String getTipoContenido() {
-        return tipoContenido;
-    }
-
-    public boolean setTipoContenido(String tipoContenido) {
-        if (tipoContenido == null || !tipoContenido.matches("[a-zA-ZáéíóÁÉÍÓúñÑ ]+")) {
-            return false;
-        }
-        this.tipoContenido = tipoContenido;
-        return true;
-    }
-
     @Override
     public String toString() {
         return "id: " + this.getIdSolicitud() + "Estado: " + this.getEstado() + "Fecha: " + this.getFechaSolicitud() + "Tipo de contenido:" + this.getTipoContenido();
     }
 
     // --- SOBRECARGA DE MÉTODOS (incluye referencia de objeto) ---
-    public boolean actualizarEstado(String nuevoEstado) {
-        return setEstado(nuevoEstado);
-    }
-
-    public boolean actualizarEstado(String nuevoEstado, Date nuevaFecha) {
-        return setEstado(nuevoEstado) && setFechaSolicitud(nuevaFecha);
-    }
 
     public boolean tieneMismoTipoContenido(SolicitudConsumo otraSolicitud) {
         if (otraSolicitud == null || this.tipoContenido == null) {
             return false;
         }
-        return this.tipoContenido.equalsIgnoreCase(otraSolicitud.tipoContenido);
+        return this.tipoContenido == otraSolicitud.tipoContenido;
+    }
+
+    public boolean actualizarEstado(EstadoSolicitud nuevoEstado) {
+        return setEstado(nuevoEstado);
+    }
+
+    public boolean actualizarEstado(EstadoSolicitud nuevoEstado, Date nuevaFecha) {
+        return setEstado(nuevoEstado) && setFechaSolicitud(nuevaFecha);
     }
 
 
@@ -260,7 +266,6 @@ public class SolicitudConsumo {
     public int getCantidadContenidos() {
         return cantidadContenidos;
     }
-
 
     // --- EQUALS Y HASHCODE ---
     @Override

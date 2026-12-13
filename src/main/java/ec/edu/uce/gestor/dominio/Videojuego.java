@@ -1,6 +1,8 @@
 package ec.edu.uce.gestor.dominio;
 
 import java.util.Date;
+
+import ec.edu.uce.gestor.Enum.ClasificacionEdad;
 import ec.edu.uce.gestor.Util.Validaciones;
 import java.util.Objects;
 
@@ -10,24 +12,32 @@ import java.util.Objects;
  */
 public class Videojuego extends Contenido {
     private String plataforma;
-    private String clasificacionEdad;
+    private ClasificacionEdad clasificacionEdad;
 
     public Videojuego() {
-        this(0, "sin titulo", "sin autor", "sin genero", null, "Sin plataforma", "Sin Clasificacion");
+        this(0, "sin titulo", "sin autor", "sin genero", null, "Sin plataforma", ClasificacionEdad.SIN_CLASIFICACION);
     }
 
-    public Videojuego(int idContenido, String titulo, String autor, String genero, Date fechaPublicacion, String plataforma, String clasificacionEdad) {
+    public Videojuego(int idContenido, String titulo, String autor, String genero, Date fechaPublicacion, String plataforma, ClasificacionEdad clasificacionEdad) {
         super(idContenido, titulo, autor, genero, fechaPublicacion);
         this.plataforma = plataforma;
-        this.clasificacionEdad = clasificacionEdad;
+        this.clasificacionEdad = (clasificacionEdad != null) ? clasificacionEdad : ClasificacionEdad.SIN_CLASIFICACION;
     }
 
     public String getPlataforma(){
         return plataforma;
     }
 
-    public String getClasificacionEdad(){
+    public ClasificacionEdad getClasificacionEdad() {
         return clasificacionEdad;
+    }
+
+    public boolean setClasificacionEdad(ClasificacionEdad clasificacionEdad) {
+        if (clasificacionEdad == null) {
+            return false;
+        }
+        this.clasificacionEdad = clasificacionEdad;
+        return true;
     }
 
     public boolean setPlataforma(String plataforma) {
@@ -38,13 +48,6 @@ public class Videojuego extends Contenido {
         return true;
     }
 
-    public boolean setClasificacionEdad(String clasificacionEdad) {
-        if (!Validaciones.validarClasificacionEdad(clasificacionEdad)) {
-            return false;
-        }
-        this.clasificacionEdad = clasificacionEdad.trim();
-        return true;
-    }
 
     @Override
     public String toString(){

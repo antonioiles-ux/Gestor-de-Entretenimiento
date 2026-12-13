@@ -1,5 +1,7 @@
 package ec.edu.uce.gestor.dominio;
 
+import ec.edu.uce.gestor.Enum.EstadoCuenta;
+
 import java.util.Arrays;
 import java.util.Objects;
 
@@ -402,7 +404,7 @@ public class GestorContenido {
         if (this.idGestor <= 0 || u == null || u.getCuenta() == null) {
             return false;
         }
-        u.getCuenta().setActiva(false);
+        u.getCuenta().setEstado(EstadoCuenta.SUSPENDIDA);
         return true;
     }
 
@@ -418,7 +420,7 @@ public class GestorContenido {
         if (this.idGestor <= 0 || u == null || u.getCuenta() == null) {
             return false;
         }
-        u.getCuenta().setActiva(true);
+        u.getCuenta().setEstado(EstadoCuenta.ACTIVA);
         return true;
     }
 

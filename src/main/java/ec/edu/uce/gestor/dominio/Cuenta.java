@@ -1,5 +1,6 @@
 package ec.edu.uce.gestor.dominio;
 
+import ec.edu.uce.gestor.Enum.EstadoCuenta;
 import ec.edu.uce.gestor.Util.Validaciones;
 import java.util.Date;
 import java.util.Objects;
@@ -16,7 +17,7 @@ public class Cuenta {
     private String correoElectronico;
     private String contrasena;
     private final Date fechaRegistro;
-    private boolean activa;
+    private EstadoCuenta estado;
 
     // CONSTRUCTORES
 
@@ -31,7 +32,7 @@ public class Cuenta {
         this.correoElectronico = correoElectronico;
         this.contrasena = contrasena;
         this.fechaRegistro = fechaRegistro;
-        this.activa = true;
+        this.estado = EstadoCuenta.ACTIVA;
     }
 
     // GETTERS Y SETTERS
@@ -74,14 +75,18 @@ public class Cuenta {
         return fechaRegistro;
     }
 
-    /** Indica si la cuenta está activa. */
-    public boolean isActiva() {
-        return activa;
+    /** Devuelve el estado actual de la cuenta. */
+    public EstadoCuenta getEstado() {
+        return estado;
     }
 
-    /** Activa o suspende la cuenta. */
-    public void setActiva(boolean activa) {
-        this.activa = activa;
+    /** Cambia el estado de la cuenta si no es null. */
+    public boolean setEstado(EstadoCuenta estado) {
+        if (estado == null) {
+            return false;
+        }
+        this.estado = estado;
+        return true;
     }
 
     // MÉTODOS SOBRECARGADOS
@@ -113,7 +118,8 @@ public class Cuenta {
         return "Id Cuenta: " + this.getIdCuenta()
                 + ", Correo: " + this.getCorreoElectronico()
                 + ", Contraseña: " + this.getContrasena()
-                + ", Fecha de registro: " + this.getFechaRegistro();
+                + ", Fecha de registro: " + this.getFechaRegistro()
+                + ", Estado: " + this.getEstado();
     }
 
     /** Dos cuentas son iguales si tienen el mismo correo. */

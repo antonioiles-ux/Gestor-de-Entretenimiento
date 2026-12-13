@@ -48,19 +48,6 @@ public class Libro extends Contenido {
         return true;
     }
 
-    @Override
-    public String toString() {
-        return super.toString() + "Número de páginas: " + this.getNumeroPaginas() + ", Descripcion: " +
-                this.getDescripcion() + ", ";
-    }
-
-    /**
-     * Sobreescritura: calcula el tiempo estimado de lectura asumiendo 2 minutos por página.
-     */
-    @Override
-    public int calcularTiempoConsumo() {
-        return this.numeroPaginas * 2;
-    }
 
     /**
      * Sobrecarga: calcula el tiempo de lectura multiplicando las páginas por el ritmo en minutos que se indique.
@@ -94,5 +81,19 @@ public class Libro extends Contenido {
     @Override
     public int hashCode() {
         return Objects.hash(super.hashCode());
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + "Número de páginas: " + this.getNumeroPaginas() + ", Descripcion: " +
+                this.getDescripcion() + ", ";
+    }
+
+    /**
+     * Sobreescritura: calcula el tiempo estimado de lectura asumiendo 2 minutos por página.
+     */
+    @Override
+    public int calcularTiempoConsumo() {
+        return this.numeroPaginas * 2;
     }
 }
