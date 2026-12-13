@@ -10,6 +10,9 @@ import java.util.Objects;
  */
 public class Opinion {
 
+    //CONSTANTE
+    public static final String SIN_FECHA_EDICION = "Sin fecha de edicion";
+
     // ATRIBUTOS
     private int idOpinion;
     private String comentario;
@@ -23,7 +26,7 @@ public class Opinion {
 
     /** Constructor por defecto. */
     public Opinion() {
-        this(0, "sin comentario", "sin fecha de registro", "sin fecha de edicion");
+        this(0, "sin comentario", "sin fecha de registro", SIN_FECHA_EDICION);
     }
 
     /** Crea una opinión con sus datos básicos, sin usuario ni contenido asociados. */
