@@ -16,7 +16,10 @@ import java.util.Objects;
 
 public class Usuario {
 
-    // 1. ATRIBUTOS
+    // CONSTANTE
+    public static final String NOMBRE_POR_DEFECTO = "Sin nombre";
+
+    // ATRIBUTOS
     private String nombreCompleto;
     private int idUsuario;
 
@@ -32,7 +35,7 @@ public class Usuario {
     /** Constructor por defecto
      */
     public Usuario() {
-        this("sin nombre", 0);
+        this(NOMBRE_POR_DEFECTO, 0);
     }
 
     /** Crea un usuario con nombre e id; su cuenta y su arreglo de solicitudes se inicializan aquí. */
