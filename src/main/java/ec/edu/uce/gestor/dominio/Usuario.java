@@ -21,7 +21,7 @@ public class Usuario {
 
     // ATRIBUTOS
     private String nombreCompleto;
-    private int idUsuario;
+    private final int idUsuario;
 
     // COMPOSICIÓN (1 a 1),cada usuario crea y posee su propia Cuenta
     private Cuenta cuenta;
@@ -72,15 +72,6 @@ public class Usuario {
 
     public int getIdUsuario() {
         return idUsuario;
-    }
-
-    /** Asigna el id solo si es mayor que 0. */
-    public boolean setIdUsuario(int idUsuario) {
-        if (idUsuario <= 0) {
-            return false;
-        }
-        this.idUsuario = idUsuario;
-        return true;
     }
 
     public Cuenta getCuenta() {
@@ -295,3 +286,4 @@ public class Usuario {
         return "Id: " + this.getIdUsuario() + ", Nombre: " + this.getNombreCompleto();
     }
 }
+
