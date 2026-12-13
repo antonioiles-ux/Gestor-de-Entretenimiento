@@ -6,28 +6,27 @@ import java.util.Objects;
 
 /**
  * Representa una solicitud de consumo hecha por un usuario.
- * - Tiene Asociación 1 a 1 con el Usuario solicitante.
- * - Tiene Agregación 1 a muchos con Contenido mediante un arreglo: los contenidos existen en el catálogo aunque la solicitud se borre.
  */
 
 public class SolicitudConsumo {
 
-    private int idSolicitud;
+    // FINAL: el id se asigna una sola vez, al crear la solicitud
+    private final int idSolicitud;
     private String estado;
     private Date fechaSolicitud;
     private String tipoContenido;
 
-    // RELACIÓN: ASOCIACIÓN (Usuario que realiza la solicitud)
     private Usuario solicitante;
 
-    // RELACIÓN: AGREGACIÓN (Contenidos del catálogo incluidos en la solicitud; existen independientemente)
     private Contenido[] catalogo;
     private int cantidadContenidos;
 
+    /** Constructor por defecto. */
     public SolicitudConsumo() {
         this(0, "Pendiente", new Date(), "Sin asignar");
     }
 
+    /** Crea una solicitud con sus datos básicos, sin solicitante y con un arreglo de contenidos vacío (capacidad 20). */
     public SolicitudConsumo(int idSolicitud, String estado, Date fechaSolicitud, String tipoContenido) {
         this.idSolicitud = idSolicitud;
         this.estado = estado;
@@ -38,28 +37,23 @@ public class SolicitudConsumo {
         this.cantidadContenidos = 0;
     }
 
-    // Constructor sobrecargado con Asociación
+    /** Crea una solicitud con sus datos básicos y la asocia con el usuario solicitante. */
     public SolicitudConsumo(int idSolicitud, String estado, Date fechaSolicitud, String tipoContenido, Usuario solicitante) {
         this(idSolicitud, estado, fechaSolicitud, tipoContenido);
         this.solicitante = solicitante;
     }
 
+    /** Devuelve el id de la solicitud. */
     public int getIdSolicitud() {
         return idSolicitud;
     }
 
-    public boolean setIdSolicitud(int idSolicitud) {
-        if (idSolicitud > 0) {
-            this.idSolicitud = idSolicitud;
-            return true;
-        }
-        return false;
-    }
-
+    /** Devuelve el estado de la solicitud. */
     public String getEstado() {
         return estado;
     }
 
+    /** Asigna el estado solo si no es null y no contiene números. */
     public boolean setEstado(String estado) {
         if (estado == null || estado.matches(".*\\d.*")) {
             return false;
@@ -68,19 +62,23 @@ public class SolicitudConsumo {
         return true;
     }
 
+    /** Devuelve la fecha en que se hizo la solicitud. */
     public Date getFechaSolicitud() {
         return fechaSolicitud;
     }
 
+    /** Asigna la fecha de la solicitud. */
     public boolean setFechaSolicitud(Date fechaSolicitud) {
         this.fechaSolicitud = fechaSolicitud;
         return true;
     }
 
+    /** Devuelve el tipo de contenido solicitado. */
     public String getTipoContenido() {
         return tipoContenido;
     }
 
+    /** Asigna el tipo de contenido solo si contiene únicamente letras y espacios. */
     public boolean setTipoContenido(String tipoContenido) {
         if (tipoContenido == null || !tipoContenido.matches("[a-zA-ZáéíóÁÉÍÓúñÑ ]+")) {
             return false;
@@ -89,20 +87,25 @@ public class SolicitudConsumo {
         return true;
     }
 
+    /** Devuelve el id, el estado, la fecha y el tipo de contenido de la solicitud en formato de texto. */
     @Override
     public String toString() {
         return "id: " + this.getIdSolicitud() + "Estado: " + this.getEstado() + "Fecha: " + this.getFechaSolicitud() + "Tipo de contenido:" + this.getTipoContenido();
     }
 
     // --- SOBRECARGA DE MÉTODOS (incluye referencia de objeto) ---
+
+    /** Cambia el estado de la solicitud. Devuelve false si el estado no es válido. */
     public boolean actualizarEstado(String nuevoEstado) {
         return setEstado(nuevoEstado);
     }
 
+    /** Cambia el estado y la fecha de la solicitud. Devuelve false si el estado no es válido. */
     public boolean actualizarEstado(String nuevoEstado, Date nuevaFecha) {
         return setEstado(nuevoEstado) && setFechaSolicitud(nuevaFecha);
     }
 
+    /** Indica si esta solicitud y la otra piden el mismo tipo de contenido (sin distinguir mayúsculas). */
     public boolean tieneMismoTipoContenido(SolicitudConsumo otraSolicitud) {
         if (otraSolicitud == null || this.tipoContenido == null) {
             return false;
@@ -111,22 +114,21 @@ public class SolicitudConsumo {
     }
 
 
+    /** Devuelve el usuario que realizó la solicitud. */
     public Usuario getSolicitante() {
         return solicitante;
     }
 
+    /** Asigna el usuario que realiza la solicitud. */
     public void setSolicitante(Usuario solicitante) {
         this.solicitante = solicitante;
     }
 
-
-    // AGREGACIÓN: GESTIÓN DE CONTENIDOS(Contenido[]) EN LA SOLICITUD
-
+    //CRUD
     /**
-     * Adjunta un contenido del catálogo a esta solicitud si no está repetido.
-     * Si el arreglo está lleno, lo agranda automáticamente con Arrays.copyOf.
+     * Verifica si ya existe un contenido igual en esta solicitud
+     * (según equals() o con el mismo título y autor, sin distinguir mayúsculas).
      */
-
     public boolean existeContenido(Contenido contenido) {
         if (contenido == null) {
             return false;
@@ -144,6 +146,12 @@ public class SolicitudConsumo {
         return false;
     }
 
+    /**
+     * Adjunta un contenido del catálogo a esta solicitud si no está repetido.
+     * Si el arreglo está lleno, lo agranda automáticamente con Arrays.copyOf.
+     *
+     * @return true si se agregó, false si es null o ya existe
+     */
     public boolean agregarContenido(Contenido contenido) {
         if (contenido == null || existeContenido(contenido)) {
             return false;
@@ -158,6 +166,7 @@ public class SolicitudConsumo {
     }
 
 
+    /** Devuelve el contenido en la posición indicada (desde 0) o null si está fuera de rango. */
     public Contenido consultarContenido(int indice) {
         if (indice >= 0 && indice < cantidadContenidos) {
             return catalogo[indice];
@@ -212,8 +221,10 @@ public class SolicitudConsumo {
     }
 
     /**
-     * Quita un contenido de la solicitud por título y autor, corre los demás a la izquierda
-     * y recorta el arreglo con Arrays.copyOf.
+     * Quita de la solicitud el contenido de la posición indicada y lo devuelve.
+     * Construye un arreglo nuevo de tamaño exacto, sin dejar huecos.
+     *
+     * @return el contenido eliminado o null si el índice es inválido
      */
     public Contenido eliminarContenido(int indice) {
         if (indice < 0 || indice >= cantidadContenidos) {
@@ -231,6 +242,7 @@ public class SolicitudConsumo {
         return eliminado;
     }
 
+    /** Quita de la solicitud el contenido indicado (buscándolo con equals). Devuelve true si se eliminó. */
     public boolean eliminarContenido(Contenido contenido) {
         if (contenido == null) {
             return false;
@@ -244,25 +256,10 @@ public class SolicitudConsumo {
         return false;
     }
 
-    public void visualizarContenido() {
-        for (Contenido contenido : listarContenidos()) {
-            System.out.println(contenido);
-        }
-    }
 
-    /**
-     * Devuelve una copia limpia del arreglo con solo los contenidos adjuntos usando Arrays.copyOf.
-     */
-    public Contenido[] listarContenidos() {
-        return Arrays.copyOf(catalogo, cantidadContenidos);
-    }
+    // EQUALS Y HASHCODE
 
-    public int getCantidadContenidos() {
-        return cantidadContenidos;
-    }
-
-
-    // --- EQUALS Y HASHCODE ---
+    /** Dos solicitudes son iguales si tienen el mismo id y el mismo tipo de contenido. */
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {
@@ -275,6 +272,7 @@ public class SolicitudConsumo {
                 && Objects.equals(this.tipoContenido, s.tipoContenido);
     }
 
+    /** Genera el hash con los mismos atributos que usa equals(). */
     @Override
     public int hashCode() {
         return Objects.hash(idSolicitud, tipoContenido);
