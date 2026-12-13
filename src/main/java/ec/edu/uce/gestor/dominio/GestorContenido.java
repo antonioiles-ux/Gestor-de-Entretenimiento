@@ -210,14 +210,6 @@ public class GestorContenido {
     }
 
     /**
-     * Sobrecarga: busca el contenido por su título y lo elimina del catálogo.
-     */
-    public boolean eliminarContenido(String titulo) {
-        Contenido c = buscarContenido(titulo);
-        return c != null && eliminarContenido(c.getIdContenido());
-    }
-
-    /**
      * Devuelve una copia exacta de los contenidos registrados (sin espacios null) usando Arrays.copyOf.
      */
     public Contenido[] listarContenidos() {
