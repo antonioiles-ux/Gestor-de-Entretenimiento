@@ -228,12 +228,14 @@ public class GestorContenido {
         return cantidadContenidos;
     }
 
+
     // GESTIÓN DE USUARIOS (Usuario[])
 
     /**
      * Registra un usuario nuevo si no tiene ID ni correo repetido.
      * Cuando el arreglo está lleno, lo amplía con Arrays.copyOf antes de guardarlo.
      */
+
     public boolean existeUsuario(Usuario usuario) {
         if (usuario == null) {
             return false;

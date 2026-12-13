@@ -7,11 +7,11 @@ import java.util.Date;
 import java.util.Objects;
 
 /**
- * Clase padre que representa cualquier contenido del catálogo (libro, película, serie o videojuego).
- * De aquí heredan las clases hijas (herencia) y adaptan el cálculo del tiempo de consumo (polimorfismo).
- * También es dueña directa de sus opiniones y valoraciones mediante arreglos (composición uno a muchos):
- * si el contenido desaparece, sus opiniones y valoraciones también.
+ * Clase padre contenido del catálogo (libro, película, serie o videojuego).
+ * De aquí heredan las clases hijas y adaptan el cálculo del tiempo de consumo (polimorfismo).
+ * Si el contenido desaparece, sus opiniones y valoraciones también.
  */
+
 public class Contenido {
     private int idContenido;
     private String titulo;
@@ -145,26 +145,50 @@ public class Contenido {
         return this.genero.equalsIgnoreCase(otro.genero);
     }
 
-    //Metodo para que el usuario solo pueda opinar una ves sobre un contenido
-    private boolean existeOpinionUsuario(Usuario usuario) {
 
-        if (usuario == null) {
+    //Metodo para que el usuario solo pueda opinar una ves sobre un contenido
+    public boolean existeOpinion(Opinion opinion) {
+        if (opinion == null) {
             return false;
         }
-
         for (int i = 0; i < cantidadOpiniones; i++) {
-
-            if (opiniones[i].getAutor() != null && opiniones[i].getAutor().equals(usuario)) {
+            if (opiniones[i].equals(opinion)) {
+                return true;
+            }
+            if (opiniones[i].getComentario().equalsIgnoreCase(opinion.getComentario().trim())) {
+                return true;
+            }
+            if (opiniones[i].getAutor() != null && opinion.getAutor() != null
+                    && opiniones[i].getAutor().equals(opinion.getAutor())) {
                 return true;
             }
         }
-
         return false;
     }
 
-    // =========================================================================
-    // COMPOSICIÓN 1: GESTIÓN DE OPINIONES (Opinion[]), clave de negocio: comentario
-    // =========================================================================
+
+
+    // GESTIÓN DE OPINIONES (Opinion[]), clave de negocio: comentario
+
+    /**
+     * Guarda una nueva opinión dentro de este contenido.
+     * Primero revisa que no venga vacía ni repetida; si el arreglo alcanzó su límite,
+     * Ademas verifica que que si ya existe una opinion no se pueda volver a ingresar otra usando el mismo metodo.
+     * lo agranda en 1 posición usando Arrays.copyOf y enlaza la opinión con este contenido.
+     */
+
+    public boolean agregarOpinion(Opinion opinion) {
+        if (opinion == null || existeOpinion(opinion)) {
+            return false;
+        }
+        if (cantidadOpiniones == opiniones.length) {
+            opiniones = Arrays.copyOf(opiniones, cantidadOpiniones + 1);
+        }
+        opinion.setContenido(this);
+        opiniones[cantidadOpiniones] = opinion;
+        cantidadOpiniones++;
+        return true;
+    }
 
     private int buscarIndiceOpinion(String comentario) {
         if (comentario == null) {
@@ -179,35 +203,7 @@ public class Contenido {
         return -1;
     }
 
-    /**
-     * Guarda una nueva opinión dentro de este contenido.
-     * Primero revisa que no venga vacía ni repetida; si el arreglo alcanzó su límite,
-     * Ademas verifica que que si ya existe una opinion no se pueda volver a ingresar otra usando el mismo metodo.
-     * lo agranda en 1 posición usando Arrays.copyOf y enlaza la opinión con este contenido.
-     */
-    public boolean agregarOpinion(Opinion opinion) {
 
-        if (opinion == null) {
-            return false;
-        }
-
-        if (buscarIndiceOpinion(opinion.getComentario()) != -1) {
-            return false;
-        }
-
-        if (existeOpinionUsuario(opinion.getAutor())) {
-            return false;
-        }
-
-        if (cantidadOpiniones == opiniones.length) {
-            opiniones = Arrays.copyOf(opiniones, cantidadOpiniones + 1);
-        }
-
-        opinion.setContenido(this);
-        opiniones[cantidadOpiniones] = opinion;
-        cantidadOpiniones++;
-        return true;
-    }
 
     /**
      * Devuelve una copia exacta del arreglo con solo las opiniones registradas,
@@ -280,9 +276,24 @@ public class Contenido {
         return true;
     }
 
-    // =========================================================================
+
     // COMPOSICIÓN 2: GESTIÓN DE VALORACIONES (Valoracion[]), clave de negocio: autor
-    // =========================================================================
+
+    public boolean existeValoracion(Valoracion valoracion) {
+        if (valoracion == null || valoracion.getAutor() == null) {
+            return false;
+        }
+        for (int i = 0; i < cantidadValoraciones; i++) {
+            if (valoraciones[i].equals(valoracion)) {
+                return true;
+            }
+            if (valoraciones[i].getAutor() != null
+                    && valoraciones[i].getAutor().equals(valoracion.getAutor())) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private int buscarIndiceValoracion(String autor) {
         if (autor == null) {
@@ -303,20 +314,17 @@ public class Contenido {
      * si el arreglo está lleno, lo agranda con Arrays.copyOf.
      */
     public boolean agregarValoracion(Valoracion valoracion) {
-        if (valoracion == null || valoracion.getAutor() == null
-                || buscarIndiceValoracion(valoracion.getAutor().getNombreCompleto()) != -1) {
+        if (valoracion == null || valoracion.getAutor() == null || existeValoracion(valoracion)) {
             return false;
         }
         if (cantidadValoraciones == valoraciones.length) {
             valoraciones = Arrays.copyOf(valoraciones, cantidadValoraciones + 1);
         }
-
         valoracion.setContenido(this);
         valoraciones[cantidadValoraciones] = valoracion;
         cantidadValoraciones++;
         return true;
     }
-
     /**
      * Devuelve una copia del arreglo con solo las valoraciones guardadas (sin espacios nulos).
      */

@@ -8,6 +8,8 @@ import java.util.Objects;
 
 /**
  * Representa a un usuario del sistema.
+ * - Tiene una relación de Composición 1 a 1 con Cuenta: cada usuario crea su propia cuenta interna.
+ * - Tiene una relación de Asociación 1 a muchos con SolicitudConsumo
  * <p>
  * - COMPOSICIÓN 1 a 1, cada usuario crea y posee su propia cuenta
  *   si el usuario desaparece, su cuenta también.
@@ -15,7 +17,7 @@ import java.util.Objects;
 
 public class Usuario {
 
-    //ATRIBUTOS
+    // 1. ATRIBUTOS
     private String nombreCompleto;
     private int idUsuario;
 
@@ -24,6 +26,7 @@ public class Usuario {
 
     // COMPOSICIÓN (1 a muchos)
     private SolicitudConsumo[] solicitudes;
+    private int cantidadSolicitudes;
 
     // CONSTRUCTORES
 

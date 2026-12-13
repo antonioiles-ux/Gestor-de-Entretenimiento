@@ -7,9 +7,9 @@ import java.util.Objects;
 /**
  * Representa una solicitud de consumo hecha por un usuario.
  * - Tiene Asociación 1 a 1 con el Usuario solicitante.
- * - Tiene Agregación 1 a muchos con Contenido mediante un arreglo: los contenidos existen en el catálogo
- *   aunque la solicitud se borre.
+ * - Tiene Agregación 1 a muchos con Contenido mediante un arreglo: los contenidos existen en el catálogo aunque la solicitud se borre.
  */
+
 public class SolicitudConsumo {
 
     private int idSolicitud;
@@ -120,15 +120,24 @@ public class SolicitudConsumo {
         this.solicitante = solicitante;
     }
 
-    private boolean esContenidoDuplicado(Contenido contenido) {
 
+    // AGREGACIÓN: GESTIÓN DE CONTENIDOS(Contenido[]) EN LA SOLICITUD
+
+    /**
+     * Adjunta un contenido del catálogo a esta solicitud si no está repetido.
+     * Si el arreglo está lleno, lo agranda automáticamente con Arrays.copyOf.
+     */
+
+    public boolean existeContenido(Contenido contenido) {
+        if (contenido == null) {
+            return false;
+        }
         for (int i = 0; i < cantidadContenidos; i++) {
-
-            if (contenidos[i].getIdContenido() == contenido.getIdContenido()) {
+            if (contenidos[i].equals(contenido)) {
                 return true;
             }
-
-            if (contenidos[i].getTitulo().equalsIgnoreCase(contenido.getTitulo()) && contenidos[i].getAutor().equalsIgnoreCase(contenido.getAutor())) {
+            if (contenidos[i].getTitulo().equalsIgnoreCase(contenido.getTitulo())
+                    && contenidos[i].getAutor().equalsIgnoreCase(contenido.getAutor())) {
                 return true;
             }
         }
@@ -136,10 +145,19 @@ public class SolicitudConsumo {
         return false;
     }
 
+    public boolean agregarContenido(Contenido contenido) {
+        if (contenido == null || existeContenido(contenido)) {
+            return false;
+        }
 
-    // =========================================================================
-    // AGREGACIÓN: GESTIÓN DE CONTENIDOS EN LA SOLICITUD (Contenido[])
-    // =========================================================================
+        if (cantidadContenidos == contenidos.length) {
+            contenidos = Arrays.copyOf(contenidos, cantidadContenidos + 1);
+        }
+        contenidos[cantidadContenidos] = contenido;
+        cantidadContenidos++;
+        return true;
+    }
+
 
     private int buscarIndiceContenido(String titulo, String autor) {
         if (titulo == null || autor == null) {
@@ -152,22 +170,6 @@ public class SolicitudConsumo {
             }
         }
         return -1;
-    }
-
-    /**
-     * Adjunta un contenido del catálogo a esta solicitud si no está repetido.
-     * Si el arreglo está lleno, lo agranda automáticamente con Arrays.copyOf.
-     */
-    public boolean agregarContenido(Contenido contenido) {
-        if (contenido == null || esContenidoDuplicado(contenido)) {
-            return false;
-        }
-        if (cantidadContenidos == contenidos.length) {
-            contenidos = Arrays.copyOf(contenidos, cantidadContenidos + 1);
-        }
-        contenidos[cantidadContenidos] = contenido;
-        cantidadContenidos++;
-        return true;
     }
 
     /**
