@@ -10,22 +10,22 @@ import java.util.Objects;
  */
 public class Cuenta {
 
-    // =========================================================================
-    // 1. ATRIBUTOS
-    // =========================================================================
-    private int idCuenta;
+    // ATRIBUTOS
+    // FINAL: el id y la fecha de registro se asignan una sola vez, al crear la cuenta
+    private final int idCuenta;
     private String correoElectronico;
     private String contrasena;
-    private Date fechaRegistro;
+    private final Date fechaRegistro;
     private boolean activa;
 
-    // =========================================================================
-    // 2. CONSTRUCTORES
-    // =========================================================================
+    // CONSTRUCTORES
+
+    /** Constructor por defecto: la fecha de registro es la fecha actual. */
     public Cuenta() {
-        this(0, "sin correo", "sin contrasena", null);
+        this(0, "sin correo", "sin contrasena", new Date());
     }
 
+    /** Crea una cuenta con sus datos básicos */
     public Cuenta(int idCuenta, String correoElectronico, String contrasena, Date fechaRegistro) {
         this.idCuenta = idCuenta;
         this.correoElectronico = correoElectronico;
@@ -34,25 +34,19 @@ public class Cuenta {
         this.activa = true;
     }
 
-    // =========================================================================
-    // 3. GETTERS Y SETTERS CON VALIDACIONES
-    // =========================================================================
+    // GETTERS Y SETTERS
+
+    /** Devuelve el id de la cuenta. */
     public int getIdCuenta() {
         return idCuenta;
     }
 
-    public boolean setIdCuenta(int idCuenta) {
-        if (idCuenta <= 0) {
-            return false;
-        }
-        this.idCuenta = idCuenta;
-        return true;
-    }
-
+    /** Devuelve el correo electrónico de la cuenta. */
     public String getCorreoElectronico() {
         return correoElectronico;
     }
 
+    /** Asigna el correo solo si tiene un formato válido. */
     public boolean setCorreoElectronico(String correoElectronico) {
         if (!Validaciones.validarCorreo(correoElectronico)) {
             return false;
@@ -61,10 +55,12 @@ public class Cuenta {
         return true;
     }
 
+    /** Devuelve la contraseña de la cuenta. */
     public String getContrasena() {
         return contrasena;
     }
 
+    /** Asigna la contraseña solo si cumple las reglas de validación. */
     public boolean setContrasena(String contrasena) {
         if (!Validaciones.validarContrasena(contrasena)) {
             return false;
@@ -73,37 +69,34 @@ public class Cuenta {
         return true;
     }
 
+    /** Devuelve la fecha en que se registró la cuenta. */
     public Date getFechaRegistro() {
         return fechaRegistro;
     }
 
-    public boolean setFechaRegistro(Date fechaRegistro) {
-        if (fechaRegistro == null) {
-            return false;
-        }
-        this.fechaRegistro = fechaRegistro;
-        return true;
-    }
-
+    /** Indica si la cuenta está activa. */
     public boolean isActiva() {
         return activa;
     }
 
+    /** Activa o suspende la cuenta. */
     public void setActiva(boolean activa) {
         this.activa = activa;
     }
 
-    // =========================================================================
-    // 4. MÉTODOS DE NEGOCIO Y SOBRECARGA
-    // =========================================================================
+    // MÉTODOS SOBRECARGADOS
+
+    /** Valida el ingreso comparando correo y contraseña. */
     public boolean validarCredenciales(String correo, String clave) {
         return this.correoElectronico.equals(correo) && this.contrasena.equals(clave);
     }
 
+    /** Valida el ingreso comparando solo la contraseña. */
     public boolean validarCredenciales(String clave) {
         return this.contrasena.equals(clave);
     }
 
+    /** Valida el ingreso comparando correo y contraseña con los de otra cuenta. */
     public boolean validarCredenciales(Cuenta otraCuenta) {
         if (otraCuenta == null) {
             return false;
@@ -112,9 +105,9 @@ public class Cuenta {
                 && this.contrasena.equals(otraCuenta.contrasena);
     }
 
-    // =========================================================================
-    // 5. MÉTODOS SOBRESCRITOS (@Override)
-    // =========================================================================
+    // MÉTODOS SOBRESCRITOS (@Override)
+
+    /** Devuelve el id, el correo, la contraseña y la fecha de registro en formato de texto. */
     @Override
     public String toString() {
         return "Id Cuenta: " + this.getIdCuenta()
@@ -123,6 +116,7 @@ public class Cuenta {
                 + ", Fecha de registro: " + this.getFechaRegistro();
     }
 
+    /** Dos cuentas son iguales si tienen el mismo correo. */
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {
@@ -131,10 +125,10 @@ public class Cuenta {
         if (!(otro instanceof Cuenta c)) {
             return false;
         }
-        return this.idCuenta == c.idCuenta
-                && Objects.equals(this.correoElectronico, c.correoElectronico);
+        return Objects.equals(this.correoElectronico, c.correoElectronico);
     }
 
+    /** Genera el hash con los mismos atributos que usa equals(). */
     @Override
     public int hashCode() {
         return Objects.hash(idCuenta, correoElectronico);
