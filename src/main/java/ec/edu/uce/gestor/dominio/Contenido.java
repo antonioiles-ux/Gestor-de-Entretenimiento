@@ -12,7 +12,7 @@ import java.util.Objects;
  * Si el contenido desaparece, sus opiniones y valoraciones también.
  */
 
-public class Contenido {
+public abstract class Contenido {
 
     // ATRIBUTOS
     private int idContenido;
@@ -143,12 +143,9 @@ public class Contenido {
     }
 
 
-    public int calcularTiempoConsumo() {
-        return 0;
-    }
+    public abstract int calcularTiempoConsumo();
 
     // CRUD DE OPINION
-
     /**
      * Verifica si ya existe una opinión igual en este contenido (mismo comentario o mismo usuario),
      * para que un usuario solo pueda opinar una vez sobre un contenido.
