@@ -14,8 +14,13 @@ import java.util.Objects;
 
 public abstract class Contenido {
 
+    //CONSTANTES
+    public static final String TITULO_POR_DEFECTO = "Sin titulo";
+    public static final String AUTOR_POR_DEFECTO = "Sin autor";
+    public static final String GENERO_POR_DEFECTO = "Sin genero";
+
     // ATRIBUTOS
-    private int idContenido;
+    private final int idContenido;
     private String titulo;
     private String autor;
     private String genero;
@@ -29,7 +34,7 @@ public abstract class Contenido {
 
     /** Constructor por defecto */
     public Contenido() {
-        this(0, "sin titulo", "sin autor", "sin genero", null);
+        this(0, TITULO_POR_DEFECTO, AUTOR_POR_DEFECTO, GENERO_POR_DEFECTO, null);
     }
 
     /** Crea un contenido con sus datos básicos; sus arreglos de opiniones y valoraciones se inicializan aquí. */
@@ -47,15 +52,6 @@ public abstract class Contenido {
 
     public int getIdContenido() {
         return idContenido;
-    }
-
-    /** Asigna el id solo si es mayor que 0. */
-    public boolean setIdContenido(int idContenido) {
-        if (idContenido <= 0) {
-            return false;
-        }
-        this.idContenido = idContenido;
-        return true;
     }
 
     public String getTitulo() {

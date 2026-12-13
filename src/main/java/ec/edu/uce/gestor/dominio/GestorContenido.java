@@ -12,71 +12,65 @@ import java.util.Objects;
  * - usuarios: guarda los usuarios registrados en la plataforma.
  */
 public class GestorContenido {
-    private final int idGestor;
 
+    //CONSTANTE
+    public static final int TAMANIO_INICIAL_ARREGLO = 50;
+
+    //ATRIBUTO
+    private int idGestor;
+
+    // RELACIÓN: AGREGACIÓN (Catálogo polimórfico de contenidos)
     private Contenido[] catalogo;
     private int cantidadContenidos;
+
+    // RELACIÓN: ASOCIACIÓN (Usuarios registrados en el sistema)
     private Usuario[] usuarios;
     private int cantidadUsuarios;
 
-    // CONSTRUCTORES
-
-    /** Constructor por defecto: crea un gestor con id 0. */
     public GestorContenido() {
         this(0);
     }
 
-    /** Crea un gestor con el id indicado; su catálogo y su lista de usuarios se inicializan vacíos con capacidad para 50. */
     public GestorContenido(int idGestor) {
 
         this.idGestor = idGestor;
-        this.catalogo = new Contenido[50];
+        this.catalogo = new Contenido[TAMANIO_INICIAL_ARREGLO];
         this.cantidadContenidos = 0;
-        this.usuarios = new Usuario[50];
+        this.usuarios = new Usuario[TAMANIO_INICIAL_ARREGLO];
         this.cantidadUsuarios = 0;
     }
 
-    // GETTERS Y SETTERS
-
-    /** Devuelve el id del gestor. */
     public int getIdGestor() {
         return idGestor;
     }
 
+    public boolean setIdGestor(int idGestor) {
+        if (idGestor <= 0) {
+            return false;
+        }
+        this.idGestor = idGestor;
+        return true;
+    }
 
-    // OTROS MÉTODOS
-
-    /** Suspende una cuenta. Por ahora solo verifica que el gestor tenga un id válido. */
+    // Métodos del Diagrama de Clases
     public boolean suspenderCuenta() {
         return this.idGestor > 0;
     }
 
-    /** Reactiva una cuenta. Por ahora solo verifica que el gestor tenga un id válido. */
     public boolean reactivarCuenta() {
         return this.idGestor > 0;
     }
 
-    /** Elimina una cuenta. */
     public boolean eliminarCuenta() {
         return this.idGestor > 0;
     }
 
-    /** Elimina una opinión. */
     public boolean eliminarOpinion() {
         return this.idGestor > 0;
     }
 
-
-
     // VALIDAR DUPLICADOS
 
-    /**
-     * Verifica si ya existe un contenido igual en el catálogo.
-     * Se considera repetido si es igual según equals() o si coinciden el título y el autor,
-     * sin distinguir mayúsculas de minúsculas.
-     *
-     * @return true si ya existe, false si no existe o si el contenido es null
-     */
     public boolean existeContenido(Contenido contenido) {
         if (contenido == null) {
             return false;
@@ -99,7 +93,6 @@ public class GestorContenido {
      * Añade un contenido al catálogo si no es nulo ni está repetido (por ID o por título + autor).
      * Si el arreglo ya no tiene espacio, lo agranda con Arrays.copyOf antes de guardarlo.
      */
-
     public boolean agregarContenido(Contenido contenido) {
         if (contenido == null || existeContenido(contenido)) {
             return false;
@@ -113,13 +106,11 @@ public class GestorContenido {
         return true;
     }
 
-
     //Consultar
     /**
      * Sobrecarga: busca un contenido ya sea por la posicion o el obejto
      * Aplica el enfoque del modelo de negocio (buscar por nombre en lugar de ID).
      */
-
     public Contenido consultarContenido(Contenido buscado) {
         if (buscado == null) {
             return null;
@@ -135,9 +126,8 @@ public class GestorContenido {
     }
 
     /**
-     * Devuelve el contenido guardado en una posición específica del arreglo.
+     * Devuelve el contenido guardado en una posición específica del arreglo (base 0).
      */
-
     public Contenido consultarContenido(int indice) {
         if (indice >= 0 && indice < cantidadContenidos) {
             return catalogo[indice];
@@ -149,7 +139,6 @@ public class GestorContenido {
     /**
      * Sobrecarga: busca el contenido por la posicion o el objeto.
      */
-
     public boolean editarContenido(Contenido actual, Contenido nuevoContenido) {
 
         if (actual == null || nuevoContenido == null) {
@@ -168,7 +157,6 @@ public class GestorContenido {
     /**
      * Cambia el contenido ubicado en la posición indicada del arreglo.
      */
-
     public boolean editarContenido(int indice, Contenido nuevoContenido) {
 
         if (indice < 0 || indice >= cantidadContenidos || nuevoContenido == null) {
@@ -189,7 +177,6 @@ public class GestorContenido {
      * Quita un contenido del catálogo por la posicion o el objeto, mueve los demás a la izquierda
      * y recorta el arreglo al tamaño exacto con Arrays.copyOf.
      */
-
     public Contenido eliminarContenido(int indice) {
 
         if (indice < 0 || indice >= cantidadContenidos) {
@@ -214,7 +201,6 @@ public class GestorContenido {
     /**
      * Sobrecarga: busca el contenido por su posicion u objeto y lo elimina del catálogo.
      */
-
     public boolean eliminarContenido(Contenido contenido) {
 
         if (contenido == null) {
@@ -242,9 +228,7 @@ public class GestorContenido {
         return cantidadContenidos;
     }
 
-
     // GESTIÓN DE USUARIOS (Usuario[])
-
     /**
      * Registra un usuario nuevo si no tiene correo repetido.
      */
@@ -364,7 +348,7 @@ public class GestorContenido {
     }
 
     /**
-     * Sobrecarga: elimina el usuario indicado. Devuelve true si se eliminó.
+     * Sobrecarga: elimina el usuario indicado (buscándolo con equals). Devuelve true si se eliminó.
      */
     public boolean eliminarUsuario(Usuario usuario) {
         if (usuario == null) {
@@ -385,20 +369,11 @@ public class GestorContenido {
         return Arrays.copyOf(usuarios, cantidadUsuarios);
     }
 
-    /** Devuelve la cantidad de usuarios registrados en el gestor. */
     public int getCantidadUsuarios() {
         return cantidadUsuarios;
     }
 
-    // MÉTODOS
-
-    /**
-     * Suspende la cuenta del usuario ubicado en la posición indicada.
-     * Falla si el gestor no tiene un id válido (mayor que 0), si el índice no corresponde a un usuario
-     * o si el usuario no tiene cuenta.
-     *
-     * @return true si la cuenta quedó suspendida, false en caso contrario
-     */
+    // MÉTODOS DE NEGOCIO
     public boolean suspenderCuenta(int indiceUsuario) {
         Usuario u = consultarUsuario(indiceUsuario);
         if (this.idGestor <= 0 || u == null || u.getCuenta() == null) {
@@ -408,13 +383,6 @@ public class GestorContenido {
         return true;
     }
 
-    /**
-     * Reactiva la cuenta del usuario ubicado en la posición indicada.
-     * Falla si el gestor no tiene un id válido, si el índice no corresponde a un usuario
-     * o si el usuario no tiene cuenta.
-     *
-     * @return true si la cuenta quedó activa, false en caso contrario
-     */
     public boolean reactivarCuenta(int indiceUsuario) {
         Usuario u = consultarUsuario(indiceUsuario);
         if (this.idGestor <= 0 || u == null || u.getCuenta() == null) {
@@ -425,17 +393,12 @@ public class GestorContenido {
     }
 
 
-    // MÉTODOS SOBRESCRITOS
-
-    /** Devuelve el id del gestor en formato de texto. */
     @Override
     public String toString() {
         return "Gestor Contenido"+ ", Id gestor: " +idGestor;
     }
 
     // --- EQUALS Y HASHCODE ---
-
-    /** Dos gestores son iguales si tienen el mismo id. */
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {
@@ -447,7 +410,6 @@ public class GestorContenido {
         return this.idGestor == g.idGestor;
     }
 
-    /** Genera el hash con el mismo atributo que usa equals(). */
     @Override
     public int hashCode() {
         return Objects.hash(idGestor);
