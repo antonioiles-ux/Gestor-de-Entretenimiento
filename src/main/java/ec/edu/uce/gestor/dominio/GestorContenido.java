@@ -124,88 +124,121 @@ public class GestorContenido {
         return true;
     }
 
-    // =========================================================================
-    // AGREGACIÓN: GESTIÓN DE CONTENIDOS (Contenido[]) - CRUD CON Arrays.copyOf
-    // =========================================================================
 
+    //Consultar
     /**
-     * Busca un contenido recorriendo el catálogo y comparando su ID.
-     */
-    public Contenido buscarContenido(int idContenido) {
-        for (int i = 0; i < cantidadContenidos; i++) {
-            if (catalogo[i].getIdContenido() == idContenido) {
-                return catalogo[i];
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Sobrecarga: busca un contenido por su título sin importar mayúsculas o espacios extras.
+     * Sobrecarga: busca un contenido ya sea por la posicion o el obejto
      * Aplica el enfoque del modelo de negocio (buscar por nombre en lugar de ID).
      */
-    public Contenido buscarContenido(String titulo) {
-        if (titulo == null || titulo.isBlank()) {
+
+    public Contenido consultarContenido(Contenido buscado) {
+        if (buscado == null) {
             return null;
         }
-        for (int i = 0; i < cantidadContenidos; i++) {
-            if (catalogo[i].getTitulo() != null
-                    && catalogo[i].getTitulo().trim().equalsIgnoreCase(titulo.trim())) {
-                return catalogo[i];
+
+        for (Contenido c : catalogo) {
+            if (c != null && c.equals(buscado)) {
+                return c;
             }
         }
+
         return null;
     }
 
     /**
      * Devuelve el contenido guardado en una posición específica del arreglo (base 0).
      */
-    public Contenido buscarContenidoPorPosicion(int posicion) {
-        if (posicion < 0 || posicion >= cantidadContenidos) {
-            return null;
+
+    public Contenido consultarContenido(int indice) {
+        if (indice >= 0 && indice < cantidadContenidos) {
+            return catalogo[indice];
         }
-        return catalogo[posicion];
+        return null;
     }
 
+    //Editar
     /**
-     * Busca el contenido por ID y cambia su título si el nuevo texto es válido.
+     * Sobrecarga: busca el contenido por la posicion o el objeto.
      */
-    public boolean editarContenido(int idContenido, String nuevoTitulo) {
-        Contenido c = buscarContenido(idContenido);
-        return c != null && c.setTitulo(nuevoTitulo);
+
+    public boolean editarContenido(Contenido actual, Contenido nuevoContenido) {
+
+        if (actual == null || nuevoContenido == null) {
+            return false;
+        }
+
+        for (int i = 0; i < cantidadContenidos; i++) {
+            if (catalogo[i] != null && catalogo[i].equals(actual)) {
+                return editarContenido(i, nuevoContenido);
+            }
+        }
+
+        return false;
     }
 
     /**
-     * Sobrecarga: busca el contenido por su título actual y lo reemplaza por el nuevo título.
+     * Cambia el contenido ubicado en la posición indicada del arreglo.
      */
-    public boolean editarContenido(String tituloActual, String nuevoTitulo) {
-        Contenido c = buscarContenido(tituloActual);
-        return c != null && c.setTitulo(nuevoTitulo);
+
+    public boolean editarContenido(int indice, Contenido nuevoContenido) {
+
+        if (indice < 0 || indice >= cantidadContenidos || nuevoContenido == null) {
+            return false;
+        }
+
+        if (!catalogo[indice].equals(nuevoContenido)
+                && existeContenido(nuevoContenido)) {
+            return false;
+        }
+
+        catalogo[indice] = nuevoContenido;
+        return true;
     }
 
+    //Eliminar
     /**
-     * Cambia el título del contenido ubicado en la posición indicada del arreglo.
-     */
-    public boolean editarContenidoPorPosicion(int posicion, String nuevoTitulo) {
-        Contenido c = buscarContenidoPorPosicion(posicion);
-        return c != null && c.setTitulo(nuevoTitulo);
-    }
-
-    /**
-     * Quita un contenido del catálogo por ID, mueve los demás a la izquierda
+     * Quita un contenido del catálogo por la posicion o el objeto, mueve los demás a la izquierda
      * y recorta el arreglo al tamaño exacto con Arrays.copyOf.
      */
-    public boolean eliminarContenido(int idContenido) {
+
+    public Contenido eliminarContenido(int indice) {
+
+        if (indice < 0 || indice >= cantidadContenidos) {
+            return null;
+        }
+
+        Contenido eliminado = catalogo[indice];
+        Contenido[] nuevo = new Contenido[cantidadContenidos - 1];
+
+        for (int i = 0, j = 0; i < cantidadContenidos; i++) {
+            if (i != indice) {
+                nuevo[j++] = catalogo[i];
+            }
+        }
+
+        catalogo = nuevo;
+        cantidadContenidos--;
+
+        return eliminado;
+    }
+
+    /**
+     * Sobrecarga: busca el contenido por su posicion u objeto y lo elimina del catálogo.
+     */
+
+    public boolean eliminarContenido(Contenido contenido) {
+
+        if (contenido == null) {
+            return false;
+        }
+
         for (int i = 0; i < cantidadContenidos; i++) {
-            if (catalogo[i].getIdContenido() == idContenido) {
-                for (int j = i; j < cantidadContenidos - 1; j++) {
-                    catalogo[j] = catalogo[j + 1];
-                }
-                cantidadContenidos--;
-                catalogo = Arrays.copyOf(catalogo, cantidadContenidos);
+            if (catalogo[i] != null && catalogo[i].equals(contenido)) {
+                eliminarContenido(i);
                 return true;
             }
         }
+
         return false;
     }
 
