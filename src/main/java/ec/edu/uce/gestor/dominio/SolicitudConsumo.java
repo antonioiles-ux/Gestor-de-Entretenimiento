@@ -21,13 +21,12 @@ public class SolicitudConsumo {
     private Usuario solicitante;
 
     // RELACIÓN: AGREGACIÓN (Contenidos del catálogo incluidos en la solicitud; existen independientemente)
-    private Contenido[] contenidos;
+    private Contenido[] catalogo;
     private int cantidadContenidos;
 
     public SolicitudConsumo() {
         this(0, "Pendiente", new Date(), "Sin asignar");
     }
-
 
     public SolicitudConsumo(int idSolicitud, String estado, Date fechaSolicitud, String tipoContenido) {
         this.idSolicitud = idSolicitud;
@@ -35,7 +34,7 @@ public class SolicitudConsumo {
         this.fechaSolicitud = fechaSolicitud;
         this.tipoContenido = tipoContenido;
         this.solicitante = null;
-        this.contenidos = new Contenido[20];
+        this.catalogo = new Contenido[20];
         this.cantidadContenidos = 0;
     }
 
@@ -133,11 +132,11 @@ public class SolicitudConsumo {
             return false;
         }
         for (int i = 0; i < cantidadContenidos; i++) {
-            if (contenidos[i].equals(contenido)) {
+            if (catalogo[i].equals(contenido)) {
                 return true;
             }
-            if (contenidos[i].getTitulo().equalsIgnoreCase(contenido.getTitulo())
-                    && contenidos[i].getAutor().equalsIgnoreCase(contenido.getAutor())) {
+            if (catalogo[i].getTitulo().equalsIgnoreCase(contenido.getTitulo())
+                    && catalogo[i].getAutor().equalsIgnoreCase(contenido.getAutor())) {
                 return true;
             }
         }
@@ -150,61 +149,65 @@ public class SolicitudConsumo {
             return false;
         }
 
-        if (cantidadContenidos == contenidos.length) {
-            contenidos = Arrays.copyOf(contenidos, cantidadContenidos + 1);
+        if (cantidadContenidos == catalogo.length) {
+            catalogo = Arrays.copyOf(catalogo, cantidadContenidos + 1);
         }
-        contenidos[cantidadContenidos] = contenido;
+        catalogo[cantidadContenidos] = contenido;
         cantidadContenidos++;
         return true;
     }
 
 
-    private int buscarIndiceContenido(String titulo, String autor) {
-        if (titulo == null || autor == null) {
-            return -1;
+    public Contenido consultarContenido(int indice) {
+        if (indice >= 0 && indice < cantidadContenidos) {
+            return catalogo[indice];
         }
-        for (int i = 0; i < cantidadContenidos; i++) {
-            if (contenidos[i].getTitulo().equalsIgnoreCase(titulo)
-                    && contenidos[i].getAutor().equalsIgnoreCase(autor)) {
-                return i;
-            }
-        }
-        return -1;
+        return null;
     }
 
     /**
      * Busca un contenido adjunto por su título y autor (atributos del negocio).
      */
-    public Contenido buscarContenido(String titulo, String autor) {
-        int indice = buscarIndiceContenido(titulo, autor);
-        return (indice != -1) ? contenidos[indice] : null;
-    }
-
-    /**
-     * Devuelve el contenido ubicado en la posición indicada dentro de la solicitud.
-     */
-    public Contenido buscarContenidoPorPosicion(int posicion) {
-        if (posicion < 0 || posicion >= cantidadContenidos) {
+    public Contenido consultarContenido(Contenido buscado) {
+        if (buscado == null) {
             return null;
         }
-        return contenidos[posicion];
+        for (Contenido c : catalogo) {
+            if (c != null && c.equals(buscado)) {
+                return c;
+            }
+        }
+        return null;
     }
 
     /**
      * Busca un contenido por título y autor y lo reemplaza por otro contenido del catálogo.
      */
-    public boolean reemplazarContenido(String titulo, String autor, Contenido nuevoContenido) {
-        return editarContenidoPorPosicion(buscarIndiceContenido(titulo, autor), nuevoContenido);
+    public boolean editarContenido(Contenido actual, Contenido nuevoContenido) {
+        if (actual == null || nuevoContenido == null) {
+            return false;
+        }
+        for (int i = 0; i < cantidadContenidos; i++) {
+            if (catalogo[i] != null && catalogo[i].equals(actual)) {
+                return editarContenido(i, nuevoContenido);
+            }
+        }
+        return false;
     }
+
 
     /**
      * Reemplaza el contenido ubicado en la posición indicada por uno nuevo.
      */
-    public boolean editarContenidoPorPosicion(int posicion, Contenido nuevoContenido) {
-        if (nuevoContenido == null || posicion < 0 || posicion >= cantidadContenidos) {
+    public boolean editarContenido(int indice, Contenido nuevoContenido) {
+        if (indice < 0 || indice >= cantidadContenidos || nuevoContenido == null) {
             return false;
         }
-        contenidos[posicion] = nuevoContenido;
+        if (!catalogo[indice].equals(nuevoContenido)
+                && existeContenido(nuevoContenido)) {
+            return false;
+        }
+        catalogo[indice] = nuevoContenido;
         return true;
     }
 
@@ -212,17 +215,33 @@ public class SolicitudConsumo {
      * Quita un contenido de la solicitud por título y autor, corre los demás a la izquierda
      * y recorta el arreglo con Arrays.copyOf.
      */
-    public boolean eliminarContenido(String titulo, String autor) {
-        int i = buscarIndiceContenido(titulo, autor);
-        if (i == -1) {
+    public Contenido eliminarContenido(int indice) {
+        if (indice < 0 || indice >= cantidadContenidos) {
+            return null;
+        }
+        Contenido eliminado = catalogo[indice];
+        Contenido[] nuevo = new Contenido[cantidadContenidos - 1];
+        for (int i = 0, j = 0; i < cantidadContenidos; i++) {
+            if (i != indice) {
+                nuevo[j++] = catalogo[i];
+            }
+        }
+        catalogo = nuevo;
+        cantidadContenidos--;
+        return eliminado;
+    }
+
+    public boolean eliminarContenido(Contenido contenido) {
+        if (contenido == null) {
             return false;
         }
-        for (int j = i; j < cantidadContenidos - 1; j++) {
-            contenidos[j] = contenidos[j + 1];
+        for (int i = 0; i < cantidadContenidos; i++) {
+            if (catalogo[i] != null && catalogo[i].equals(contenido)) {
+                eliminarContenido(i);
+                return true;
+            }
         }
-        cantidadContenidos--;
-        contenidos = Arrays.copyOf(contenidos, cantidadContenidos);
-        return true;
+        return false;
     }
 
     public void visualizarContenido() {
@@ -235,7 +254,7 @@ public class SolicitudConsumo {
      * Devuelve una copia limpia del arreglo con solo los contenidos adjuntos usando Arrays.copyOf.
      */
     public Contenido[] listarContenidos() {
-        return Arrays.copyOf(contenidos, cantidadContenidos);
+        return Arrays.copyOf(catalogo, cantidadContenidos);
     }
 
     public int getCantidadContenidos() {
