@@ -158,8 +158,8 @@ public class VideojuegoTest {
 
     @Test
     public void testEqualsYHashCode() {
-        Videojuego mismoJuego = new Videojuego(1, "Otro Juego", "Otro Estudio", "RPG", new Date(), "PSP y PS", "+18");
-        Videojuego distintoJuego = new Videojuego(4, "God of War", "Santa Monica", "Accion", fechaPublicacion, "PC", "T");
+        Videojuego mismoJuego = new Videojuego(1, "God of War", "Santa Monica", "RPG", new Date(), "PSP y PS", "+18");
+        Videojuego distintoJuego = new Videojuego(4, "Otro Videojuego", "Santa Monica", "Accion", fechaPublicacion, "PC", "T");
 
         assertEquals(videojuego, videojuego);
         assertEquals(videojuego, mismoJuego);

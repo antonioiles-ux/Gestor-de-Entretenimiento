@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Date;
+import java.util.concurrent.Callable;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -160,16 +161,18 @@ public class ContenidoTest {
 
     @Test
     public void testEqualsYHashCode() {
-        Contenido mismoId = new Contenido(1, "Otro Titulo", "Otro Autor", "Accion", new Date());
-        Contenido distintoId = new Contenido(99, "NEED FOR SPEED", "Electronic Arts", "Videojuego de Carreras", fechaContenido);
+        Contenido mismoContenido = new Contenido(99, "NEED FOR SPEED", "Electronic Arts", "Videojuego de Carreras", new Date());
+        Contenido distintoContenido = new Contenido(50, "FIFA 25", "Electronic Arts", "Deportes", fechaContenido);
+
 
         assertEquals(contenido, contenido);
-        assertEquals(contenido, mismoId);
-        assertEquals(contenido.hashCode(), mismoId.hashCode());
-        assertNotEquals(contenido, distintoId);
+        assertEquals(contenido, mismoContenido);
+        assertEquals(contenido.hashCode(), mismoContenido.hashCode());
+        assertNotEquals(contenido, distintoContenido);
         assertFalse(contenido.equals(null));
         assertFalse(contenido.equals("Cadena cualquiera"));
     }
+
     @Test
     public void testTieneMismoGenero() {
         Contenido mismoGenero = new Contenido(2, "FIFA", "EA Sports", "Videojuego de Carreras", new Date());

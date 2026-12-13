@@ -132,8 +132,8 @@ public class LibroTest {
 
     @Test
     public void testEqualsYHashCode() {
-        Libro mismoLibro = new Libro(1, "Otro Titulo", "Otro Autor", "Drama", new Date(), 300, "Otra desc");
-        Libro distintoLibro = new Libro(2, "Cien años de soledad", "Gabriel Garcia Marquez", "Novela", fechaContenido, 450, "Novela clásica");
+        Libro mismoLibro = new Libro(2, "Cien años de soledad", "Gabriel Garcia Marquez", "Novela", new Date(), 450, "Novela clásica");
+        Libro distintoLibro = new Libro(10, "El amor en los tiempos del colera", "Gabriel Garcia Marquez", "Drama", fechaContenido, 300, "Historia dramatica");
 
         assertEquals(libro, libro);
         assertEquals(libro, mismoLibro);

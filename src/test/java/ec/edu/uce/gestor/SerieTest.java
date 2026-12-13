@@ -111,8 +111,8 @@ public class SerieTest {
 
     @Test
     public void testEqualsYHashCode() {
-        Serie mismaSerie = new Serie(1, "Otra Serie", "Otro Autor", "Comedia", new Date(), 5, 62);
-        Serie distintaSerie = new Serie(3, "Breaking Bad", "Vince Gilligan", "Drama", fechaContenido, 2, 20);
+        Serie mismaSerie = new Serie(3, "Breaking Bad", "Vince Gilligan", "Drama", new Date(), 5, 62);
+        Serie distintaSerie = new Serie(5, "Otra serie", "Vince Gilligan", "Accion", fechaContenido, 2, 20);
 
         assertEquals(serie, serie);
         assertEquals(serie, mismaSerie);

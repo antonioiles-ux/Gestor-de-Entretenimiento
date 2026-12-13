@@ -84,13 +84,11 @@ public class Serie extends Contenido {
         if (!(otro instanceof Serie s)) {
             return false;
         }
-        return this.numeroTemporadas == s.numeroTemporadas
-                && this.numeroEpisodios == s.numeroEpisodios
-                && super.equals(s);
+        return super.equals(s);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), numeroTemporadas, numeroEpisodios);
+        return Objects.hash(super.hashCode());
     }
 }

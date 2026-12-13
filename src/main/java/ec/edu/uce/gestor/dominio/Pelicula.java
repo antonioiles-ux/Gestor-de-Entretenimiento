@@ -85,13 +85,11 @@ public class Pelicula extends Contenido {
         if (!(otro instanceof Pelicula p)) {
             return false;
         }
-        return this.duracion == p.duracion
-                && Objects.equals(this.clasificacion, p.clasificacion)
-                && super.equals(p);
+        return super.equals(p);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), duracion, clasificacion);
+        return Objects.hash(super.hashCode());
     }
 }

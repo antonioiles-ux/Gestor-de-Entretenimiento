@@ -113,8 +113,8 @@ public class PeliculaTest {
 
     @Test
     public void testEqualsYHashCode() {
-        Pelicula mismaPelicula = new Pelicula(1, "Otra Peli", "Otro Dir", "Accion", new Date(), 120, "+18");
-        Pelicula distintaPelicula = new Pelicula(5, "StarWars", "George Lucas", "Ciencia Ficcion", fechaContenido, 150, "PG-13");
+        Pelicula mismaPelicula = new Pelicula(1, "StarWars", "George Lucas", "Ciencia Ficcion", new Date(), 150, "+18");
+        Pelicula distintaPelicula = new Pelicula(20, "StarWars", "Richard Marquand", "Ciencia Ficcion", fechaContenido, 120, "PG-13");
 
         assertEquals(pelicula, pelicula);
         assertEquals(pelicula, mismaPelicula);

@@ -408,11 +408,12 @@ public class Contenido {
         if (!(otro instanceof Contenido c)) {
             return false;
         }
-        return this.idContenido == c.idContenido;
+        return Objects.equals(this.titulo, c.titulo) && Objects.equals(this.autor, c.autor);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idContenido);
+        return Objects.hash(titulo, autor);
     }
+
 }

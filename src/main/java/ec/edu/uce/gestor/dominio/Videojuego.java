@@ -87,13 +87,11 @@ public class Videojuego extends Contenido {
         if (!(otro instanceof Videojuego v)) {
             return false;
         }
-        return Objects.equals(this.plataforma, v.plataforma)
-                && Objects.equals(this.clasificacionEdad, v.clasificacionEdad)
-                && super.equals(v);
+        return super.equals(v);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), plataforma, clasificacionEdad);
+        return Objects.hash(super.hashCode());
     }
 }

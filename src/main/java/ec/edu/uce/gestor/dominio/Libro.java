@@ -88,11 +88,11 @@ public class Libro extends Contenido {
         if (!(otro instanceof Libro l)) {
             return false;
         }
-        return this.numeroPaginas == l.numeroPaginas && super.equals(l);
+        return super.equals(l);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), numeroPaginas);
+        return Objects.hash(super.hashCode());
     }
 }
