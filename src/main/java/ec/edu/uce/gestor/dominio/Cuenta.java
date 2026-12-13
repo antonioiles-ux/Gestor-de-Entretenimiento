@@ -10,6 +10,10 @@ import java.util.Objects;
  */
 public class Cuenta {
 
+    //CONSTANTE
+    public static final String CORREO_POR_DEFECTO = "Sin correo";
+    public static final String CONTRASENA_POR_DEFECTO = "Sin contraseña";
+
     // ATRIBUTOS
     // FINAL: el id y la fecha de registro se asignan una sola vez, al crear la cuenta
     private final int idCuenta;
@@ -22,7 +26,7 @@ public class Cuenta {
 
     /** Constructor por defecto: la fecha de registro es la fecha actual. */
     public Cuenta() {
-        this(0, "sin correo", "sin contrasena", new Date());
+        this(0, CORREO_POR_DEFECTO, CONTRASENA_POR_DEFECTO, new Date());
     }
 
     /** Crea una cuenta con sus datos básicos */
