@@ -8,70 +8,48 @@ import java.util.Objects;
 
 /**
  * Clase padre contenido del catálogo (libro, película, serie o videojuego).
- * De aquí heredan las clases hijas y adaptan el cálculo del tiempo de consumo (polimorfismo).
+ * De aquí heredan las clases hijas y adaptan el cálculo del tiempo de consumo.
  * Si el contenido desaparece, sus opiniones y valoraciones también.
  */
 
 public class Contenido {
+
+    // ATRIBUTOS
     private int idContenido;
     private String titulo;
     private String autor;
     private String genero;
     private Date fechaPublicacion;
 
-    // RELACIÓN: COMPOSICIÓN (Si se elimina el Contenido, desaparecen sus opiniones y valoraciones)
+    // RELACIÓN DE COMPOSICIÓN
     private Opinion[] opiniones;
-    private int cantidadOpiniones;
-
     private Valoracion[] valoraciones;
-    private int cantidadValoraciones;
 
+    // CONSTRUCTORES
+
+    /** Constructor por defecto */
     public Contenido() {
         this(0, "sin titulo", "sin autor", "sin genero", null);
     }
 
+    /** Crea un contenido con sus datos básicos; sus arreglos de opiniones y valoraciones se inicializan aquí. */
     public Contenido(int idContenido, String titulo, String autor, String genero, Date fechaPublicacion) {
         this.idContenido = idContenido;
         this.titulo = titulo;
         this.autor = autor;
         this.genero = genero;
         this.fechaPublicacion = fechaPublicacion;
-        this.opiniones = new Opinion[50];
-        this.cantidadOpiniones = 0;
-        this.valoraciones = new Valoracion[50];
-        this.cantidadValoraciones = 0;
+        this.opiniones = new Opinion[0];
+        this.valoraciones = new Valoracion[0];
     }
 
-    // ---------- GET ----------
+    // GETTERS Y SETTERS
+
     public int getIdContenido() {
         return idContenido;
     }
 
-    public String getTitulo() {
-        return titulo;
-    }
-
-    public String getAutor() {
-        return autor;
-    }
-
-    public String getGenero() {
-        return genero;
-    }
-
-    public Date getFechaPublicacion() {
-        return fechaPublicacion;
-    }
-
-    public int getCantidadOpiniones() {
-        return cantidadOpiniones;
-    }
-
-    public int getCantidadValoraciones() {
-        return cantidadValoraciones;
-    }
-
-    // ---------- SET CON VALIDACIONES ----------
+    /** Asigna el id solo si es mayor que 0. */
     public boolean setIdContenido(int idContenido) {
         if (idContenido <= 0) {
             return false;
@@ -80,6 +58,11 @@ public class Contenido {
         return true;
     }
 
+    public String getTitulo() {
+        return titulo;
+    }
+
+    /** Asigna el título solo si contiene únicamente letras. */
     public boolean setTitulo(String titulo) {
         if (!Validaciones.validarLetras(titulo)) {
             return false;
@@ -88,6 +71,11 @@ public class Contenido {
         return true;
     }
 
+    public String getAutor() {
+        return autor;
+    }
+
+    /** Asigna el autor solo si contiene únicamente letras. */
     public boolean setAutor(String autor) {
         if (!Validaciones.validarLetras(autor)) {
             return false;
@@ -96,6 +84,11 @@ public class Contenido {
         return true;
     }
 
+    public String getGenero() {
+        return genero;
+    }
+
+    /** Asigna el género solo si contiene únicamente letras. */
     public boolean setGenero(String genero) {
         if (!Validaciones.validarLetras(genero)) {
             return false;
@@ -104,6 +97,11 @@ public class Contenido {
         return true;
     }
 
+    public Date getFechaPublicacion() {
+        return fechaPublicacion;
+    }
+
+    /** Asigna la fecha solo si no es null. */
     public boolean setFechaPublicacion(Date fechaPublicacion) {
         if (fechaPublicacion == null) {
             return false;
@@ -112,294 +110,349 @@ public class Contenido {
         return true;
     }
 
-    @Override
-    public String toString() {
-        return "ID CONTENIDO:" + this.getIdContenido() +
-                "  Titulo:" + this.getTitulo() + "  Autor:" + this.getAutor() +
-                "  Genero:" + this.getGenero() + "  Fecha Publicacion:" +
-                this.getFechaPublicacion();
+    /** Devuelve una copia del arreglo de opiniones. */
+    public Opinion[] getOpiniones() {
+        return Arrays.copyOf(opiniones, opiniones.length);
     }
 
-    // ---------- POLIMORFISMO (método base que se sobrescribe) ----------
+    /** Reemplaza las opiniones por una copia del arreglo recibido (si no es null). */
+    public void setOpiniones(Opinion[] opiniones) {
+        if (opiniones != null) {
+            this.opiniones = Arrays.copyOf(opiniones, opiniones.length);
+        }
+    }
+
+    public int getCantidadOpiniones() {
+        return opiniones.length;
+    }
+
+    /** Devuelve una copia del arreglo de valoraciones. */
+    public Valoracion[] getValoraciones() {
+        return Arrays.copyOf(valoraciones, valoraciones.length);
+    }
+
+    /** Reemplaza las valoraciones por una copia del arreglo recibido (si no es null). */
+    public void setValoraciones(Valoracion[] valoraciones) {
+        if (valoraciones != null) {
+            this.valoraciones = Arrays.copyOf(valoraciones, valoraciones.length);
+        }
+    }
+
+    public int getCantidadValoraciones() {
+        return valoraciones.length;
+    }
+
+
     public int calcularTiempoConsumo() {
         return 0;
     }
 
-    // ---------- SOBRECARGA DE MÉTODOS ----------
-    public String obtenerFicha() {
-        return "[" + this.idContenido + "] " + this.titulo + " (" + this.genero + ")";
-    }
+    // CRUD DE OPINION
 
-    public String obtenerFicha(boolean incluirAutor) {
-        if (incluirAutor) {
-            return obtenerFicha() + " - Autor: " + this.autor;
-        }
-        return obtenerFicha();
-    }
-
-
-    public boolean tieneMismoGenero(Contenido otro) {
-        if (otro == null || this.genero == null) {
-            return false;
-        }
-        return this.genero.equalsIgnoreCase(otro.genero);
-    }
-
-
-    //Metodo para que el usuario solo pueda opinar una ves sobre un contenido
+    /**
+     * Verifica si ya existe una opinión igual en este contenido (mismo comentario o mismo usuario),
+     * para que un usuario solo pueda opinar una vez sobre un contenido.
+     */
     public boolean existeOpinion(Opinion opinion) {
-        if (opinion == null) {
-            return false;
-        }
-        for (int i = 0; i < cantidadOpiniones; i++) {
-            if (opiniones[i].equals(opinion)) {
+        if (opinion == null) return false;
+        for (Opinion o : opiniones) {
+            if (o == null) continue;
+            if (o.equals(opinion)) {
                 return true;
             }
-            if (opiniones[i].getComentario().equalsIgnoreCase(opinion.getComentario().trim())) {
+            if (o.getComentario().equalsIgnoreCase(opinion.getComentario().trim())) {
                 return true;
             }
-            if (opiniones[i].getAutor() != null && opinion.getAutor() != null
-                    && opiniones[i].getAutor().equals(opinion.getAutor())) {
+            if (o.getUsuario() != null && opinion.getUsuario() != null
+                    && o.getUsuario().equals(opinion.getUsuario())) {
                 return true;
             }
         }
         return false;
     }
 
-
-
-    // GESTIÓN DE OPINIONES (Opinion[]), clave de negocio: comentario
+    // Crear
 
     /**
-     * Guarda una nueva opinión dentro de este contenido.
-     * Primero revisa que no venga vacía ni repetida; si el arreglo alcanzó su límite,
-     * Ademas verifica que que si ya existe una opinion no se pueda volver a ingresar otra usando el mismo metodo.
-     * lo agranda en 1 posición usando Arrays.copyOf y enlaza la opinión con este contenido.
+     * Agrega una opinión a este contenido.
+     * Falla si es null o si ya existe una igual. Al agregarla, enlaza la opinión con este contenido.
+     * El arreglo crece de una en una posición con Arrays.copyOf.
+     *
+     * @return true si se agregó, false en caso contrario
      */
-
     public boolean agregarOpinion(Opinion opinion) {
         if (opinion == null || existeOpinion(opinion)) {
             return false;
         }
-        if (cantidadOpiniones == opiniones.length) {
-            opiniones = Arrays.copyOf(opiniones, cantidadOpiniones + 1);
-        }
         opinion.setContenido(this);
-        opiniones[cantidadOpiniones] = opinion;
-        cantidadOpiniones++;
+        opiniones = Arrays.copyOf(opiniones, opiniones.length + 1);
+        opiniones[opiniones.length - 1] = opinion;
         return true;
     }
 
-    private int buscarIndiceOpinion(String comentario) {
-        if (comentario == null) {
-            return -1;
+    /**
+     * Crea una opinión a partir de sus datos y la agrega a este contenido.
+     * El contenido opinado es este mismo objeto.
+     * Delega en agregarOpinion(Opinion), que verifica que no exista una igual.
+     *
+     * @return true si se agregó, false si estaba duplicada
+     */
+    public boolean agregarOpinion(int idOpinion, String comentario, String fechaRegistroOp,
+                                  String fechaEdicion, Usuario usuario) {
+        Opinion nueva = new Opinion(idOpinion, comentario, fechaRegistroOp, fechaEdicion, usuario, this);
+        return agregarOpinion(nueva);
+    }
+
+    // Consultar
+
+    /** Devuelve la opinión en la posición indicada (desde 0) o null si está fuera de rango. */
+    public Opinion consultarOpinion(int indice) {
+        if (indice >= 0 && indice < opiniones.length) {
+            return opiniones[indice];
         }
-        String objetivo = comentario.trim();
-        for (int i = 0; i < cantidadOpiniones; i++) {
-            if (opiniones[i].getComentario().equalsIgnoreCase(objetivo)) {
-                return i;
+        return null;
+    }
+
+    /** Devuelve la opinión almacenada que sea igual a la buscada, o null si no existe. */
+    public Opinion consultarOpinion(Opinion buscada) {
+        if (buscada == null) return null;
+        for (Opinion o : opiniones) {
+            if (o != null && o.equals(buscada)) {
+                return o;
             }
         }
-        return -1;
+        return null;
     }
 
-
+    // Editar
 
     /**
-     * Devuelve una copia exacta del arreglo con solo las opiniones registradas,
-     * usando Arrays.copyOf para no mostrar espacios vacíos (null).
+     * Reemplaza la opinión de la posición indicada por una nueva.
+     * Falla si el índice es inválido, si la nueva es null o si otra opinión ya tiene
+     * el mismo comentario o el mismo usuario.
      */
-    public Opinion[] listarOpiniones() {
-        return Arrays.copyOf(opiniones, cantidadOpiniones);
+    public boolean editarOpinion(int indice, Opinion nuevaOpinion) {
+        if (indice < 0 || indice >= opiniones.length || nuevaOpinion == null) {
+            return false;
+        }
+        for (int i = 0; i < opiniones.length; i++) {
+            if (i == indice || opiniones[i] == null) continue;
+            if (opiniones[i].equals(nuevaOpinion)
+                    || opiniones[i].getComentario().equalsIgnoreCase(nuevaOpinion.getComentario().trim())
+                    || (opiniones[i].getUsuario() != null && nuevaOpinion.getUsuario() != null
+                    && opiniones[i].getUsuario().equals(nuevaOpinion.getUsuario()))) {
+                return false;
+            }
+        }
+        nuevaOpinion.setContenido(this);
+        opiniones[indice] = nuevaOpinion;
+        return true;
     }
 
-    /**
-     * Busca una opinión comparando el texto del comentario (búsqueda por atributo del negocio, sin usar ID).
-     */
-    public Opinion buscarOpinion(String comentario) {
-        int indice = buscarIndiceOpinion(comentario);
-        return (indice != -1) ? opiniones[indice] : null;
+    /** Busca la opinión actual y la reemplaza por la nueva. */
+    public boolean editarOpinion(Opinion actual, Opinion nuevaOpinion) {
+        if (actual == null || nuevaOpinion == null) return false;
+        for (int i = 0; i < opiniones.length; i++) {
+            if (opiniones[i] != null && opiniones[i].equals(actual)) {
+                return editarOpinion(i, nuevaOpinion);
+            }
+        }
+        return false;
     }
 
+    // Eliminar
+
     /**
-     * Devuelve la opinión ubicada en una posición exacta del arreglo (empezando en 0).
-     * Si la posición no existe, devuelve null.
+     * Elimina la opinión de la posición indicada y la devuelve.
+     * Construye un arreglo nuevo de tamaño exacto, sin dejar huecos.
+     *
+     * @return la opinión eliminada o null si el índice es inválido
      */
-    public Opinion buscarOpinionPorPosicion(int posicion) {
-        if (posicion < 0 || posicion >= cantidadOpiniones) {
+    public Opinion eliminarOpinion(int indice) {
+        if (indice < 0 || indice >= opiniones.length) {
             return null;
         }
-        return opiniones[posicion];
-    }
-
-    /**
-     * Busca una opinión por su comentario actual y actualiza su texto y fecha de edición.
-     */
-    public boolean editarOpinion(String comentario, String nuevoComentario, String nuevaFechaEdicion) {
-        int indice = buscarIndiceOpinion(comentario);
-        if (indice == -1) {
-            return false;
-        }
-        return editarOpinionPorPosicion(indice, nuevoComentario, nuevaFechaEdicion);
-    }
-
-    /**
-     * Modifica el comentario y la fecha de la opinión que está en la posición indicada,
-     * verificando antes que el nuevo texto no esté repetido en otra opinión.
-     */
-    public boolean editarOpinionPorPosicion(int posicion, String nuevoComentario, String nuevaFechaEdicion) {
-        if (posicion < 0 || posicion >= cantidadOpiniones) {
-            return false;
-        }
-        int indiceDuplicado = buscarIndiceOpinion(nuevoComentario);
-        if (indiceDuplicado != -1) {
-            return false;
-        }
-        return opiniones[posicion].actualizarComentario(nuevoComentario, nuevaFechaEdicion);
-    }
-
-    /**
-     * Elimina una opinión buscándola por su comentario.
-     * Corre los elementos restantes hacia la izquierda para no dejar huecos
-     * y recorta el arreglo al nuevo tamaño real con Arrays.copyOf.
-     */
-    public boolean eliminarOpinion(String comentario) {
-        int posicion = buscarIndiceOpinion(comentario);
-        if (posicion == -1) {
-            return false;
-        }
-        for (int j = posicion; j < cantidadOpiniones - 1; j++) {
-            opiniones[j] = opiniones[j + 1];
-        }
-        cantidadOpiniones--;
-        opiniones = Arrays.copyOf(opiniones, cantidadOpiniones);
-        return true;
-    }
-
-
-    // COMPOSICIÓN 2: GESTIÓN DE VALORACIONES (Valoracion[]), clave de negocio: autor
-
-    public boolean existeValoracion(Valoracion valoracion) {
-        if (valoracion == null || valoracion.getAutor() == null) {
-            return false;
-        }
-        for (int i = 0; i < cantidadValoraciones; i++) {
-            if (valoraciones[i].equals(valoracion)) {
-                return true;
+        Opinion eliminada = opiniones[indice];
+        Opinion[] nuevo = new Opinion[opiniones.length - 1];
+        for (int i = 0, j = 0; i < opiniones.length; i++) {
+            if (i != indice) {
+                nuevo[j++] = opiniones[i];
             }
-            if (valoraciones[i].getAutor() != null
-                    && valoraciones[i].getAutor().equals(valoracion.getAutor())) {
+        }
+        opiniones = nuevo;
+        return eliminada;
+    }
+
+    /** Elimina la opinión indicada. Devuelve true si se eliminó. */
+    public boolean eliminarOpinion(Opinion opinion) {
+        if (opinion == null) return false;
+        for (int i = 0; i < opiniones.length; i++) {
+            if (opiniones[i] != null && opiniones[i].equals(opinion)) {
+                eliminarOpinion(i);
                 return true;
             }
         }
         return false;
     }
 
-    private int buscarIndiceValoracion(String autor) {
-        if (autor == null) {
-            return -1;
-        }
-        for (int i = 0; i < cantidadValoraciones; i++) {
-            if (valoraciones[i].getAutor() != null
-                    && valoraciones[i].getAutor().getNombreCompleto().equals(autor)) {
-                return i;
+    // CRUD DE VALORACION
+
+    /** Verifica si ya existe una valoración igual o del mismo usuario en este contenido. */
+    public boolean existeValoracion(Valoracion valoracion) {
+        if (valoracion == null || valoracion.getUsuario() == null) return false;
+        for (Valoracion v : valoraciones) {
+            if (v == null) continue;
+            if (v.equals(valoracion)) {
+                return true;
+            }
+            if (v.getUsuario() != null && v.getUsuario().equals(valoracion.getUsuario())) {
+                return true;
             }
         }
-        return -1;
+        return false;
     }
 
+    // Crear
+
     /**
-     * Registra una nueva valoración en este contenido.
-     * Verifica que tenga autor y que ese usuario no haya calificado ya este contenido;
-     * si el arreglo está lleno, lo agranda con Arrays.copyOf.
+     * Agrega una valoración a este contenido.
+     * Falla si es null, si no tiene usuario o si ese usuario ya calificó este contenido.
+     * Al agregarla, enlaza la valoración con este contenido.
+     * El arreglo crece de una en una posición con Arrays.copyOf.
+     *
+     * @return true si se agregó, false en caso contrario
      */
     public boolean agregarValoracion(Valoracion valoracion) {
-        if (valoracion == null || valoracion.getAutor() == null || existeValoracion(valoracion)) {
+        if (valoracion == null || valoracion.getUsuario() == null || existeValoracion(valoracion)) {
             return false;
-        }
-        if (cantidadValoraciones == valoraciones.length) {
-            valoraciones = Arrays.copyOf(valoraciones, cantidadValoraciones + 1);
         }
         valoracion.setContenido(this);
-        valoraciones[cantidadValoraciones] = valoracion;
-        cantidadValoraciones++;
+        valoraciones = Arrays.copyOf(valoraciones, valoraciones.length + 1);
+        valoraciones[valoraciones.length - 1] = valoracion;
         return true;
     }
-    /**
-     * Devuelve una copia del arreglo con solo las valoraciones guardadas (sin espacios nulos).
-     */
-    public Valoracion[] listarValoraciones() {
-        return Arrays.copyOf(valoraciones, cantidadValoraciones);
-    }
 
     /**
-     * Busca una valoración por el nombre completo del usuario que la escribió.
+     * Crea una valoración a partir de sus datos y la agrega a este contenido.
+     * El contenido valorado es este mismo objeto.
+     * Delega en agregarValoracion(Valoracion), que verifica que tenga usuario y que no exista una igual.
+     *
+     * @return true si se agregó, false en caso contrario
      */
-    public Valoracion buscarValoracion(String autor) {
-        int indice = buscarIndiceValoracion(autor);
-        return (indice != -1) ? valoraciones[indice] : null;
+    public boolean agregarValoracion(int idValoracion, int calificacion, String fechaValoracion, Usuario usuario) {
+        Valoracion nueva = new Valoracion(idValoracion, calificacion, fechaValoracion, usuario, this);
+        return agregarValoracion(nueva);
     }
 
+    // Consultar
+
+    /** Devuelve la valoración en la posición indicada (desde 0) o null si está fuera de rango. */
+    public Valoracion consultarValoracion(int indice) {
+        if (indice >= 0 && indice < valoraciones.length) {
+            return valoraciones[indice];
+        }
+        return null;
+    }
+
+    /** Devuelve la valoración almacenada que sea igual a la buscada, o null si no existe. */
+    public Valoracion consultarValoracion(Valoracion buscada) {
+        if (buscada == null) return null;
+        for (Valoracion v : valoraciones) {
+            if (v != null && v.equals(buscada)) {
+                return v;
+            }
+        }
+        return null;
+    }
+
+    // Editar
+
     /**
-     * Devuelve la valoración ubicada en la posición indicada del arreglo (o null si está fuera de rango).
+     * Reemplaza la valoración de la posición indicada por una nueva.
+     * Falla si el índice es inválido, si la nueva es null, si no tiene usuario
+     * o si otra valoración ya pertenece a ese usuario.
      */
-    public Valoracion buscarValoracionPorPosicion(int posicion) {
-        if (posicion < 0 || posicion >= cantidadValoraciones) {
+    public boolean editarValoracion(int indice, Valoracion nuevaValoracion) {
+        if (indice < 0 || indice >= valoraciones.length
+                || nuevaValoracion == null || nuevaValoracion.getUsuario() == null) {
+            return false;
+        }
+        for (int i = 0; i < valoraciones.length; i++) {
+            if (i == indice || valoraciones[i] == null) continue;
+            if (valoraciones[i].equals(nuevaValoracion)
+                    || (valoraciones[i].getUsuario() != null
+                    && valoraciones[i].getUsuario().equals(nuevaValoracion.getUsuario()))) {
+                return false;
+            }
+        }
+        nuevaValoracion.setContenido(this);
+        valoraciones[indice] = nuevaValoracion;
+        return true;
+    }
+
+    /** Busca la valoración actual y la reemplaza por la nueva. */
+    public boolean editarValoracion(Valoracion actual, Valoracion nuevaValoracion) {
+        if (actual == null || nuevaValoracion == null) return false;
+        for (int i = 0; i < valoraciones.length; i++) {
+            if (valoraciones[i] != null && valoraciones[i].equals(actual)) {
+                return editarValoracion(i, nuevaValoracion);
+            }
+        }
+        return false;
+    }
+
+    // Eliminar
+
+    /**
+     * Elimina la valoración de la posición indicada y la devuelve.
+     * Construye un arreglo nuevo de tamaño exacto, sin dejar huecos.
+     *
+     * @return la valoración eliminada o null si el índice es inválido
+     */
+    public Valoracion eliminarValoracion(int indice) {
+        if (indice < 0 || indice >= valoraciones.length) {
             return null;
         }
-        return valoraciones[posicion];
+        Valoracion eliminada = valoraciones[indice];
+        Valoracion[] nuevo = new Valoracion[valoraciones.length - 1];
+        for (int i = 0, j = 0; i < valoraciones.length; i++) {
+            if (i != indice) {
+                nuevo[j++] = valoraciones[i];
+            }
+        }
+        valoraciones = nuevo;
+        return eliminada;
     }
 
-    /**
-     * Cambia la calificación y la fecha de la valoración hecha por un autor específico.
-     */
-    public boolean editarValoracion(String autor, int nuevaCalificacion, String nuevaFecha) {
-        int indice = buscarIndiceValoracion(autor);
-        if (indice == -1) {
-            return false;
+    /** Elimina la valoración indicada. Devuelve true si se eliminó. */
+    public boolean eliminarValoracion(Valoracion valoracion) {
+        if (valoracion == null) return false;
+        for (int i = 0; i < valoraciones.length; i++) {
+            if (valoraciones[i] != null && valoraciones[i].equals(valoracion)) {
+                eliminarValoracion(i);
+                return true;
+            }
         }
-        return editarValoracionPorPosicion(indice, nuevaCalificacion, nuevaFecha);
+        return false;
     }
 
-    /**
-     * Modifica la calificación y la fecha de la valoración que está en la posición indicada.
-     */
-    public boolean editarValoracionPorPosicion(int posicion, int nuevaCalificacion, String nuevaFecha) {
-        if (posicion < 0 || posicion >= cantidadValoraciones) {
-            return false;
-        }
-        return valoraciones[posicion].actualizarValoracion(nuevaCalificacion, nuevaFecha);
-    }
-
-    /**
-     * Elimina la valoración de un autor, desplaza los elementos siguientes a la izquierda
-     * y ajusta el tamaño del arreglo con Arrays.copyOf.
-     */
-    public boolean eliminarValoracion(String autor) {
-        int posicion = buscarIndiceValoracion(autor);
-        if (posicion == -1) {
-            return false;
-        }
-        for (int j = posicion; j < cantidadValoraciones - 1; j++) {
-            valoraciones[j] = valoraciones[j + 1];
-        }
-        cantidadValoraciones--;
-        valoraciones = Arrays.copyOf(valoraciones, cantidadValoraciones);
-        return true;
-    }
-
+    /** Calcula el promedio de las calificaciones; devuelve 0.0 si no hay valoraciones. */
     public double calcularPromedioValoraciones() {
-        if (cantidadValoraciones == 0) {
+        if (valoraciones.length == 0) {
             return 0.0;
         }
         int suma = 0;
-        for (Valoracion val : listarValoraciones()) {
-            suma += val.getCalificacion();
+        for (Valoracion val : valoraciones) {
+            if (val != null) {
+                suma += val.getCalificacion();
+            }
         }
-        return (double) suma / cantidadValoraciones;
+        return (double) suma / valoraciones.length;
     }
 
-    // ---------- EQUALS Y HASHCODE ----------
+    // MÉTODOS SOBRESCRITOS
+
+    /** Dos contenidos son iguales si tienen el mismo título y el mismo autor. */
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {
@@ -411,9 +464,18 @@ public class Contenido {
         return Objects.equals(this.titulo, c.titulo) && Objects.equals(this.autor, c.autor);
     }
 
+    /** Genera el hash con los mismos atributos que usa equals(). */
     @Override
     public int hashCode() {
         return Objects.hash(titulo, autor);
     }
 
+    /** Devuelve los datos principales del contenido en formato de texto. */
+    @Override
+    public String toString() {
+        return "Id contenido:" + this.getIdContenido() +
+                "  Titulo:" + this.getTitulo() + "  Autor:" + this.getAutor() +
+                "  Genero:" + this.getGenero() + "  Fecha Publicacion:" +
+                this.getFechaPublicacion();
+    }
 }
