@@ -122,6 +122,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
     public void setOpiniones(Opinion[] opiniones) {
         if (opiniones != null) {
             this.opiniones = Arrays.copyOf(opiniones, opiniones.length);
+            this.cantidadOpiniones = this.opiniones.length;
         }
     }
 
@@ -138,6 +139,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
     public void setValoraciones(Valoracion[] valoraciones) {
         if (valoraciones != null) {
             this.valoraciones = Arrays.copyOf(valoraciones, valoraciones.length);
+            this.cantidadValoraciones = this.valoraciones.length;
         }
     }
 
@@ -446,16 +448,16 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
 
     /** Calcula el promedio de las calificaciones; devuelve 0.0 si no hay valoraciones. */
     public double calcularPromedioValoraciones() {
-        if (valoraciones.length == 0) {
+        if (cantidadValoraciones == 0) {
             return 0.0;
         }
         int suma = 0;
-        for (Valoracion val : valoraciones) {
-            if (val != null) {
-                suma += val.getCalificacion();
+        for (int i = 0; i < cantidadValoraciones; i++) {
+            if (valoraciones[i] != null) {
+                suma += valoraciones[i].getCalificacion();
             }
         }
-        return (double) suma / valoraciones.length;
+        return (double) suma / cantidadValoraciones;
     }
 
     // MÉTODOS SOBRESCRITOS
