@@ -128,18 +128,15 @@ public class OpinionTest {
         assertEquals("Muy buen contenido", opinion.getComentario());
     }
 
-    // equals / hashCode / toString
-
     @Test
-    void equalsCompararPorIdYComentario() {
-        Opinion igual = new Opinion(1, "Muy buen contenido", "otra fecha", "otra edicion");
-        Opinion otroId = new Opinion(2, "Muy buen contenido", "13/12/2026", Opinion.SIN_FECHA_EDICION);
-        Opinion otroComentario = new Opinion(1, "Distinto", "13/12/2026", Opinion.SIN_FECHA_EDICION);
+    void equalsCompararPorComentario() {
+
+        Opinion igual = new Opinion(99, "Muy buen contenido", "otra fecha", "otra edicion");
+        Opinion distinto = new Opinion(1, "Comentario diferente", "13/12/2026", Opinion.SIN_FECHA_EDICION);
 
         assertEquals(opinion, opinion);
         assertEquals(opinion, igual);
-        assertNotEquals(opinion, otroId);
-        assertNotEquals(opinion, otroComentario);
+        assertNotEquals(opinion, distinto);
         assertNotEquals(opinion, null);
         assertNotEquals(opinion, "no soy una opinion");
     }

@@ -144,6 +144,6 @@ public class CuentaTest {
         String texto = cuenta.toString();
         assertTrue(texto.contains("Id Cuenta: 1"));
         assertTrue(texto.contains("jose@uce.edu.ec"));
-        assertTrue(texto.contains("ACTIVA"));
+        assertTrue(texto.contains("Activa"));
     }
 }
