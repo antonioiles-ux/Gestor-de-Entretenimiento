@@ -2,6 +2,7 @@ package ec.edu.uce.gestor.Consola;
 
 import ec.edu.uce.gestor.dominio.Cuenta;
 import ec.edu.uce.gestor.dominio.Usuario;
+import ec.edu.uce.gestor.Enum.EstadoCuenta;
 import java.util.Date;
 import java.util.Scanner;
 
@@ -90,7 +91,10 @@ public class MenuCuenta {
      * valida cada campo con bucles do-while y lo guarda en el gestor global.
      */
     private static void registrarUsuario(Scanner sc) {
-        Usuario nuevoUsuario = new Usuario();
+        // Se crea la cuenta con su identificador y fecha de registro.
+        Cuenta cuenta = new Cuenta(contadorIdCuenta, Cuenta.CORREO_POR_DEFECTO, Cuenta.CONTRASENA_POR_DEFECTO, new Date());
+        // Se crea el usuario asociando su cuenta.
+        Usuario nuevoUsuario = new Usuario(Usuario.NOMBRE_POR_DEFECTO, contadorIdUsuario, cuenta);
         boolean valido;
 
         System.out.println("\n--- REGISTRO DE USUARIO ---");
@@ -119,10 +123,6 @@ public class MenuCuenta {
             }
         } while (!valido);
 
-        nuevoUsuario.setIdUsuario(contadorIdUsuario);
-        nuevoUsuario.getCuenta().setIdCuenta(contadorIdCuenta);
-        nuevoUsuario.getCuenta().setFechaRegistro(new Date());
-
         if (MenuPrincipal.gestorGlobal.agregarUsuario(nuevoUsuario)) {
             contadorIdUsuario++;
             contadorIdCuenta++;
@@ -145,11 +145,18 @@ public class MenuCuenta {
 
         System.out.println("\n--- INICIAR SESIÓN USUARIO ---");
         Cuenta cuentaTemp = leerCredenciales(sc, "Correo electrónico: ", "Contraseña: ");
-        Usuario encontrado = MenuPrincipal.gestorGlobal.buscarUsuarioPorCorreo(cuentaTemp.getCorreoElectronico());
-
+        // Se busca al usuario mediante su correo electrónico.
+        Usuario encontrado = null;
+        for (Usuario u : MenuPrincipal.gestorGlobal.listarUsuarios()) {
+            if (u.getCuenta().getCorreoElectronico().equalsIgnoreCase(cuentaTemp.getCorreoElectronico())) {
+                encontrado = u;
+                break;
+            }
+        }
         if (encontrado != null && encontrado.getCuenta().validarCredenciales(cuentaTemp)) {
-            if (!encontrado.getCuenta().isActiva()) {
-                System.out.println("\n[ACCESO DENEGADO]: Esta cuenta se encuentra SUSPENDIDA por el Administrador.");
+            // Se verifica el estado de la cuenta mediante el enum.
+            if (encontrado.getCuenta().getEstado() != EstadoCuenta.ACTIVA) {
+                System.out.println("\n[ACCESO DENEGADO]: Estado de la cuenta: " + encontrado.getCuenta().getEstado());
                 return;
             }
             MenuPrincipal.sesionIniciada = true;
@@ -212,8 +219,7 @@ public class MenuCuenta {
         System.out.println("\n--- USUARIOS Y CUENTAS REGISTRADAS (" + lista.length + ") ---");
         for (Usuario u : lista) {
             Cuenta c = u.getCuenta();
-            String estado = c.isActiva() ? "ACTIVA" : "SUSPENDIDA";
-            System.out.println(" -> " + u + " | " + c + " | Estado: " + estado);
+            System.out.println(" -> " + u + " | ID Cuenta: " + c.getIdCuenta() + " | Correo: " + c.getCorreoElectronico() + " | Estado: " + c.getEstado() + " | Fecha de registro: " + c.getFechaRegistro());
         }
     }
 
@@ -228,9 +234,18 @@ public class MenuCuenta {
 
         consultarCuentas();
         int idBuscar = MenuPrincipal.leerIdPositivo(sc, "Ingrese el ID del Usuario a gestionar: ");
-        Usuario objetivo = MenuPrincipal.gestorGlobal.buscarUsuario(idBuscar);
+        int posicion = -1;
+
+// Buscar la posición del usuario mediante su ID.
+        for (int i = 0; i < MenuPrincipal.gestorGlobal.getCantidadUsuarios(); i++) {
+            if (MenuPrincipal.gestorGlobal.consultarUsuario(i).getIdUsuario() == idBuscar) {
+                posicion = i;
+                break;
+            }
+        }
+        Usuario objetivo = MenuPrincipal.gestorGlobal.consultarUsuario(posicion);
         if (objetivo == null) {
-            System.out.println("[ERROR]: El ID no coincide con ningún usuario registrado.");
+            System.out.println("[ERROR]: Usuario no encontrado.");
             return;
         }
 
@@ -243,20 +258,20 @@ public class MenuCuenta {
 
         switch (accion) {
             case "1":
-                if (MenuPrincipal.gestorGlobal.suspenderCuenta(idBuscar)) {
+                if (MenuPrincipal.gestorGlobal.suspenderCuenta(posicion)) {
                     System.out.println("[SISTEMA]: La cuenta de " + objetivo.getNombreCompleto() + " ahora está SUSPENDIDA.");
                 }
                 break;
 
             case "2":
-                if (MenuPrincipal.gestorGlobal.reactivarCuenta(idBuscar)) {
+                if (MenuPrincipal.gestorGlobal.reactivarCuenta(posicion)) {
                     System.out.println("[SISTEMA]: La cuenta de " + objetivo.getNombreCompleto() + " ahora está ACTIVA.");
                 }
                 break;
 
             case "3":
                 System.out.print("Ingrese nuevo nombre completo: ");
-                if (MenuPrincipal.gestorGlobal.actualizarNombreUsuario(idBuscar, sc.nextLine())) {
+                if (objetivo.setNombreCompleto(sc.nextLine())) {
                     System.out.println("[SISTEMA]: Nombre actualizado a -> " + objetivo.getNombreCompleto());
                 } else {
                     System.out.println("[ERROR]: Nombre inválido.");
@@ -264,7 +279,7 @@ public class MenuCuenta {
                 break;
 
             case "4":
-                if (MenuPrincipal.gestorGlobal.eliminarUsuario(idBuscar)) {
+                if (MenuPrincipal.gestorGlobal.eliminarUsuario(posicion) != null) {
                     System.out.println("[SISTEMA]: Usuario y cuenta eliminados permanentemente.");
                 }
                 break;
