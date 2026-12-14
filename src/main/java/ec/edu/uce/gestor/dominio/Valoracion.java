@@ -33,8 +33,7 @@ public class Valoracion {
     }
 
     /** Crea una valoración con sus datos básicos y la asocia con el usuario que la dio y el contenido valorado. */
-    public Valoracion(int idValoracion, int calificacion, String fechaValoracion,
-                      Usuario usuario, Contenido contenido) {
+    public Valoracion(int idValoracion, int calificacion, String fechaValoracion, Usuario usuario, Contenido contenido) {
         this(idValoracion, calificacion, fechaValoracion);
         this.usuario = usuario;
         this.contenido = contenido;
@@ -130,6 +129,6 @@ public class Valoracion {
     /** Genera el hash con los mismos atributos que usa equals(). */
     @Override
     public int hashCode() {
-        return Objects.hash(idValoracion, calificacion);
+        return Objects.hash(idValoracion);
     }
 }

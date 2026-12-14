@@ -126,7 +126,7 @@ public class Opinion {
                 + "  Fecha de Registro:" + this.getFechaRegistroOp() + "  Fecha de Edicion:" + this.getFechaEdicion();
     }
 
-    /** Dos opiniones son iguales si tienen el mismo id y el mismo comentario. */
+    /** Dos opiniones son iguales si tienen el mismo comentario. */
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {
@@ -135,13 +135,12 @@ public class Opinion {
         if (!(otro instanceof Opinion o)) {
             return false;
         }
-        return this.idOpinion == o.idOpinion
-                && Objects.equals(this.comentario, o.comentario);
+        return Objects.equals(this.comentario, o.comentario);
     }
 
     /** Genera el hash con los mismos atributos que usa equals(). */
     @Override
     public int hashCode() {
-        return Objects.hash(idOpinion, comentario);
+        return Objects.hash(comentario);
     }
 }

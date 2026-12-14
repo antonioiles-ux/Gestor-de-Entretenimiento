@@ -141,6 +141,6 @@ public class Cuenta {
     /** Genera el hash con los mismos atributos que usa equals(). */
     @Override
     public int hashCode() {
-        return Objects.hash(idCuenta, correoElectronico);
+        return Objects.hash(correoElectronico);
     }
 }

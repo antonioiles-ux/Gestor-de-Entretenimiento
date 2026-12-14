@@ -258,7 +258,7 @@ public class SolicitudConsumo {
     }
     // EQUALS Y HASHCODE
 
-    /** Dos solicitudes son iguales si tienen el mismo id y el mismo tipo de contenido. */
+    /** Dos solicitudes son iguales si tienen el mismo tipo de contenido. */
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {
@@ -267,13 +267,12 @@ public class SolicitudConsumo {
         if (!(otro instanceof SolicitudConsumo s)) {
             return false;
         }
-        return this.idSolicitud == s.idSolicitud
-                && Objects.equals(this.tipoContenido, s.tipoContenido);
+        return Objects.equals(this.tipoContenido, s.tipoContenido);
     }
 
     /** Genera el hash con los mismos atributos que usa equals(). */
     @Override
     public int hashCode() {
-        return Objects.hash(idSolicitud, tipoContenido);
+        return Objects.hash(tipoContenido);
     }
 }
