@@ -1,5 +1,7 @@
 package ec.edu.uce.gestor.dominio;
 
+import ec.edu.uce.gestor.Interface.Opinable;
+import ec.edu.uce.gestor.Interface.Valorable;
 import ec.edu.uce.gestor.Util.Validaciones;
 
 import java.util.Arrays;
@@ -12,7 +14,7 @@ import java.util.Objects;
  * Si el contenido desaparece, sus opiniones y valoraciones también.
  */
 
-public abstract class Contenido {
+public abstract class Contenido  implements Opinable, Valorable {
 
     //CONSTANTES
     public static final String TITULO_POR_DEFECTO = "Sin titulo";
@@ -28,8 +30,10 @@ public abstract class Contenido {
 
     // RELACIÓN DE COMPOSICIÓN
     private Opinion[] opiniones;
-    private Valoracion[] valoraciones;
+    private int cantidadOpiniones;
 
+    private Valoracion[] valoraciones;
+    private int cantidadValoraciones;
     // CONSTRUCTORES
 
     /** Constructor por defecto */
@@ -46,6 +50,8 @@ public abstract class Contenido {
         this.fechaPublicacion = fechaPublicacion;
         this.opiniones = new Opinion[0];
         this.valoraciones = new Valoracion[0];
+        this.cantidadOpiniones = 0;
+        this.cantidadValoraciones = 0;
     }
 
     // GETTERS Y SETTERS
@@ -119,7 +125,7 @@ public abstract class Contenido {
     }
 
     public int getCantidadOpiniones() {
-        return opiniones.length;
+        return cantidadOpiniones;
     }
 
     /** Devuelve una copia del arreglo de valoraciones. */
@@ -135,7 +141,7 @@ public abstract class Contenido {
     }
 
     public int getCantidadValoraciones() {
-        return valoraciones.length;
+        return cantidadValoraciones;
     }
 
 
@@ -174,12 +180,16 @@ public abstract class Contenido {
      * @return true si se agregó, false en caso contrario
      */
     public boolean agregarOpinion(Opinion opinion) {
+
         if (opinion == null || existeOpinion(opinion)) {
             return false;
         }
+
         opinion.setContenido(this);
-        opiniones = Arrays.copyOf(opiniones, opiniones.length + 1);
-        opiniones[opiniones.length - 1] = opinion;
+        opiniones = Arrays.copyOf(opiniones, cantidadOpiniones + 1);
+        opiniones[cantidadOpiniones] = opinion;
+        cantidadOpiniones++;
+
         return true;
     }
 
@@ -190,8 +200,7 @@ public abstract class Contenido {
      *
      * @return true si se agregó, false si estaba duplicada
      */
-    public boolean agregarOpinion(int idOpinion, String comentario, String fechaRegistroOp,
-                                  String fechaEdicion, Usuario usuario) {
+    public boolean agregarOpinion(int idOpinion, String comentario, String fechaRegistroOp, String fechaEdicion, Usuario usuario) {
         Opinion nueva = new Opinion(idOpinion, comentario, fechaRegistroOp, fechaEdicion, usuario, this);
         return agregarOpinion(nueva);
     }
@@ -273,6 +282,7 @@ public abstract class Contenido {
             }
         }
         opiniones = nuevo;
+        cantidadOpiniones --;
         return eliminada;
     }
 
@@ -319,9 +329,12 @@ public abstract class Contenido {
         if (valoracion == null || valoracion.getUsuario() == null || existeValoracion(valoracion)) {
             return false;
         }
+
         valoracion.setContenido(this);
-        valoraciones = Arrays.copyOf(valoraciones, valoraciones.length + 1);
-        valoraciones[valoraciones.length - 1] = valoracion;
+        valoraciones = Arrays.copyOf(valoraciones, cantidadValoraciones + 1);
+        valoraciones[cantidadValoraciones] = valoracion;
+        cantidadValoraciones++;
+
         return true;
     }
 
@@ -414,6 +427,7 @@ public abstract class Contenido {
             }
         }
         valoraciones = nuevo;
+        cantidadValoraciones --;
         return eliminada;
     }
 
