@@ -1,10 +1,15 @@
 package ec.edu.uce.gestor.Consola;
 
+import ec.edu.uce.gestor.Enum.EstadoSolicitud;
+import ec.edu.uce.gestor.Enum.TipoContenido;
+
 import ec.edu.uce.gestor.Util.Validaciones;
+
+import ec.edu.uce.gestor.dominio.Contenido;
 import ec.edu.uce.gestor.dominio.SolicitudConsumo;
+
 import java.util.Date;
 import java.util.Scanner;
-import ec.edu.uce.gestor.dominio.Contenido;
 
 public class MenuSolicitud {
 
@@ -32,63 +37,66 @@ public class MenuSolicitud {
             opcion = Integer.parseInt(entrada);
 
             switch (opcion) {
-                case 1: crearSolicitud(sc); break;
-                case 2: consultarSolicitud(sc); break;
-                case 3: eliminarSolicitud(sc); break;
-                case 4: actualizarSolicitud(sc); break;
-                case 0: System.out.println("Regresando al menú principal..."); break;
-                default: System.out.println("[ERROR]: Opción inválida.");
+                case 1:
+                    crearSolicitud(sc);
+                    break;
+                case 2:
+                    consultarSolicitud(sc);
+                    break;
+                case 3:
+                    eliminarSolicitud(sc);
+                    break;
+                case 4:
+                    actualizarSolicitud(sc);
+                    break;
+                case 0:
+                    System.out.println("Regresando al menú principal...");
+                    break;
+                default:
+                    System.out.println("[ERROR]: Opción inválida.");
+                    break;
             }
 
         } while (opcion != 0);
     }
 
     private static void crearSolicitud(Scanner sc) {
-        SolicitudConsumo nueva = new SolicitudConsumo();
-        boolean valido;
-
         System.out.println("\n--- CREAR SOLICITUD ---");
 
-        do {
-            System.out.print("Ingrese tipo de contenido (solo letras, ej. Pelicula, Libro): ");
-            valido = nueva.setTipoContenido(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Tipo de contenido inválido (solo letras y espacios).");
-        } while (!valido);
+        TipoContenido tipo = solicitarTipoContenido(sc);
+        EstadoSolicitud estado = solicitarEstadoSolicitud(sc, "Seleccione estado inicial de la solicitud:");
 
-        do {
-            System.out.print("Ingrese estado inicial (solo letras, ej. Pendiente): ");
-            valido = nueva.setEstado(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Estado inválido (solo letras y espacios).");
-        } while (!valido);
+        SolicitudConsumo nueva = new SolicitudConsumo(contadorIdSolicitud, estado, new Date(), tipo);
 
         // AGREGACIÓN: Asociar un contenido real del catálogo si existen registrados
-        //corrección 
-        String tipo = nueva.getTipoContenido();
-
-        if (MenuContenido.mostrarResumenContenidos(tipo)) {
-            boolean seleccionValida = false;
+        int cantidadAdjuntos = 0;
+        if (MenuContenido.mostrarResumenContenidos(tipo.getEtiqueta())) {
+            boolean terminarSeleccion = false;
             do {
                 System.out.print("Ingrese el ID de un contenido para adjuntar (o 0 para omitir): ");
                 String idContTxt = sc.nextLine().trim();
                 if (!Validaciones.validarNumeros(idContTxt)) {
                     System.out.println("[ERROR]: Ingrese un ID numérico.");
-                    continue;
-                }
-                int idContenido = Integer.parseInt(idContTxt);
-                if (idContenido == 0) {
-                    break;
-                }
-                Contenido contenido = MenuContenido.obtenerContenidoPorId(idContenido);
-                if (MenuContenido.coincideTipo(contenido, tipo)) {
-                    seleccionValida = nueva.agregarContenido(contenido);
                 } else {
-                    System.out.println("[ERROR]: El ID debe corresponder a un contenido de tipo " + tipo + ".");
+                    int idContenido = Integer.parseInt(idContTxt);
+                    if (idContenido == 0) {
+                        terminarSeleccion = true;
+                    } else {
+                        Contenido contenido = MenuContenido.obtenerContenidoPorId(idContenido);
+                        if (MenuContenido.coincideTipo(contenido, tipo.getEtiqueta())) {
+                            if (nueva.agregarContenido(contenido)) {
+                                cantidadAdjuntos++;
+                                terminarSeleccion = true;
+                            } else {
+                                System.out.println("[ERROR]: Ese contenido ya está adjunto.");
+                            }
+                        } else {
+                            System.out.println("[ERROR]: El ID debe corresponder a un contenido de tipo " + tipo + ".");
+                        }
+                    }
                 }
-            } while (!seleccionValida);
+            } while (!terminarSeleccion);
         }
-
-        nueva.setIdSolicitud(contadorIdSolicitud);
-        nueva.setFechaSolicitud(new Date());
 
         if (MenuPrincipal.usuarioActivo.agregarSolicitud(nueva)) {
             contadorIdSolicitud++;
@@ -96,27 +104,21 @@ public class MenuSolicitud {
             System.out.println(" -> ID: " + nueva.getIdSolicitud()
                     + " | Tipo: " + nueva.getTipoContenido()
                     + " | Estado: " + nueva.getEstado()
-                    + " | Contenidos adjuntos: " + nueva.getCantidadContenidos());
+                    + " | Contenidos adjuntos: " + cantidadAdjuntos);
         } else {
-            System.out.println("\n[ERROR]: Ya tienes una solicitud Pendiente duplicada para ese contenido/tipo.");
+            System.out.println("\n[ERROR]: Ya tienes una solicitud Pendiente duplicada para ese tipo de contenido.");
         }
     }
 
     private static void consultarSolicitud(Scanner sc) {
-        SolicitudConsumo[] lista = MenuPrincipal.usuarioActivo.listarSolicitudes();
+        SolicitudConsumo[] lista = MenuPrincipal.usuarioActivo.getSolicitudes();
         if (lista.length == 0) {
             System.out.println("\n[RESTRICCIÓN]: No existen solicitudes registradas todavía.");
             return;
         }
 
-        SolicitudConsumo temp = new SolicitudConsumo();
-        boolean valido;
-
-        do {
-            System.out.print("Ingrese el nombre del tipo de contenido a consultar (ej. Pelicula): ");
-            valido = temp.setTipoContenido(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Nombre inválido (solo letras y espacios).");
-        } while (!valido);
+        TipoContenido tipoBuscado = solicitarTipoContenido(sc);
+        SolicitudConsumo temp = new SolicitudConsumo(0, EstadoSolicitud.PENDIENTE, new Date(), tipoBuscado);
 
         boolean encontrada = false;
         System.out.println("\n--- SOLICITUDES ENCONTRADAS ---");
@@ -126,19 +128,24 @@ public class MenuSolicitud {
                         + " | Tipo: " + s.getTipoContenido()
                         + " | Estado: " + s.getEstado()
                         + " | Fecha: " + s.getFechaSolicitud());
-                for (Contenido c : s.listarContenidos()) {
-                    System.out.println("    * Contenido adjunto: " + c.getTitulo());
+
+                int i = 0;
+                Contenido adjunto = s.consultarContenido(i);
+                while (adjunto != null) {
+                    System.out.println("    * Contenido adjunto: " + adjunto.getTitulo());
+                    i++;
+                    adjunto = s.consultarContenido(i);
                 }
                 encontrada = true;
             }
         }
         if (!encontrada) {
-            System.out.println("[INFO]: No se encontró ninguna solicitud para '" + temp.getTipoContenido() + "'.");
+            System.out.println("[INFO]: No se encontró ninguna solicitud para '" + tipoBuscado + "'.");
         }
     }
 
     private static void actualizarSolicitud(Scanner sc) {
-        SolicitudConsumo[] lista = MenuPrincipal.usuarioActivo.listarSolicitudes();
+        SolicitudConsumo[] lista = MenuPrincipal.usuarioActivo.getSolicitudes();
         if (lista.length == 0) {
             System.out.println("\n[RESTRICCIÓN]: No existen solicitudes registradas para actualizar.");
             return;
@@ -150,38 +157,24 @@ public class MenuSolicitud {
                     + s.getTipoContenido() + " | Estado actual: " + s.getEstado());
         }
 
-        int idBuscar = 0;
-        boolean valido;
+        int idBuscar = solicitarIdSolicitud(sc, "Ingrese el ID de la solicitud a modificar: ");
+        SolicitudConsumo encontrada = buscarSolicitudPorId(lista, idBuscar);
 
-        do {
-            System.out.print("Ingrese el ID de la solicitud a modificar: ");
-            String idTxt = sc.nextLine();
-            if (Validaciones.validarNumeros(idTxt) && Integer.parseInt(idTxt) > 0) {
-                idBuscar = Integer.parseInt(idTxt);
-                valido = true;
-            } else {
-                System.out.println("[ERROR]: ID inválido.");
-                valido = false;
-            }
-        } while (!valido);
-
-        if (MenuPrincipal.usuarioActivo.buscarSolicitud(idBuscar) == null) {
+        if (encontrada == null) {
             System.out.println("[ERROR]: El ID ingresado no coincide con ninguna de tus solicitudes.");
             return;
         }
 
-        do {
-            System.out.print("Ingrese nuevo estado (solo letras, ej. Consumido, Aprobada): ");
-            valido = MenuPrincipal.usuarioActivo.actualizarEstadoSolicitud(idBuscar, sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Estado inválido (solo letras).");
-        } while (!valido);
-
-        System.out.println("\n[ACTUALIZACIÓN EXITOSA]: Nuevo estado -> "
-                + MenuPrincipal.usuarioActivo.buscarSolicitud(idBuscar).getEstado());
+        EstadoSolicitud nuevoEstado = solicitarEstadoSolicitud(sc, "Seleccione el nuevo estado:");
+        if (MenuPrincipal.usuarioActivo.actualizarEstadoSolicitud(encontrada, nuevoEstado)) {
+            System.out.println("\n[ACTUALIZACIÓN EXITOSA]: Nuevo estado -> " + encontrada.getEstado());
+        } else {
+            System.out.println("[ERROR]: No se pudo actualizar el estado de la solicitud.");
+        }
     }
 
     private static void eliminarSolicitud(Scanner sc) {
-        SolicitudConsumo[] lista = MenuPrincipal.usuarioActivo.listarSolicitudes();
+        SolicitudConsumo[] lista = MenuPrincipal.usuarioActivo.getSolicitudes();
         if (lista.length == 0) {
             System.out.println("\n[RESTRICCIÓN]: No existen solicitudes registradas para eliminar.");
             return;
@@ -193,25 +186,100 @@ public class MenuSolicitud {
                     + s.getTipoContenido() + " | Estado: " + s.getEstado());
         }
 
+        int idBuscar = solicitarIdSolicitud(sc, "Ingrese el ID de la solicitud a eliminar: ");
+        SolicitudConsumo encontrada = buscarSolicitudPorId(lista, idBuscar);
+
+        if (encontrada != null && MenuPrincipal.usuarioActivo.eliminarSolicitud(encontrada)) {
+            System.out.println("[SISTEMA]: Solicitud eliminada correctamente.");
+        } else {
+            System.out.println("[ERROR]: El ID ingresado no coincide con ninguna de tus solicitudes.");
+        }
+    }
+
+    // --- MÉTODOS AUXILIARES ---
+
+    private static SolicitudConsumo buscarSolicitudPorId(SolicitudConsumo[] lista, int id) {
+        for (SolicitudConsumo s : lista) {
+            if (s != null && s.getIdSolicitud() == id) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    private static int solicitarIdSolicitud(Scanner sc, String mensaje) {
         int idBuscar = 0;
-        boolean valido;
+        boolean valido = false;
 
         do {
-            System.out.print("Ingrese el ID de la solicitud a eliminar: ");
+            System.out.print(mensaje);
             String idTxt = sc.nextLine();
             if (Validaciones.validarNumeros(idTxt) && Integer.parseInt(idTxt) > 0) {
                 idBuscar = Integer.parseInt(idTxt);
                 valido = true;
             } else {
                 System.out.println("[ERROR]: ID inválido.");
-                valido = false;
             }
         } while (!valido);
 
-        if (MenuPrincipal.usuarioActivo.eliminarSolicitud(idBuscar)) {
-            System.out.println("[SISTEMA]: Solicitud eliminada correctamente.");
-        } else {
-            System.out.println("[ERROR]: El ID ingresado no coincide con ninguna de tus solicitudes.");
-        }
+        return idBuscar;
+    }
+
+    private static TipoContenido solicitarTipoContenido(Scanner sc) {
+        TipoContenido[] valores = TipoContenido.values();
+        // Excluye SIN_ASIGNAR (último elemento) en las opciones de menú
+        int totalOpciones = valores.length - 1;
+        TipoContenido seleccionado = TipoContenido.SIN_ASIGNAR;
+        boolean valido = false;
+
+        do {
+            System.out.println("Seleccione tipo de contenido:");
+            for (int i = 0; i < totalOpciones; i++) {
+                System.out.println(" " + (i + 1) + ". " + valores[i]);
+            }
+            System.out.print("Opción: ");
+            String opTxt = sc.nextLine();
+            if (Validaciones.validarNumeros(opTxt)) {
+                int op = Integer.parseInt(opTxt);
+                if (op >= 1 && op <= totalOpciones) {
+                    seleccionado = valores[op - 1];
+                    valido = true;
+                } else {
+                    System.out.println("[ERROR]: Opción fuera de rango.");
+                }
+            } else {
+                System.out.println("[ERROR]: Ingrese solo números.");
+            }
+        } while (!valido);
+
+        return seleccionado;
+    }
+
+    private static EstadoSolicitud solicitarEstadoSolicitud(Scanner sc, String titulo) {
+        EstadoSolicitud[] valores = EstadoSolicitud.values();
+        EstadoSolicitud seleccionado = EstadoSolicitud.PENDIENTE;
+        boolean valido = false;
+
+        do {
+            System.out.println(titulo);
+            for (int i = 0; i < valores.length; i++) {
+                System.out.println(" " + (i + 1) + ". " + valores[i]);
+            }
+            System.out.print("Opción: ");
+            String opTxt = sc.nextLine();
+            if (Validaciones.validarNumeros(opTxt)) {
+                int op = Integer.parseInt(opTxt);
+                if (op >= 1 && op <= valores.length) {
+                    seleccionado = valores[op - 1];
+                    valido = true;
+                } else {
+                    System.out.println("[ERROR]: Opción fuera de rango.");
+                }
+            } else {
+                System.out.println("[ERROR]: Ingrese solo números.");
+            }
+        } while (!valido);
+
+        return seleccionado;
     }
 }
