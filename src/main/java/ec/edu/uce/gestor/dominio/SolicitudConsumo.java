@@ -5,12 +5,13 @@ import java.util.Date;
 import java.util.Objects;
 import ec.edu.uce.gestor.Enum.EstadoSolicitud;
 import ec.edu.uce.gestor.Enum.TipoContenido;
+import ec.edu.uce.gestor.Interface.GestionableContenido;
 
 /**
  * Representa una solicitud de consumo hecha por un usuario.
  */
 
-public class SolicitudConsumo {
+public class SolicitudConsumo implements GestionableContenido {
 
     // FINAL: el id se asigna una sola vez, al crear la solicitud
     private final int idSolicitud;

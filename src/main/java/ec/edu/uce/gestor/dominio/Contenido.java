@@ -1,5 +1,6 @@
 package ec.edu.uce.gestor.dominio;
 
+import ec.edu.uce.gestor.Interface.Consumible;
 import ec.edu.uce.gestor.Interface.Opinable;
 import ec.edu.uce.gestor.Interface.Valorable;
 import ec.edu.uce.gestor.Util.Validaciones;
@@ -14,7 +15,7 @@ import java.util.Objects;
  * Si el contenido desaparece, sus opiniones y valoraciones también.
  */
 
-public abstract class Contenido  implements Opinable, Valorable {
+public abstract class Contenido  implements Opinable, Valorable, Consumible {
 
     //CONSTANTES
     public static final String TITULO_POR_DEFECTO = "Sin titulo";

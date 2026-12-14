@@ -2,6 +2,7 @@ package ec.edu.uce.gestor.dominio;
 
 import ec.edu.uce.gestor.Enum.EstadoSolicitud;
 import ec.edu.uce.gestor.Enum.TipoContenido;
+import ec.edu.uce.gestor.Interface.GestionableSolicitudes;
 import ec.edu.uce.gestor.Util.Validaciones;
 
 import java.util.Arrays;
@@ -16,7 +17,7 @@ import java.util.Objects;
  *   si el usuario desaparece, su cuenta también.
  */
 
-public class Usuario {
+public class Usuario implements GestionableSolicitudes {
 
     // CONSTANTE
     public static final String NOMBRE_POR_DEFECTO = "Sin nombre";

@@ -1,6 +1,7 @@
 package ec.edu.uce.gestor.dominio;
 
 import ec.edu.uce.gestor.Enum.EstadoCuenta;
+import ec.edu.uce.gestor.Interface.GestionableContenido;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -11,7 +12,7 @@ import java.util.Objects;
  * - catalogo: guarda cualquier subtipo de Contenido (Libro, Pelicula, Serie, Videojuego).
  * - usuarios: guarda los usuarios registrados en la plataforma.
  */
-public class GestorContenido {
+public class GestorContenido implements GestionableContenido {
 
     //CONSTANTE
     public static final int TAMANIO_INICIAL_ARREGLO = 50;

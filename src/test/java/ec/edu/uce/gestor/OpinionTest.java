@@ -1,177 +1,161 @@
 package ec.edu.uce.gestor;
 
+import ec.edu.uce.gestor.dominio.Contenido;
 import ec.edu.uce.gestor.dominio.Opinion;
+import ec.edu.uce.gestor.dominio.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class OpinionTest {
+class OpinionTest {
+
     private Opinion opinion;
-    private String fechaRegistro;
-    private String fechaEdicion;
 
     @BeforeEach
-    public void setUp() {
-        fechaRegistro = "08/11/2026";
-        fechaEdicion = "09/11/2026";
-        opinion = new Opinion(1, "Contenido actualizado y mejorado.", fechaRegistro, fechaEdicion);
+    void setUp() {
+        opinion = new Opinion(1, "Muy buen contenido", "13/12/2026", Opinion.SIN_FECHA_EDICION);
+    }
+
+    /** Contenido es abstracta: se crea una subclase mínima solo para las pruebas. */
+    private Contenido contenidoDePrueba() {
+        return new Contenido(1, "Titulo", "Autor", "Genero", null) {
+            @Override
+            public int calcularTiempoConsumo() {
+                return 0;
+            }
+        };
+    }
+
+    // CONSTRUCTORES
+
+    @Test
+    void constructorPorDefectoUsaValoresPorDefecto() {
+        Opinion o = new Opinion();
+        assertEquals(0, o.getIdOpinion());
+        assertEquals("sin comentario", o.getComentario());
+        assertEquals("sin fecha de registro", o.getFechaRegistroOp());
+        assertEquals(Opinion.SIN_FECHA_EDICION, o.getFechaEdicion());
+        assertNull(o.getUsuario());
+        assertNull(o.getContenido());
     }
 
     @Test
-    public void opinionDefecto() {
-        Opinion vacia = new Opinion();
-
-        assertEquals(0, vacia.getIdOpinion());
-        assertEquals("sin comentario", vacia.getComentario());
-        assertEquals("sin fecha de registro", vacia.getFechaRegistroOp());
-        assertEquals("sin fecha de edicion", vacia.getFechaEdicion());
-    }
-
-    @Test
-    public void opinionValida() {
+    void constructorBasicoNoAsociaUsuarioNiContenido() {
         assertEquals(1, opinion.getIdOpinion());
-        assertEquals("Contenido actualizado y mejorado.", opinion.getComentario());
-        assertEquals(fechaRegistro, opinion.getFechaRegistroOp());
-        assertEquals(fechaEdicion, opinion.getFechaEdicion());
+        assertEquals("Muy buen contenido", opinion.getComentario());
+        assertEquals("13/12/2026", opinion.getFechaRegistroOp());
+        assertEquals(Opinion.SIN_FECHA_EDICION, opinion.getFechaEdicion());
+        assertNull(opinion.getUsuario());
+        assertNull(opinion.getContenido());
     }
 
     @Test
-    public void testCrearOpinion() {
-        assertNotNull(opinion);
+    void constructorCompletoAsociaUsuarioYContenido() {
+        Usuario usuario = new Usuario("Jose", 1);
+        Contenido contenido = contenidoDePrueba();
+        Opinion o = new Opinion(2, "Comentario", "13/12/2026", Opinion.SIN_FECHA_EDICION, usuario, contenido);
+
+        assertSame(usuario, o.getUsuario());
+        assertSame(contenido, o.getContenido());
     }
 
-    // Getters
-    @Test
-    public void testGetIdOp() {
-        assertEquals(1, opinion.getIdOpinion());
-    }
+    // SETTERS
 
     @Test
-    public void testGetComentario() {
-        assertEquals("Contenido actualizado y mejorado.", opinion.getComentario());
-    }
-
-    @Test
-    public void testGetFechaRegistro() {
-        assertEquals(fechaRegistro, opinion.getFechaRegistroOp());
+    void setComentarioValidoSeAsigna() {
+        assertTrue(opinion.setComentario("Otro comentario"));
+        assertEquals("Otro comentario", opinion.getComentario());
     }
 
     @Test
-    public void testGetFechaEdicion() {
-        assertEquals(fechaEdicion, opinion.getFechaEdicion());
-    }
-
-    // Setters válidos
-    @Test
-    public void testSetIdOp() {
-        assertTrue(opinion.setIdOpinion(5));
-        assertEquals(5, opinion.getIdOpinion());
-    }
-
-    @Test
-    public void testSetComentario() {
-        assertTrue(opinion.setComentario("Excelente libro, muy recomendado."));
-        assertEquals("Excelente libro, muy recomendado.", opinion.getComentario());
-    }
-
-    @Test
-    public void testSetFechaRegistroValida() {
-        assertTrue(opinion.setFechaRegistro("13/11/2026"));
-        assertEquals("13/11/2026", opinion.getFechaRegistroOp());
-    }
-
-    @Test
-    public void testSetFechaEdicionValida() {
-        assertTrue(opinion.setFechaEdicion("14/11/2026"));
-        assertEquals("14/11/2026", opinion.getFechaEdicion());
-    }
-
-    // Setters inválidos (Validaciones)
-    @Test
-    public void comentarioInvalido() {
-        String comentarioAntes = opinion.getComentario();
-
-        assertFalse(opinion.setComentario(""));
-        assertEquals(comentarioAntes, opinion.getComentario());
-    }
-
-    @Test
-    public void comentarioNuloInvalido() {
-        String comentarioAntes = opinion.getComentario();
-
+    void setComentarioNullNoCambiaElValor() {
         assertFalse(opinion.setComentario(null));
-        assertEquals(comentarioAntes, opinion.getComentario());
+        assertEquals("Muy buen contenido", opinion.getComentario());
     }
 
     @Test
-    public void idOpinionNoValido() {
-        int idOpinionAntes = opinion.getIdOpinion();
-
-        assertFalse(opinion.setIdOpinion(-5));
-        assertEquals(idOpinionAntes, opinion.getIdOpinion());
+    void setComentarioVacioOSoloEspaciosNoCambiaElValor() {
+        assertFalse(opinion.setComentario(""));
+        assertFalse(opinion.setComentario("   "));
+        assertEquals("Muy buen contenido", opinion.getComentario());
     }
 
     @Test
-    public void fechaRegistroInvalida() {
-        String fechaAntes = opinion.getFechaRegistroOp();
-
-        assertFalse(opinion.setFechaRegistro("2026-11-13"));
-        assertEquals(fechaAntes, opinion.getFechaRegistroOp());
+    void setFechaEdicionValidaSeAsigna() {
+        assertTrue(opinion.setFechaEdicion("14/12/2026"));
+        assertEquals("14/12/2026", opinion.getFechaEdicion());
     }
 
     @Test
-    public void fechaEdicionInvalida() {
-        String fechaAntes = opinion.getFechaEdicion();
-
-        assertFalse(opinion.setFechaEdicion("fecha-mala"));
-        assertEquals(fechaAntes, opinion.getFechaEdicion());
+    void setFechaEdicionInvalidaNoCambiaElValor() {
+        assertFalse(opinion.setFechaEdicion("esto no es una fecha"));
+        assertEquals(Opinion.SIN_FECHA_EDICION, opinion.getFechaEdicion());
     }
 
     @Test
-    public void testToString() {
-        String esperado = "ID OPINION:1  Comentario:Contenido actualizado y mejorado."
-                + "  Fecha de Registro:08/11/2026  Fecha de Edicion:09/11/2026";
+    void setUsuarioYSetContenidoAsignanLasReferencias() {
+        Usuario usuario = new Usuario("Jose", 1);
+        Contenido contenido = contenidoDePrueba();
 
-        assertEquals(esperado, opinion.toString());
+        opinion.setUsuario(usuario);
+        opinion.setContenido(contenido);
+
+        assertSame(usuario, opinion.getUsuario());
+        assertSame(contenido, opinion.getContenido());
+    }
+
+    // copiarDesde
+
+    @Test
+    void copiarDesdeCopiaElComentario() {
+        Opinion otra = new Opinion(2, "Comentario copiado", "13/12/2026", Opinion.SIN_FECHA_EDICION);
+        assertTrue(opinion.copiarDesde(otra));
+        assertEquals("Comentario copiado", opinion.getComentario());
+        assertEquals(1, opinion.getIdOpinion()); // el id no cambia
     }
 
     @Test
-    public void testToStringPorDefecto() {
-        Opinion vacia = new Opinion();
-        String esperado = "ID OPINION:0  Comentario:sin comentario"
-                + "  Fecha de Registro:sin fecha de registro  Fecha de Edicion:sin fecha de edicion";
-
-        assertEquals(esperado, vacia.toString());
-    }
-
-
-
-    // --- Nuevos tests: Sobrecarga, equals y hashCode ---
-
-    @Test
-    public void testSobrecargaActualizarComentario() {
-        assertTrue(opinion.actualizarComentario("Muy buena historia"));
-        assertEquals("Muy buena historia", opinion.getComentario());
-
-        assertTrue(opinion.actualizarComentario("Excelente final", "18/11/2026"));
-        assertEquals("Excelente final", opinion.getComentario());
-        assertEquals("18/11/2026", opinion.getFechaEdicion());
-
-        assertFalse(opinion.actualizarComentario(""));
-        assertFalse(opinion.actualizarComentario("Valido", "fecha-invalida"));
+    void copiarDesdeNullDevuelveFalse() {
+        assertFalse(opinion.copiarDesde(null));
+        assertEquals("Muy buen contenido", opinion.getComentario());
     }
 
     @Test
-    public void testEqualsYHashCode() {
-        Opinion mismaOpinion = new Opinion(1, "Contenido actualizado y mejorado.", "01/01/2026", "02/01/2026");
-        Opinion distintaOpinion = new Opinion(2, "Otro comentario", fechaRegistro, fechaEdicion);
+    void copiarDesdeConComentarioInvalidoDevuelveFalse() {
+        Opinion vacia = new Opinion(2, "", "13/12/2026", Opinion.SIN_FECHA_EDICION);
+        assertFalse(opinion.copiarDesde(vacia));
+        assertEquals("Muy buen contenido", opinion.getComentario());
+    }
+
+    // equals / hashCode / toString
+
+    @Test
+    void equalsCompararPorIdYComentario() {
+        Opinion igual = new Opinion(1, "Muy buen contenido", "otra fecha", "otra edicion");
+        Opinion otroId = new Opinion(2, "Muy buen contenido", "13/12/2026", Opinion.SIN_FECHA_EDICION);
+        Opinion otroComentario = new Opinion(1, "Distinto", "13/12/2026", Opinion.SIN_FECHA_EDICION);
 
         assertEquals(opinion, opinion);
-        assertEquals(opinion, mismaOpinion);
-        assertEquals(opinion.hashCode(), mismaOpinion.hashCode());
-        assertNotEquals(opinion, distintaOpinion);
-        assertFalse(opinion.equals(null));
+        assertEquals(opinion, igual);
+        assertNotEquals(opinion, otroId);
+        assertNotEquals(opinion, otroComentario);
+        assertNotEquals(opinion, null);
+        assertNotEquals(opinion, "no soy una opinion");
     }
 
+    @Test
+    void opinionesigualesTienenElMismoHashCode() {
+        Opinion igual = new Opinion(1, "Muy buen contenido", "otra fecha", "otra edicion");
+        assertEquals(opinion.hashCode(), igual.hashCode());
+    }
+
+    @Test
+    void toStringContieneLosDatosPrincipales() {
+        String texto = opinion.toString();
+        assertTrue(texto.contains("ID OPINION:1"));
+        assertTrue(texto.contains("Muy buen contenido"));
+        assertTrue(texto.contains("13/12/2026"));
+        assertTrue(texto.contains(Opinion.SIN_FECHA_EDICION));
+    }
 }

@@ -2,168 +2,148 @@ package ec.edu.uce.gestor;
 
 import java.util.Date;
 
+import ec.edu.uce.gestor.Enum.EstadoCuenta;
 import ec.edu.uce.gestor.dominio.Cuenta;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CuentaTest {
+class CuentaTest {
 
-    // objeto de prueba
     private Cuenta cuenta;
-    private Date fechaPrueba; // Creado para poder comparar la fecha exacta en los tests
+    private Date fecha;
 
-    // prepara el objeto de prueba antes de cada test
     @BeforeEach
-    public void setUp() {
-        fechaPrueba = new Date(); // Guardamos la fecha exacta de creación
-        cuenta = new Cuenta(2, "juanpablo@gmail.com", "clave123", fechaPrueba);
+    void setUp() {
+        fecha = new Date();
+        cuenta = new Cuenta(1, "jose@uce.edu.ec", "clave123", fecha);
     }
 
-    // Constructores
+    // CONSTRUCTORES
 
     @Test
-    void cuentaDatosValidos() {
-        Date fechaAux = new Date();
-        Cuenta c = new Cuenta(1, "ana33@gmail.com", "ana12345", fechaAux);
-
-        assertEquals(1, c.getIdCuenta());
-        assertEquals("ana33@gmail.com", c.getCorreoElectronico());
-        assertEquals("ana12345", c.getContrasena());
-        assertEquals(fechaAux, c.getFechaRegistro()); // Comparamos Date con Date
-    }
-
-    @Test
-    void cuentaDefecto() {
+    void constructorPorDefectoUsaValoresPorDefecto() {
         Cuenta c = new Cuenta();
-
         assertEquals(0, c.getIdCuenta());
-        assertEquals("sin correo", c.getCorreoElectronico());
-        assertEquals("sin contrasena", c.getContrasena());
-        assertNull(c.getFechaRegistro()); // En un constructor vacío, los objetos como Date suelen iniciar en null
+        assertEquals(Cuenta.CORREO_POR_DEFECTO, c.getCorreoElectronico());
+        assertEquals(Cuenta.CONTRASENA_POR_DEFECTO, c.getContrasena());
+        assertNotNull(c.getFechaRegistro());
+        assertEquals(EstadoCuenta.ACTIVA, c.getEstado());
     }
 
     @Test
-    public void testCrearCuenta() {
-        assertNotNull(cuenta);
+    void constructorConParametrosAsignaTodosLosDatos() {
+        assertEquals(1, cuenta.getIdCuenta());
+        assertEquals("jose@uce.edu.ec", cuenta.getCorreoElectronico());
+        assertEquals("clave123", cuenta.getContrasena());
+        assertEquals(fecha, cuenta.getFechaRegistro());
+        assertEquals(EstadoCuenta.ACTIVA, cuenta.getEstado());
     }
 
-    // Getters
+    // SETTERS CON VALIDACIÓN
 
     @Test
-    public void testGetIdCuenta() {
-        assertEquals(2, cuenta.getIdCuenta());
+    void setCorreoValidoSeAsignaYSeRecorta() {
+        assertTrue(cuenta.setCorreoElectronico("  nuevo@uce.edu.ec  "));
+        assertEquals("nuevo@uce.edu.ec", cuenta.getCorreoElectronico());
     }
 
     @Test
-    public void testGetCorreoElectronico() {
-        assertEquals("juanpablo@gmail.com", cuenta.getCorreoElectronico());
+    void setCorreoInvalidoNoCambiaElValor() {
+        assertFalse(cuenta.setCorreoElectronico("correoSinArroba"));
+        assertEquals("jose@uce.edu.ec", cuenta.getCorreoElectronico());
     }
 
     @Test
-    public void testGetContrasena() {
+    void setContrasenaValidaSeAsigna() {
+        assertTrue(cuenta.setContrasena("nuevaClave1"));
+        assertEquals("nuevaClave1", cuenta.getContrasena());
+    }
+
+    @Test
+    void setContrasenaCortaNoCambiaElValor() {
+        assertFalse(cuenta.setContrasena("abc"));
         assertEquals("clave123", cuenta.getContrasena());
     }
 
     @Test
-    public void testGetFechaRegistro() {
-        // Usamos la fechaPrueba que guardamos en el setUp
-        assertEquals(fechaPrueba, cuenta.getFechaRegistro());
-    }
-
-    // Id cuenta
-
-    @Test
-    public void idCuentaValido() {
-        assertTrue(cuenta.setIdCuenta(10));
-        assertEquals(10, cuenta.getIdCuenta());
+    void setContrasenaConEspaciosNoCambiaElValor() {
+        assertFalse(cuenta.setContrasena("abc 12345"));
+        assertEquals("clave123", cuenta.getContrasena());
     }
 
     @Test
-    public void idCuentaInvalido() {
-        int idAntes = cuenta.getIdCuenta();
-
-        assertFalse(cuenta.setIdCuenta(0));
-        assertFalse(cuenta.setIdCuenta(-5));
-        assertEquals(idAntes, cuenta.getIdCuenta());
-    }
-
-    // Correo Electrónico
-
-    @Test
-    public void correoValido() {
-        assertTrue(cuenta.setCorreoElectronico("carlosp@gmail.com"));
-        assertEquals("carlosp@gmail.com", cuenta.getCorreoElectronico());
+    void setEstadoValidoCambiaElEstado() {
+        assertTrue(cuenta.setEstado(EstadoCuenta.SUSPENDIDA));
+        assertEquals(EstadoCuenta.SUSPENDIDA, cuenta.getEstado());
     }
 
     @Test
-    public void correoInvalido() {
-        String correoAntes = cuenta.getCorreoElectronico();
-
-        assertFalse(cuenta.setCorreoElectronico(""));
-        assertFalse(cuenta.setCorreoElectronico(null));
-        assertFalse(cuenta.setCorreoElectronico("sinarroba.com"));
-        assertEquals(correoAntes, cuenta.getCorreoElectronico());
+    void setEstadoNullDevuelveFalseYNoCambia() {
+        assertFalse(cuenta.setEstado(null));
+        assertEquals(EstadoCuenta.ACTIVA, cuenta.getEstado());
     }
 
-    // Contraseña
+    // validarCredenciales (sobrecarga)
 
     @Test
-    public void contrasenaValida() {
-        assertTrue(cuenta.setContrasena("nueva456"));
-        assertEquals("nueva456", cuenta.getContrasena());
+    void validarCredencialesCorreoYClaveCorrectos() {
+        assertTrue(cuenta.validarCredenciales("jose@uce.edu.ec", "clave123"));
     }
 
     @Test
-    public void contrasenaInvalida() {
-        String contrasenaAntes = cuenta.getContrasena();
-
-        assertFalse(cuenta.setContrasena(""));
-        assertFalse(cuenta.setContrasena(null));
-        assertFalse(cuenta.setContrasena("123"));
-        assertEquals(contrasenaAntes, cuenta.getContrasena());
-    }
-
-    // Fecha registro
-
-    @Test
-    public void fechaRegistroValida() {
-        Date nuevaFecha = new Date();
-        assertTrue(cuenta.setFechaRegistro(nuevaFecha));
-        assertEquals(nuevaFecha, cuenta.getFechaRegistro());
+    void validarCredencialesCorreoYClaveIncorrectos() {
+        assertFalse(cuenta.validarCredenciales("jose@uce.edu.ec", "otraClave"));
+        assertFalse(cuenta.validarCredenciales("otro@uce.edu.ec", "clave123"));
     }
 
     @Test
-    public void fechaRegistroInvalida() {
-        Date fechaAntes = cuenta.getFechaRegistro(); // Ahora sí guardamos el Date en una variable Date
-
-        // Se elimina la prueba con "" porque Java no permite compilar un String en un Date
-        assertFalse(cuenta.setFechaRegistro(null));
-        assertEquals(fechaAntes, cuenta.getFechaRegistro());
-    }
-
-
-
-    // --- Nuevos tests: Sobrecarga, equals y hashCode ---
-
-    @Test
-    public void testSobrecargaValidarCredenciales() {
-        assertTrue(cuenta.validarCredenciales("juanpablo@gmail.com", "clave123"));
-        assertFalse(cuenta.validarCredenciales("otro@gmail.com", "clave123"));
+    void validarCredencialesSoloClave() {
         assertTrue(cuenta.validarCredenciales("clave123"));
-        assertFalse(cuenta.validarCredenciales("claveErronea"));
+        assertFalse(cuenta.validarCredenciales("incorrecta"));
     }
 
     @Test
-    public void testEqualsYHashCode() {
-        Cuenta mismaCuenta = new Cuenta(2, "juanpablo@gmail.com", "otraClave99", new Date());
-        Cuenta distintaCuenta = new Cuenta(10, "juanpablo@gmail.com", "clave123", new Date());
+    void validarCredencialesConOtraCuenta() {
+        Cuenta igual = new Cuenta(2, "jose@uce.edu.ec", "clave123", new Date());
+        Cuenta distinta = new Cuenta(3, "jose@uce.edu.ec", "otraClave", new Date());
+        assertTrue(cuenta.validarCredenciales(igual));
+        assertFalse(cuenta.validarCredenciales(distinta));
+    }
+
+    @Test
+    void validarCredencialesConCuentaNullDevuelveFalse() {
+        assertFalse(cuenta.validarCredenciales((Cuenta) null));
+    }
+
+    // equals / hashCode / toString
+
+    @Test
+    void equalsCompararPorCorreo() {
+        Cuenta mismoCorreo = new Cuenta(99, "jose@uce.edu.ec", "otraClave", new Date());
+        Cuenta otroCorreo = new Cuenta(1, "otro@uce.edu.ec", "clave123", fecha);
 
         assertEquals(cuenta, cuenta);
-        assertEquals(cuenta, mismaCuenta);
-        assertEquals(cuenta.hashCode(), mismaCuenta.hashCode());
-        assertNotEquals(cuenta, distintaCuenta);
-        assertFalse(cuenta.equals(null));
+        assertEquals(cuenta, mismoCorreo);
+        assertNotEquals(cuenta, otroCorreo);
+        assertNotEquals(cuenta, null);
+        assertNotEquals(cuenta, "no soy una cuenta");
+    }
+
+    @Test
+    void cuentasIgualesDebenTenerElMismoHashCode() {
+        // Este test FALLA con tu código actual: equals usa solo el correo,
+        // pero hashCode usa idCuenta + correo. Ver nota de corrección.
+        Cuenta mismoCorreo = new Cuenta(99, "jose@uce.edu.ec", "otraClave", new Date());
+        assertEquals(cuenta.hashCode(), mismoCorreo.hashCode());
+    }
+
+    @Test
+    void toStringContieneLosDatosPrincipales() {
+        String texto = cuenta.toString();
+        assertTrue(texto.contains("Id Cuenta: 1"));
+        assertTrue(texto.contains("jose@uce.edu.ec"));
+        assertTrue(texto.contains("ACTIVA"));
     }
 }
