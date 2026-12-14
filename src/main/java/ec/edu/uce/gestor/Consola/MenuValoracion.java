@@ -1,5 +1,6 @@
 package ec.edu.uce.gestor.Consola;
 
+import ec.edu.uce.gestor.Interface.Valorable;
 import ec.edu.uce.gestor.Util.Validaciones;
 import ec.edu.uce.gestor.dominio.Contenido;
 import ec.edu.uce.gestor.dominio.Valoracion;
@@ -9,7 +10,7 @@ import java.util.Scanner;
 
 /**
  * Menú de consola para que el usuario califique contenidos del catálogo (1 a 5),
- * consulte valoraciones, las actualice o las elimine.
+ * consulte valoraciones, las actualice o las elimine usando la interfaz Valorable.
  */
 public class MenuValoracion {
 
@@ -66,23 +67,20 @@ public class MenuValoracion {
 
         MenuContenido.mostrarResumenContenidos();
         Contenido contenidoSeleccionado = solicitarContenidoCatalogo(sc, "valorar");
-        if (contenidoSeleccionado == null) {
+        if (!(contenidoSeleccionado instanceof Valorable valorable)) {
+            System.out.println("[ERROR]: El elemento seleccionado no admite valoraciones.");
             return;
         }
 
-        Valoracion nueva = new Valoracion();
         int calificacion = solicitarCalificacion(sc, "Ingrese calificación para '" + contenidoSeleccionado.getTitulo() + "' (1 al 5): ");
 
-        nueva.setIdValoracion(contadorIdValoracion);
-        nueva.setCalificacion(calificacion);
-        nueva.setFechaValoracion(obtenerFechaActual());
-        nueva.setAutor(MenuPrincipal.usuarioActivo);
-
-        if (contenidoSeleccionado.agregarValoracion(nueva)) {
+        // Usa la sobrecarga de Valorable que construye e inserta Valoracion con sus atributos final
+        if (valorable.agregarValoracion(contadorIdValoracion, calificacion, obtenerFechaActual(), MenuPrincipal.usuarioActivo)) {
+            Valoracion creada = valorable.consultarValoracion(contenidoSeleccionado.getCantidadValoraciones() - 1);
             contadorIdValoracion++;
             System.out.println("\n[VALORACIÓN CREADA]: Sobre -> " + contenidoSeleccionado.getTitulo());
-            System.out.println(" -> " + nueva);
-            System.out.printf(" -> Promedio actual: %.1f/5.0%n ", contenidoSeleccionado.calcularPromedioValoraciones());
+            System.out.println(" -> " + creada);
+            System.out.printf(" -> Promedio actual: %.1f/5.0%n", valorable.calcularPromedioValoraciones());
         } else {
             System.out.println("\n[ERROR]: Ya has valorado este contenido anteriormente (usa la opción 4 para actualizar).");
         }
@@ -93,9 +91,9 @@ public class MenuValoracion {
         System.out.println("\n--- VALORACIONES REGISTRADAS ---");
 
         for (Contenido c : MenuPrincipal.gestorGlobal.listarContenidos()) {
-            for (Valoracion v : c.listarValoraciones()) {
-                String autor = (v.getAutor() != null) ? v.getAutor().getNombreCompleto() : "Anónimo";
-                System.out.println(" Contenido: " + c.getTitulo() + " | Usuario: " + autor + " | " + v);
+            for (Valoracion v : c.getValoraciones()) {
+                String usuario = (v.getUsuario() != null) ? v.getUsuario().getNombreCompleto() : "Anónimo";
+                System.out.println(" Contenido: " + c.getTitulo() + " | Usuario: " + usuario + " | " + v);
                 hayValoraciones = true;
             }
         }
@@ -107,17 +105,30 @@ public class MenuValoracion {
 
     private static void actualizarValoracion(Scanner sc) {
         Contenido contenido = seleccionarContenidoValoradoPorUsuario(sc, "modificar");
-        if (contenido == null) {
+        if (!(contenido instanceof Valorable valorable)) {
             return;
         }
 
-        String autorActual = MenuPrincipal.usuarioActivo.getNombreCompleto();
+        Valoracion actual = buscarValoracionDeUsuario(contenido);
+        if (actual == null) {
+            System.out.println("[ERROR]: No se encontró tu valoración.");
+            return;
+        }
+
         int nuevaCalificacion = solicitarCalificacion(sc, "Ingrese nueva calificación (1 al 5): ");
 
-        if (contenido.editarValoracion(autorActual, nuevaCalificacion, obtenerFechaActual())) {
-            Valoracion actualizada = contenido.buscarValoracion(autorActual);
-            System.out.println("\n[ACTUALIZACIÓN EXITOSA]: " + actualizada);
-            System.out.printf(" -> Nuevo promedio: %.1f/5.0%n ", contenido.calcularPromedioValoraciones());
+        // Se crea una nueva instancia porque idValoracion y fechaValoracion son final
+        Valoracion nueva = new Valoracion(
+                actual.getIdValoracion(),
+                nuevaCalificacion,
+                obtenerFechaActual(),
+                MenuPrincipal.usuarioActivo,
+                contenido
+        );
+
+        if (valorable.editarValoracion(actual, nueva)) {
+            System.out.println("\n[ACTUALIZACIÓN EXITOSA]: " + nueva);
+            System.out.printf(" -> Nuevo promedio: %.1f/5.0%n", valorable.calcularPromedioValoraciones());
         } else {
             System.out.println("[ERROR]: No se pudo actualizar la valoración.");
         }
@@ -125,19 +136,29 @@ public class MenuValoracion {
 
     private static void eliminarValoracion(Scanner sc) {
         Contenido contenido = seleccionarContenidoValoradoPorUsuario(sc, "eliminar");
-        if (contenido == null) {
+        if (!(contenido instanceof Valorable valorable)) {
             return;
         }
 
-        String autorActual = MenuPrincipal.usuarioActivo.getNombreCompleto();
-        if (contenido.eliminarValoracion(autorActual)) {
+        Valoracion actual = buscarValoracionDeUsuario(contenido);
+        if (actual != null && valorable.eliminarValoracion(actual)) {
             System.out.println("[SISTEMA]: Valoración eliminada correctamente.");
         } else {
             System.out.println("[ERROR]: No se pudo eliminar la valoración.");
         }
     }
 
-
+    private static Valoracion buscarValoracionDeUsuario(Contenido contenido) {
+        if (contenido == null || MenuPrincipal.usuarioActivo == null) {
+            return null;
+        }
+        for (Valoracion v : contenido.getValoraciones()) {
+            if (v != null && v.getUsuario() != null && v.getUsuario().equals(MenuPrincipal.usuarioActivo)) {
+                return v;
+            }
+        }
+        return null;
+    }
 
     private static Contenido seleccionarContenidoValoradoPorUsuario(Scanner sc, String accion) {
         if (MenuPrincipal.usuarioActivo == null) {
@@ -145,12 +166,11 @@ public class MenuValoracion {
             return null;
         }
 
-        String autorActual = MenuPrincipal.usuarioActivo.getNombreCompleto();
         boolean tieneValoraciones = false;
 
         System.out.println("\n--- MIS VALORACIONES ---");
         for (Contenido c : MenuPrincipal.gestorGlobal.listarContenidos()) {
-            Valoracion val = c.buscarValoracion(autorActual);
+            Valoracion val = buscarValoracionDeUsuario(c);
             if (val != null) {
                 System.out.println(" [ID Contenido: " + c.getIdContenido() + "] " + c.getTitulo() + " -> " + val);
                 tieneValoraciones = true;
@@ -162,50 +182,66 @@ public class MenuValoracion {
             return null;
         }
 
-        while (true) {
+        Contenido seleccionado = null;
+        boolean valido = false;
+
+        do {
             System.out.print("Ingrese el ID del contenido cuya valoración desea " + accion + ": ");
             String idTxt = sc.nextLine();
-            if (!Validaciones.validarNumeros(idTxt) || Integer.parseInt(idTxt) <= 0) {
+            if (Validaciones.validarNumeros(idTxt) && Integer.parseInt(idTxt) > 0) {
+                seleccionado = MenuContenido.obtenerContenidoPorId(Integer.parseInt(idTxt));
+                if (seleccionado != null && buscarValoracionDeUsuario(seleccionado) != null) {
+                    valido = true;
+                } else {
+                    System.out.println("[ERROR]: No tienes ninguna valoración registrada en ese contenido.");
+                }
+            } else {
                 System.out.println("[ERROR]: ID inválido.");
-                continue;
             }
+        } while (!valido);
 
-            Contenido seleccionado = MenuContenido.obtenerContenidoPorId(Integer.parseInt(idTxt));
-            if (seleccionado == null || seleccionado.buscarValoracion(autorActual) == null) {
-                System.out.println("[ERROR]: No tienes ninguna valoración registrada en ese contenido.");
-                continue;
-            }
-            return seleccionado;
-        }
+        return seleccionado;
     }
 
     private static Contenido solicitarContenidoCatalogo(Scanner sc, String accion) {
-        while (true) {
+        Contenido seleccionado = null;
+        boolean valido = false;
+
+        do {
             System.out.print("Ingrese el ID del contenido que desea " + accion + ": ");
             String idContTxt = sc.nextLine();
-            if (!Validaciones.validarNumeros(idContTxt) || Integer.parseInt(idContTxt) <= 0) {
-                System.out.println("[ERROR]: ID inválido.");
-                continue;
-            }
 
-            Contenido seleccionado = MenuContenido.obtenerContenidoPorId(Integer.parseInt(idContTxt));
-            if (seleccionado == null) {
-                System.out.println("[ERROR]: No existe ningún contenido con ese ID en la lista.");
-                continue;
+            if (Validaciones.validarNumeros(idContTxt) && Integer.parseInt(idContTxt) > 0) {
+                seleccionado = MenuContenido.obtenerContenidoPorId(Integer.parseInt(idContTxt));
+                if (seleccionado != null) {
+                    valido = true;
+                } else {
+                    System.out.println("[ERROR]: No existe ningún contenido con ese ID en la lista.");
+                }
+            } else {
+                System.out.println("[ERROR]: ID inválido.");
             }
-            return seleccionado;
-        }
+        } while (!valido);
+
+        return seleccionado;
     }
 
     private static int solicitarCalificacion(Scanner sc, String mensaje) {
-        while (true) {
+        int calificacion = 0;
+        boolean valido = false;
+
+        do {
             System.out.print(mensaje);
             String calTxt = sc.nextLine();
             if (Validaciones.validarCalificacion(calTxt)) {
-                return Integer.parseInt(calTxt);
+                calificacion = Integer.parseInt(calTxt);
+                valido = true;
+            } else {
+                System.out.println("[ERROR]: Calificación inválida. Debe ser un dígito del 1 al 5.");
             }
-            System.out.println("[ERROR]: Calificación inválida. Debe ser un dígito del 1 al 5.");
-        }
+        } while (!valido);
+
+        return calificacion;
     }
 
     private static String obtenerFechaActual() {
