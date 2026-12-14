@@ -1,13 +1,17 @@
 package ec.edu.uce.gestor.Consola;
 
+import ec.edu.uce.gestor.Enum.ClasificacionEdad;
 import ec.edu.uce.gestor.Util.Validaciones;
+
 import ec.edu.uce.gestor.dominio.Contenido;
 import ec.edu.uce.gestor.dominio.Libro;
 import ec.edu.uce.gestor.dominio.Pelicula;
 import ec.edu.uce.gestor.dominio.Serie;
 import ec.edu.uce.gestor.dominio.Videojuego;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+
 import java.util.Date;
 import java.util.Scanner;
 
@@ -21,10 +25,18 @@ public class MenuContenido {
     }
 
     private static String obtenerEtiquetaTipo(Contenido c) {
-        if (c instanceof Libro) return "Libro";
-        if (c instanceof Pelicula) return "Película";
-        if (c instanceof Serie) return "Serie";
-        if (c instanceof Videojuego) return "Videojuego";
+        if (c instanceof Libro) {
+            return "Libro";
+        }
+        if (c instanceof Pelicula) {
+            return "Película";
+        }
+        if (c instanceof Serie) {
+            return "Serie";
+        }
+        if (c instanceof Videojuego) {
+            return "Videojuego";
+        }
         return "Contenido";
     }
 
@@ -40,6 +52,7 @@ public class MenuContenido {
                     + ": " + c.getTitulo() + " (Autor: " + c.getAutor() + ")");
         }
     }
+
     public static boolean coincideTipo(Contenido contenido, String tipo) {
         if (contenido == null || tipo == null) {
             return false;
@@ -55,15 +68,14 @@ public class MenuContenido {
         return obtenerEtiquetaTipo(contenido).equalsIgnoreCase(tipoBuscado);
     }
 
-    //Correcion
-
     public static boolean mostrarResumenContenidos(String tipo) {
         boolean hayCoincidencias = false;
         System.out.println("\n--- CONTENIDOS DISPONIBLES DE TIPO " + tipo + " ---");
 
         for (Contenido c : MenuPrincipal.gestorGlobal.listarContenidos()) {
             if (coincideTipo(c, tipo)) {
-                System.out.println(" [ID: " + c.getIdContenido() + "] " + obtenerEtiquetaTipo(c) + ": " + c.getTitulo() + " (Autor: " + c.getAutor() + ")");
+                System.out.println(" [ID: " + c.getIdContenido() + "] " + obtenerEtiquetaTipo(c)
+                        + ": " + c.getTitulo() + " (Autor: " + c.getAutor() + ")");
                 hayCoincidencias = true;
             }
         }
@@ -76,7 +88,12 @@ public class MenuContenido {
     }
 
     public static Contenido obtenerContenidoPorId(int id) {
-        return MenuPrincipal.gestorGlobal.buscarContenido(id);
+        for (Contenido c : obtenerContenidosActuales()) {
+            if (c != null && c.getIdContenido() == id) {
+                return c;
+            }
+        }
+        return null;
     }
 
     public static void mostrarMenu() {
@@ -135,6 +152,7 @@ public class MenuContenido {
 
                 default:
                     System.out.println("[ERROR]: Opción inválida.");
+                    break;
             }
 
         } while (opcion != 0);
@@ -161,149 +179,201 @@ public class MenuContenido {
             opcion = Integer.parseInt(entrada);
 
             switch (opcion) {
-                case 1: registrarLibro(sc); break;
-                case 2: registrarPelicula(sc); break;
-                case 3: registrarSerie(sc); break;
-                case 4: registrarVideojuego(sc); break;
-                case 0: break;
-                default: System.out.println("[ERROR]: Opción inválida.");
+                case 1:
+                    registrarLibro(sc);
+                    break;
+                case 2:
+                    registrarPelicula(sc);
+                    break;
+                case 3:
+                    registrarSerie(sc);
+                    break;
+                case 4:
+                    registrarVideojuego(sc);
+                    break;
+                case 0:
+                    break;
+                default:
+                    System.out.println("[ERROR]: Opción inválida.");
+                    break;
             }
 
         } while (opcion != 0);
     }
 
     private static void cargarDatosComunes(Scanner sc, Contenido contenido) {
-        boolean valido;
-
-        contenido.setIdContenido(contadorIdContenido);
+        boolean valido = false;
 
         do {
             System.out.print("Ingrese título: ");
             valido = contenido.setTitulo(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: El título debe contener solo letras y espacios.");
+            if (!valido) {
+                System.out.println("[ERROR]: El título debe contener solo letras y espacios.");
+            }
         } while (!valido);
 
+        valido = false;
         do {
             System.out.print("Ingrese autor / director / desarrollador (solo letras): ");
             valido = contenido.setAutor(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Autor inválido (use solo letras y espacios).");
+            if (!valido) {
+                System.out.println("[ERROR]: Autor inválido (use solo letras y espacios).");
+            }
         } while (!valido);
 
+        valido = false;
         do {
             System.out.print("Ingrese género (solo letras): ");
             valido = contenido.setGenero(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Género inválido (use solo letras y espacios).");
+            if (!valido) {
+                System.out.println("[ERROR]: Género inválido (use solo letras y espacios).");
+            }
         } while (!valido);
 
+        valido = false;
         do {
             System.out.print("Ingrese fecha de publicación (formato dd/MM/yyyy): ");
             String fechaTxt = sc.nextLine();
             valido = Validaciones.validarFecha(fechaTxt) && contenido.setFechaPublicacion(convertirFecha(fechaTxt));
-            if (!valido) System.out.println("[ERROR]: Fecha inválida. Use el formato dd/MM/yyyy.");
+            if (!valido) {
+                System.out.println("[ERROR]: Fecha inválida. Use el formato dd/MM/yyyy.");
+            }
         } while (!valido);
     }
 
+    private static ClasificacionEdad solicitarClasificacionEdad(Scanner sc) {
+        ClasificacionEdad[] valores = ClasificacionEdad.values();
+        ClasificacionEdad seleccionada = ClasificacionEdad.SIN_CLASIFICACION;
+        boolean valido = false;
+
+        do {
+            System.out.println("Seleccione clasificación de edad:");
+            for (int i = 0; i < valores.length; i++) {
+                System.out.println(" " + (i + 1) + ". " + valores[i]);
+            }
+            System.out.print("Opción: ");
+            String opTxt = sc.nextLine();
+            if (Validaciones.validarNumeros(opTxt)) {
+                int op = Integer.parseInt(opTxt);
+                if (op >= 1 && op <= valores.length) {
+                    seleccionada = valores[op - 1];
+                    valido = true;
+                } else {
+                    System.out.println("[ERROR]: Opción fuera de rango.");
+                }
+            } else {
+                System.out.println("[ERROR]: Ingrese solo números.");
+            }
+        } while (!valido);
+
+        return seleccionada;
+    }
+
     private static void guardarEnCatalogo(Contenido nuevo) {
-
         if (MenuPrincipal.gestorGlobal.agregarContenido(nuevo)) {
-
             contadorIdContenido++;
-
-            System.out.println(
-                    "\n[REGISTRO EXITOSO]: "
-                            + nuevo.toString());
-
+            System.out.println("\n[REGISTRO EXITOSO]: " + nuevo.toString());
         } else {
-
-            System.out.println(
-                    "\n[ERROR]: No se pudo registrar.");
+            System.out.println("\n[ERROR]: No se pudo registrar (posible contenido duplicado).");
         }
     }
 
     private static void registrarLibro(Scanner sc) {
-        Libro libro = new Libro();
+        Libro libro = new Libro(contadorIdContenido, Contenido.TITULO_POR_DEFECTO,
+                Contenido.AUTOR_POR_DEFECTO, Contenido.GENERO_POR_DEFECTO, null, 0, "Sin descripcion");
         System.out.println("\n--- NUEVO LIBRO (H2.1.2) ---");
         cargarDatosComunes(sc, libro);
-        boolean valido;
+        boolean valido = false;
 
         do {
             System.out.print("Ingrese número de páginas (números > 0): ");
             String pagTxt = sc.nextLine();
             valido = Validaciones.validarNumeros(pagTxt) && libro.setNumeroPaginas(Integer.parseInt(pagTxt));
-            if (!valido) System.out.println("[ERROR]: Número de páginas inválido.");
+            if (!valido) {
+                System.out.println("[ERROR]: Número de páginas inválido.");
+            }
         } while (!valido);
 
+        valido = false;
         do {
             System.out.print("Ingrese descripción: ");
             valido = libro.setDescripcion(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: La descripción no puede estar vacía.");
+            if (!valido) {
+                System.out.println("[ERROR]: La descripción no puede estar vacía.");
+            }
         } while (!valido);
 
         guardarEnCatalogo(libro);
     }
 
     private static void registrarPelicula(Scanner sc) {
-        Pelicula pelicula = new Pelicula();
+        Pelicula pelicula = new Pelicula(contadorIdContenido, Contenido.TITULO_POR_DEFECTO,
+                Contenido.AUTOR_POR_DEFECTO, Contenido.GENERO_POR_DEFECTO, null, 0, ClasificacionEdad.SIN_CLASIFICACION);
         System.out.println("\n--- NUEVA PELÍCULA (H2.1.1) ---");
         cargarDatosComunes(sc, pelicula);
-        boolean valido;
+        boolean valido = false;
 
         do {
             System.out.print("Ingrese duración en minutos (números > 0): ");
             String durTxt = sc.nextLine();
             valido = Validaciones.validarNumeros(durTxt) && pelicula.setDuracion(Integer.parseInt(durTxt));
-            if (!valido) System.out.println("[ERROR]: Duración inválida.");
+            if (!valido) {
+                System.out.println("[ERROR]: Duración inválida.");
+            }
         } while (!valido);
 
-        do {
-            System.out.print("Ingrese clasificación (ej. PG-13, +18): ");
-            valido = pelicula.setClasificacion(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Clasificación inválida.");
-        } while (!valido);
+        ClasificacionEdad clasificacion = solicitarClasificacionEdad(sc);
+        pelicula.setClasificacion(clasificacion);
 
         guardarEnCatalogo(pelicula);
     }
 
     private static void registrarSerie(Scanner sc) {
-        Serie serie = new Serie();
+        Serie serie = new Serie(contadorIdContenido, Contenido.TITULO_POR_DEFECTO,
+                Contenido.AUTOR_POR_DEFECTO, Contenido.GENERO_POR_DEFECTO, null, 0, 0);
         System.out.println("\n--- NUEVA SERIE (H2.1.3) ---");
         cargarDatosComunes(sc, serie);
-        boolean valido;
+        boolean valido = false;
 
         do {
             System.out.print("Ingrese número de temporadas (números > 0): ");
             String tempTxt = sc.nextLine();
             valido = Validaciones.validarNumeros(tempTxt) && serie.setNumeroTemporadas(Integer.parseInt(tempTxt));
-            if (!valido) System.out.println("[ERROR]: Número de temporadas inválido.");
+            if (!valido) {
+                System.out.println("[ERROR]: Número de temporadas inválido.");
+            }
         } while (!valido);
 
+        valido = false;
         do {
             System.out.print("Ingrese número de episodios (números > 0): ");
             String epTxt = sc.nextLine();
             valido = Validaciones.validarNumeros(epTxt) && serie.setNumeroEpisodios(Integer.parseInt(epTxt));
-            if (!valido) System.out.println("[ERROR]: Número de episodios inválido.");
+            if (!valido) {
+                System.out.println("[ERROR]: Número de episodios inválido.");
+            }
         } while (!valido);
 
         guardarEnCatalogo(serie);
     }
 
     private static void registrarVideojuego(Scanner sc) {
-        Videojuego videojuego = new Videojuego();
+        Videojuego videojuego = new Videojuego(contadorIdContenido, Contenido.TITULO_POR_DEFECTO,
+                Contenido.AUTOR_POR_DEFECTO, Contenido.GENERO_POR_DEFECTO, null, "Sin plataforma", ClasificacionEdad.SIN_CLASIFICACION);
         System.out.println("\n--- NUEVO VIDEOJUEGO (H2.1.4) ---");
         cargarDatosComunes(sc, videojuego);
-        boolean valido;
+        boolean valido = false;
 
         do {
             System.out.print("Ingrese plataforma (ej. PC, PS5, Xbox): ");
             valido = videojuego.setPlataforma(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: La plataforma no puede estar vacía.");
+            if (!valido) {
+                System.out.println("[ERROR]: La plataforma debe contener al menos una letra.");
+            }
         } while (!valido);
 
-        do {
-            System.out.print("Ingrese clasificación de edad (ej. E, T, M): ");
-            valido = videojuego.setClasificacionEdad(sc.nextLine());
-            if (!valido) System.out.println("[ERROR]: Clasificación de edad inválida.");
-        } while (!valido);
+        ClasificacionEdad clasificacion = solicitarClasificacionEdad(sc);
+        videojuego.setClasificacionEdad(clasificacion);
 
         guardarEnCatalogo(videojuego);
     }
@@ -317,7 +387,7 @@ public class MenuContenido {
         mostrarResumenContenidos();
 
         int idBuscar = 0;
-        boolean valido;
+        boolean valido = false;
 
         do {
             System.out.print("Ingrese el ID del contenido a editar: ");
@@ -327,19 +397,19 @@ public class MenuContenido {
                 valido = true;
             } else {
                 System.out.println("[ERROR]: ID inválido.");
-                valido = false;
             }
         } while (!valido);
 
-        Contenido c = MenuPrincipal.gestorGlobal.buscarContenido(idBuscar);
+        Contenido c = obtenerContenidoPorId(idBuscar);
         if (c == null) {
             System.out.println("[ERROR]: El ID ingresado no coincide con ningún contenido.");
             return;
         }
 
         System.out.print("Ingrese nuevo título: ");
-        if (MenuPrincipal.gestorGlobal.editarContenido(idBuscar, sc.nextLine())) {
-            System.out.println("[EDICIÓN EXITOSA]: " + c.obtenerFicha(true));
+        String nuevoTitulo = sc.nextLine();
+        if (c.setTitulo(nuevoTitulo) && MenuPrincipal.gestorGlobal.editarContenido(c, c)) {
+            System.out.println("[EDICIÓN EXITOSA]: " + c.toString());
         } else {
             System.out.println("[ERROR]: Título inválido (use solo letras y espacios).");
         }
@@ -354,7 +424,7 @@ public class MenuContenido {
         mostrarResumenContenidos();
 
         int idBuscar = 0;
-        boolean valido;
+        boolean valido = false;
 
         do {
             System.out.print("Ingrese el ID del contenido a eliminar: ");
@@ -364,14 +434,12 @@ public class MenuContenido {
                 valido = true;
             } else {
                 System.out.println("[ERROR]: ID inválido. Ingrese solo números mayores a 0.");
-                valido = false;
             }
         } while (!valido);
 
-        if (MenuPrincipal.gestorGlobal.eliminarContenido(idBuscar)) {
-
-            System.out.println("[SISTEMA]: Contenido eliminado correctamente del catalogo.");
-
+        Contenido c = obtenerContenidoPorId(idBuscar);
+        if (c != null && MenuPrincipal.gestorGlobal.eliminarContenido(c)) {
+            System.out.println("[SISTEMA]: Contenido eliminado correctamente del catálogo.");
         } else {
             System.out.println("[ERROR]: El ID ingresado no coincide con ninguno de los contenidos mostrados.");
         }
@@ -428,6 +496,7 @@ public class MenuContenido {
 
                 default:
                     System.out.println("[ERROR]: Opción inválida.");
+                    break;
             }
 
         } while (opcion != 0);
@@ -466,7 +535,15 @@ public class MenuContenido {
                 continue;
             }
 
-            String etiquetaPrompt = (opcion == 1) ? "título" : (opcion == 2) ? "género" : "autor";
+            String etiquetaPrompt;
+            if (opcion == 1) {
+                etiquetaPrompt = "título";
+            } else if (opcion == 2) {
+                etiquetaPrompt = "género";
+            } else {
+                etiquetaPrompt = "autor";
+            }
+
             System.out.print("Ingrese " + etiquetaPrompt + " a buscar: ");
             String criterio = sc.nextLine();
 
@@ -502,7 +579,7 @@ public class MenuContenido {
         }
     }
 
-    // --- POLIMORFISMO + INSTANCEOF CON CASTING ---
+    // --- POLIMORFISMO + INSTANCEOF CON CASTING CLÁSICO ---
     private static void mostrarDetallePolimorfico(Contenido contenido) {
         if (contenido == null) {
             return;
@@ -514,15 +591,18 @@ public class MenuContenido {
                 contenido.getCantidadValoraciones(),
                 contenido.getCantidadOpiniones());
 
-        if (contenido instanceof Libro l) {
+        if (contenido instanceof Libro) {
+            Libro l = (Libro) contenido;
             System.out.println(" -> Detalle específico (Libro): " + l.getNumeroPaginas() + " páginas.");
-        } else if (contenido instanceof Pelicula p) {
+        } else if (contenido instanceof Pelicula) {
+            Pelicula p = (Pelicula) contenido;
             System.out.println(" -> Detalle específico (Película): Clasificación " + p.getClasificacion());
-        } else if (contenido instanceof Serie s) {
+        } else if (contenido instanceof Serie) {
+            Serie s = (Serie) contenido;
             System.out.println(" -> Detalle específico (Serie): " + s.getNumeroTemporadas() + " temporadas.");
-        } else if (contenido instanceof Videojuego v) {
+        } else if (contenido instanceof Videojuego) {
+            Videojuego v = (Videojuego) contenido;
             System.out.println(" -> Detalle específico (Videojuego): Plataforma " + v.getPlataforma());
         }
     }
-
 }
