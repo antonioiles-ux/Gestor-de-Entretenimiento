@@ -230,7 +230,7 @@ public class GestorContenido {
 
     // GESTIÓN DE USUARIOS (Usuario[])
     /**
-     * Registra un usuario nuevo si no tiene correo repetido.
+     * Verifica si ya existe un usuario con el mismo objeto o correo registrado.
      */
 
     public boolean existeUsuario(Usuario usuario) {
@@ -251,59 +251,63 @@ public class GestorContenido {
     }
 
     /**
-     * Agrega un usuario al sistema si no es null ni está duplicado.
-     * El arreglo crece de una en una posición con Arrays.copyOf.
+     * Agrega un usuario usando el contador cantidadUsuarios.
+     * Si se llena la capacidad inicial, amplía el arreglo con un auxiliar.
      */
     public boolean agregarUsuario(Usuario usuario) {
         if (usuario == null || existeUsuario(usuario)) {
             return false;
         }
-        usuarios = Arrays.copyOf(usuarios, usuarios.length + 1);
-        usuarios[usuarios.length - 1] = usuario;
+        if (cantidadUsuarios == usuarios.length) {
+            Usuario[] aux = new Usuario[usuarios.length + TAMANIO_INICIAL_ARREGLO];
+            for (int i = 0; i < cantidadUsuarios; i++) {
+                aux[i] = usuarios[i];
+            }
+            usuarios = aux;
+        }
+        usuarios[cantidadUsuarios] = usuario;
+        cantidadUsuarios++;
         return true;
     }
 
     /**
      * Sobrecarga: crea un usuario a partir de sus datos y lo agrega al sistema.
      */
-
     public boolean agregarUsuario(String nombreCompleto, int idUsuario) {
         Usuario nuevo = new Usuario(nombreCompleto, idUsuario);
         return agregarUsuario(nuevo);
     }
 
     /**
-     * Devuelve el usuario en la posición indicada (desde 0) o null si está fuera de rango.
+     * Devuelve el usuario en la posición indicada (desde 0) dentro del rango activo.
      */
     public Usuario consultarUsuario(int indice) {
-        if (indice >= 0 && indice < usuarios.length) {
+        if (indice >= 0 && indice < cantidadUsuarios) {
             return usuarios[indice];
         }
         return null;
     }
 
     /**
-     * Sobrecarga: devuelve el usuario almacenado que sea igual al buscado, o null si no existe.
+     * Devuelve el usuario almacenado que sea igual al buscado, o null si no existe.
      */
     public Usuario consultarUsuario(Usuario buscado) {
         if (buscado == null) {
             return null;
         }
-        for (Usuario u : usuarios) {
-            if (u != null && u.equals(buscado)) {
-                return u;
+        for (int i = 0; i < cantidadUsuarios; i++) {
+            if (usuarios[i] != null && usuarios[i].equals(buscado)) {
+                return usuarios[i];
             }
         }
         return null;
     }
 
-    // Editar
-
     /**
      * Reemplaza el usuario de la posición indicada por uno nuevo.
      */
     public boolean editarUsuario(int indice, Usuario nuevoUsuario) {
-        if (indice < 0 || indice >= usuarios.length || nuevoUsuario == null) {
+        if (indice < 0 || indice >= cantidadUsuarios || nuevoUsuario == null) {
             return false;
         }
         if (!usuarios[indice].equals(nuevoUsuario) && existeUsuario(nuevoUsuario)) {
@@ -320,7 +324,7 @@ public class GestorContenido {
         if (actual == null || nuevoUsuario == null) {
             return false;
         }
-        for (int i = 0; i < usuarios.length; i++) {
+        for (int i = 0; i < cantidadUsuarios; i++) {
             if (usuarios[i] != null && usuarios[i].equals(actual)) {
                 return editarUsuario(i, nuevoUsuario);
             }
@@ -329,21 +333,23 @@ public class GestorContenido {
     }
 
     /**
-     * Elimina el usuario de la posición indicada y lo devuelve.
-     * Construye un arreglo nuevo de tamaño exacto, sin dejar huecos.
+     * Elimina el usuario de la posición indicada usando un arreglo auxiliar
+     * para compactar sin dejar huecos y decrementa cantidadUsuarios.
      */
     public Usuario eliminarUsuario(int indice) {
-        if (indice < 0 || indice >= usuarios.length) {
+        if (indice < 0 || indice >= cantidadUsuarios) {
             return null;
         }
         Usuario eliminado = usuarios[indice];
-        Usuario[] nuevo = new Usuario[usuarios.length - 1];
-        for (int i = 0, j = 0; i < usuarios.length; i++) {
+        Usuario[] aux = new Usuario[usuarios.length];
+        for (int i = 0, j = 0; i < cantidadUsuarios; i++) {
             if (i != indice) {
-                nuevo[j++] = usuarios[i];
+                aux[j++] = usuarios[i];
             }
         }
-        usuarios = nuevo;
+
+        usuarios = aux;
+        cantidadUsuarios--;
         return eliminado;
     }
 
@@ -354,7 +360,7 @@ public class GestorContenido {
         if (usuario == null) {
             return false;
         }
-        for (int i = 0; i < usuarios.length; i++) {
+        for (int i = 0; i < cantidadUsuarios; i++) {
             if (usuarios[i] != null && usuarios[i].equals(usuario)) {
                 eliminarUsuario(i);
                 return true;
@@ -362,9 +368,11 @@ public class GestorContenido {
         }
         return false;
     }
+
     /**
-     * Devuelve una copia limpia del arreglo con solo los usuarios activos usando Arrays.copyOf.
+     * Devuelve una copia limpia del arreglo con solo los usuarios activos.
      */
+
     public Usuario[] listarUsuarios() {
         return Arrays.copyOf(usuarios, cantidadUsuarios);
     }

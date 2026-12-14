@@ -8,7 +8,7 @@ import java.util.Objects;
 
 /**
  * Representa un videojuego del catálogo.
- * Hereda de Contenido y adapta el tiempo de consumo a juegos (sobreescritura y sobrecarga).
+ * Hereda de Contenido y adapta el tiempo de consumo a juegos (sobreescritura y sobrecarga)
  */
 public class Videojuego extends Contenido {
     private String plataforma;
