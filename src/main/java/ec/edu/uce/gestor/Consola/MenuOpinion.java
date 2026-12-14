@@ -79,35 +79,34 @@ public class MenuOpinion {
 
         MenuContenido.mostrarResumenContenidos();
         Contenido contenidoSeleccionado = solicitarContenido(sc);
-        Opinion nueva = new Opinion();
+        String comentarioTxt;
         boolean valido;
 
+        // Validación del comentario.
         do {
             System.out.print("Ingrese su comentario sobre '" + contenidoSeleccionado.getTitulo() + "': ");
-            String comentarioTxt = sc.nextLine();
-            valido = Validaciones.validarLetras(comentarioTxt) && nueva.setComentario(comentarioTxt);
-            if (!valido) {
-                System.out.println("[ERROR]: El comentario solo puede contener letras y espacios.");
+            comentarioTxt = sc.nextLine().trim();
+            valido = Validaciones.validarLetras(comentarioTxt);
+
+            if (!valido) {System.out.println("[ERROR]: El comentario solo puede contener letras y espacios.");
             }
         } while (!valido);
 
-        nueva.setIdOpinion(contadorIdOpinion);
-        nueva.setFechaRegistro(obtenerFechaActual());
-        nueva.setAutor(MenuPrincipal.usuarioActivo);
-
-        if (contenidoSeleccionado.agregarOpinion(nueva)) {
+        // Se utiliza la sobrecarga del método agregarOpinion.
+        if (contenidoSeleccionado.agregarOpinion(contadorIdOpinion, comentarioTxt, obtenerFechaActual(), Opinion.SIN_FECHA_EDICION, MenuPrincipal.usuarioActivo)) {
             contadorIdOpinion++;
             System.out.println("\n[OPINIÓN REGISTRADA]: Sobre -> " + contenidoSeleccionado.getTitulo());
-            System.out.println(" -> " + nueva);
+            System.out.println(" -> Comentario: " + comentarioTxt);
+
         } else {
-            System.out.println("\n[ERROR]: Ya publicaste exactamente ese mismo comentario en este contenido.");
+
+            System.out.println("\n[ERROR]: Ya existe una opinión de este usuario " + "o un comentario idéntico en este contenido.");
         }
     }
-
     private static Contenido solicitarContenido(Scanner sc) {
         Contenido contenidoSeleccionado;
         do {
-            int id = MenuPrincipal.leerIdPositivo(sc, "Ingrese el ID del contenido sobre el que desea opinar: ");
+            int id = MenuPrincipal.leerIdPositivo(sc, "Ingrese el ID del contenido: ");
             contenidoSeleccionado = MenuContenido.obtenerContenidoPorId(id);
             if (contenidoSeleccionado == null) {
                 System.out.println("[ERROR]: No existe ningún contenido con ese ID en la lista.");
@@ -120,9 +119,9 @@ public class MenuOpinion {
         boolean hayOpiniones = false;
         System.out.println("\n--- OPINIONES REGISTRADAS ---");
         for (Contenido c : MenuPrincipal.gestorGlobal.listarContenidos()) {
-            for (Opinion op : c.listarOpiniones()) {
-                String autor = (op.getAutor() != null) ? op.getAutor().getNombreCompleto() : "Anónimo";
-                System.out.println(" Contenido: " + c.getTitulo() + " | Usuario: " + autor + " | " + op);
+            for (Opinion op : c.getOpiniones()) {
+                String autor = (op.getUsuario() != null) ? op.getUsuario().getNombreCompleto() : "Anónimo";
+                System.out.println(" ID Contenido: " + c.getIdContenido() + " | Contenido: " + c.getTitulo() + " | Usuario: " + autor + " | " + op);
                 hayOpiniones = true;
             }
         }
@@ -143,62 +142,93 @@ public class MenuOpinion {
         } while (comentario.isEmpty());
         return comentario;
     }
+    // Selecciona una opinión utilizando el CRUD de Contenido.
+    private static Opinion seleccionarOpinion(Scanner sc) {
+
+        // Verifica si existen opiniones registradas.
+        if (!consultarOpinion()) {
+            return null;
+        }
+
+        // Se selecciona el contenido mediante su ID.
+        Contenido contenido = solicitarContenido(sc);
+        // Se solicita el comentario que se desea consultar.
+        String comentarioBuscar = pedirComentarioNoVacio(sc, "Ingrese el comentario exacto de la opinión: ");
+        // Se crea un objeto temporal para utilizar equals().
+        Opinion buscada = new Opinion();
+        buscada.setComentario(comentarioBuscar);
+
+        // Se utiliza el método consultarOpinion de Contenido.
+        Opinion encontrada = contenido.consultarOpinion(buscada);
+
+        if (encontrada == null) {
+            System.out.println("[ERROR]: No existe esa opinión en el contenido seleccionado.");
+        }
+        return encontrada;
+    }
 
     private static void editarOpinion(Scanner sc) {
-        if (!consultarOpinion()) {
+        // Se consulta la opinión que se desea editar.
+        Opinion op = seleccionarOpinion(sc);
+        if (op == null) {
             return;
         }
-        String comentarioBuscar = pedirComentarioNoVacio(sc, "Ingrese el comentario de la opinión a editar: ");
-
-        for (Contenido c : MenuPrincipal.gestorGlobal.listarContenidos()) {
-            Opinion op = c.buscarOpinion(comentarioBuscar);
-            if (op != null) {
-                if (op.getAutor() != null && !op.getAutor().equals(MenuPrincipal.usuarioActivo)) {
-                    System.out.println("[ACCESO DENEGADO]: Solo el usuario puede editar esta opinión.");
-                    return;
-                }
-
-                boolean valido;
-                do {
-                    System.out.print("Ingrese nuevo comentario: ");
-                    String nuevoComentario = sc.nextLine();
-                    valido = Validaciones.validarLetras(nuevoComentario)
-                            && c.editarOpinion(comentarioBuscar, nuevoComentario, obtenerFechaActual());
-                    if (!valido) {
-                        System.out.println("[ERROR]: El comentario solo puede contener letras y espacios.");
-                    }
-                } while (!valido);
-
-                System.out.println("\n[EDICIÓN EXITOSA]: " + op);
-                return;
-            }
+        // Se verifica que la opinión pertenezca al usuario activo.
+        if (op.getUsuario() == null || MenuPrincipal.usuarioActivo == null || op.getUsuario().getIdUsuario() != MenuPrincipal.usuarioActivo.getIdUsuario()) {
+            System.out.println("[ACCESO DENEGADO]: Solo puedes editar tus propias opiniones.");
+            return;
         }
-        System.out.println("[ERROR]: No existe una opinión con ese comentario.");
+
+        String nuevoComentario;
+        boolean valido;
+
+        do {
+            System.out.print("Ingrese nuevo comentario: ");
+            nuevoComentario = sc.nextLine().trim();
+            valido = Validaciones.validarLetras(nuevoComentario);
+            if (!valido) {
+                System.out.println("[ERROR]: El comentario solo puede contener letras y espacios.");
+            }
+
+        } while (!valido);
+
+        // Se obtiene el contenido asociado a la opinión.
+        Contenido c = op.getContenido();
+
+        // Se crea la opinión actualizada conservando sus atributos final.
+        Opinion nuevaOpinion = new Opinion(op.getIdOpinion(), nuevoComentario, op.getFechaRegistroOp(), obtenerFechaActual(), op.getUsuario(), c);
+
+        // Se utiliza el método CRUD editarOpinion.
+        if (c.editarOpinion(op, nuevaOpinion)) {
+            System.out.println("\n[EDICIÓN EXITOSA]: " + nuevaOpinion);
+
+        } else {
+            System.out.println("[ERROR]: No se pudo editar la opinión. " + "Verifique que el comentario no esté duplicado.");
+        }
     }
 
     private static void eliminarOpinion(Scanner sc) {
-        if (!consultarOpinion()) {
+
+        // Se consulta la opinión que se desea eliminar.
+        Opinion op = seleccionarOpinion(sc);
+        if (op == null) {
             return;
         }
-        String comentarioBuscar = pedirComentarioNoVacio(sc, "Ingrese el comentario de la opinión a eliminar: ");
-
-        for (Contenido c : MenuPrincipal.gestorGlobal.listarContenidos()) {
-            Opinion op = c.buscarOpinion(comentarioBuscar);
-            if (op != null) {
-                if (!MenuPrincipal.esAdmin && op.getAutor() != null
-                        && !op.getAutor().equals(MenuPrincipal.usuarioActivo)) {
-                    System.out.println("[ACCESO DENEGADO]: No puedes eliminar opiniones de otro usuario.");
-                    return;
-                }
-                if (MenuPrincipal.esAdmin) {
-                    MenuPrincipal.gestorGlobal.eliminarOpinion();
-                }
-                c.eliminarOpinion(comentarioBuscar);
-                System.out.println("[SISTEMA]: Opinión eliminada correctamente.");
-                return;
-            }
+        // El administrador puede moderar cualquier opinión.
+        // El usuario únicamente puede eliminar sus propias opiniones.
+        if (!MenuPrincipal.esAdmin && (op.getUsuario() == null || MenuPrincipal.usuarioActivo == null || op.getUsuario().getIdUsuario() != MenuPrincipal.usuarioActivo.getIdUsuario())) {
+            System.out.println("[ACCESO DENEGADO]: No puedes eliminar opiniones de otro usuario.");
+            return;
         }
-        System.out.println("[ERROR]: No existe una opinión con ese comentario.");
+
+        // Se obtiene el contenido propietario de la opinión.
+        Contenido c = op.getContenido();
+        // Se elimina mediante el CRUD de Contenido.
+        if (c.eliminarOpinion(op)) {
+            System.out.println("[SISTEMA]: Opinión eliminada correctamente.");
+        } else {
+            System.out.println("[ERROR]: No se pudo eliminar la opinión.");
+        }
     }
 
     private static String obtenerFechaActual() {
