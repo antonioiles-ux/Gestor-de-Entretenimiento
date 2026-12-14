@@ -20,12 +20,13 @@ public class Usuario {
 
     // CONSTANTE
     public static final String NOMBRE_POR_DEFECTO = "Sin nombre";
+    public static final int TAMANIO_INICIAL_ARREGLO = 50;
 
     // ATRIBUTOS
     private String nombreCompleto;
     private final int idUsuario;
 
-    // COMPOSICIÓN (1 a 1),cada usuario crea y posee su propia Cuenta
+    // COMPOSICIÓN (1 a 1), cada usuario crea y posee su propia Cuenta
     private Cuenta cuenta;
 
     // COMPOSICIÓN (1 a muchos)
@@ -34,22 +35,28 @@ public class Usuario {
 
     // CONSTRUCTORES
 
-    /** Constructor por defecto
+    /**
+     * Constructor por defecto
      */
     public Usuario() {
         this(NOMBRE_POR_DEFECTO, 0);
     }
 
-    /** Crea un usuario con nombre e id; su cuenta y su arreglo de solicitudes se inicializan aquí. */
+    /**
+     * Crea un usuario con nombre e id; su cuenta y su arreglo de solicitudes se inicializan aquí.
+     */
     public Usuario(String nombreCompleto, int idUsuario) {
         super();
         this.nombreCompleto = nombreCompleto;
         this.idUsuario = idUsuario;
         this.cuenta = new Cuenta();
-        this.solicitudes = new SolicitudConsumo[0];
+        this.solicitudes = new SolicitudConsumo[TAMANIO_INICIAL_ARREGLO];
+        this.cantidadSolicitudes = 0;
     }
 
-    /** Crea un usuario con nombre, id y una cuenta ya construida. */
+    /**
+     * Crea un usuario con nombre, id y una cuenta ya construida.
+     */
     public Usuario(String nombreCompleto, int idUsuario, Cuenta cuenta) {
         this(nombreCompleto, idUsuario);
         if (cuenta != null) {
@@ -63,7 +70,9 @@ public class Usuario {
         return nombreCompleto;
     }
 
-    /** Asigna el nombre solo si contiene únicamente letras. */
+    /**
+     * Asigna el nombre solo si contiene únicamente letras.
+     */
     public boolean setNombreCompleto(String nombreCompleto) {
         if (!Validaciones.validarLetras(nombreCompleto)) {
             return false;
@@ -80,7 +89,9 @@ public class Usuario {
         return cuenta;
     }
 
-    /** Reemplaza la cuenta solo si la nueva no es null. */
+    /**
+     * Reemplaza la cuenta solo si la nueva no es null.
+     */
     public boolean setCuenta(Cuenta cuenta) {
         if (cuenta == null) {
             return false;
@@ -89,20 +100,25 @@ public class Usuario {
         return true;
     }
 
-    /** Devuelve una copia del arreglo de solicitudes . */
+    /**
+     * Devuelve una copia del arreglo de solicitudes.
+     */
     public SolicitudConsumo[] getSolicitudes() {
-        return Arrays.copyOf(solicitudes, solicitudes.length);
+        return Arrays.copyOf(solicitudes, cantidadSolicitudes);
     }
 
-    /** Reemplaza las solicitudes por una copia del arreglo recibido (si no es null). */
+    /**
+     * Reemplaza las solicitudes por una copia del arreglo recibido (si no es null).
+     */
     public void setSolicitudes(SolicitudConsumo[] solicitudes) {
         if (solicitudes != null) {
             this.solicitudes = Arrays.copyOf(solicitudes, solicitudes.length);
+            this.cantidadSolicitudes = solicitudes.length;
         }
     }
 
     public int getCantidadSolicitudes() {
-        return solicitudes.length;
+        return cantidadSolicitudes;
     }
 
     // CRUD DE SOLICITUDES DE CONSUMO
@@ -111,8 +127,11 @@ public class Usuario {
      * Verifica si ya existe una solicitud igual (según equals() de SolicitudConsumo) en este usuario.
      */
     public boolean existeSolicitud(SolicitudConsumo solicitud) {
-        if (solicitud == null) return false;
-        for (SolicitudConsumo actual : solicitudes) {
+        if (solicitud == null) {
+            return false;
+        }
+        for (int i = 0; i < cantidadSolicitudes; i++) {
+            SolicitudConsumo actual = solicitudes[i];
             if (actual != null && actual.equals(solicitud)) {
                 return true;
             }
@@ -127,11 +146,10 @@ public class Usuario {
         return false;
     }
 
-
     /**
      * Agrega una solicitud a este usuario.
      * Falla si es null o si ya existe una igual. Al agregarla, marca a este usuario como solicitante.
-     * El arreglo crece de una en una posición con Arrays.copyOf.
+     * Si el arreglo se llena, amplía su capacidad usando un arreglo auxiliar.
      *
      * @return true si se agregó, false en caso contrario
      */
@@ -139,9 +157,16 @@ public class Usuario {
         if (solicitud == null || existeSolicitud(solicitud)) {
             return false;
         }
+        if (cantidadSolicitudes == solicitudes.length) {
+            SolicitudConsumo[] aux = new SolicitudConsumo[solicitudes.length + TAMANIO_INICIAL_ARREGLO];
+            for (int i = 0; i < cantidadSolicitudes; i++) {
+                aux[i] = solicitudes[i];
+            }
+            solicitudes = aux;
+        }
         solicitud.setSolicitante(this);
-        solicitudes = Arrays.copyOf(solicitudes, solicitudes.length + 1);
-        solicitudes[solicitudes.length - 1] = solicitud;
+        solicitudes[cantidadSolicitudes] = solicitud;
+        cantidadSolicitudes++;
         return true;
     }
 
@@ -156,33 +181,40 @@ public class Usuario {
         SolicitudConsumo nueva = new SolicitudConsumo(idSolicitud, estado, new Date(), tipoContenido);
         return agregarSolicitud(nueva);
     }
+
     // Consultar
 
-    /** Devuelve la solicitud en la posición indicada (desde 0) o null si está fuera de rango. */
+    /**
+     * Devuelve la solicitud en la posición indicada (desde 0) o null si está fuera de rango.
+     */
     public SolicitudConsumo consultarSolicitud(int indice) {
-        if (indice >= 0 && indice < solicitudes.length) {
+        if (indice >= 0 && indice < cantidadSolicitudes) {
             return solicitudes[indice];
         }
         return null;
     }
 
-    /** Devuelve la solicitud almacenada que sea igual a la buscada, o null si no existe. */
+    /**
+     * Devuelve la solicitud almacenada que sea igual a la buscada, o null si no existe.
+     */
     public SolicitudConsumo consultarSolicitud(SolicitudConsumo buscada) {
-        if (buscada == null) return null;
-        for (SolicitudConsumo s : solicitudes) {
-            if (s != null && s.equals(buscada)) {
-                return s;
+        if (buscada == null) {
+            return null;
+        }
+        for (int i = 0; i < cantidadSolicitudes; i++) {
+            if (solicitudes[i] != null && solicitudes[i].equals(buscada)) {
+                return solicitudes[i];
             }
         }
         return null;
     }
-    
+
     /**
      * Reemplaza la solicitud de la posición indicada por una nueva.
      * Falla si el índice es inválido, si la nueva es null o si ya existe otra igual.
      */
     public boolean editarSolicitud(int indice, SolicitudConsumo nuevaSolicitud) {
-        if (indice < 0 || indice >= solicitudes.length || nuevaSolicitud == null) {
+        if (indice < 0 || indice >= cantidadSolicitudes || nuevaSolicitud == null) {
             return false;
         }
         if (!solicitudes[indice].equals(nuevaSolicitud) && existeSolicitud(nuevaSolicitud)) {
@@ -193,10 +225,14 @@ public class Usuario {
         return true;
     }
 
-    /** Busca la solicitud actual y la reemplaza por la nueva (delegando en la versión por índice). */
+    /**
+     * Busca la solicitud actual y la reemplaza por la nueva (delegando en la versión por índice).
+     */
     public boolean editarSolicitud(SolicitudConsumo actual, SolicitudConsumo nuevaSolicitud) {
-        if (actual == null || nuevaSolicitud == null) return false;
-        for (int i = 0; i < solicitudes.length; i++) {
+        if (actual == null || nuevaSolicitud == null) {
+            return false;
+        }
+        for (int i = 0; i < cantidadSolicitudes; i++) {
             if (solicitudes[i] != null && solicitudes[i].equals(actual)) {
                 return editarSolicitud(i, nuevaSolicitud);
             }
@@ -221,45 +257,53 @@ public class Usuario {
         return false;
     }
 
-    /** Cambia el estado de la solicitud indicada. */
+    /**
+     * Cambia el estado de la solicitud indicada.
+     */
     public boolean actualizarEstadoSolicitud(SolicitudConsumo solicitud, EstadoSolicitud nuevoEstado) {
-        if (solicitud == null || nuevoEstado == null) return false;
-        for (int i = 0; i < solicitudes.length; i++) {
+        if (solicitud == null || nuevoEstado == null) {
+            return false;
+        }
+        for (int i = 0; i < cantidadSolicitudes; i++) {
             if (solicitudes[i] != null && solicitudes[i].equals(solicitud)) {
                 return actualizarEstadoSolicitud(i, nuevoEstado);
             }
         }
         return false;
-
     }
 
     // Eliminar
 
     /**
      * Elimina la solicitud de la posición indicada y la devuelve.
-     * Construye un arreglo nuevo de tamaño exacto, sin dejar huecos.
+     * Construye un arreglo nuevo sin dejar huecos.
      *
      * @return la solicitud eliminada o null si el índice es inválido
      */
     public SolicitudConsumo eliminarSolicitud(int indice) {
-        if (indice < 0 || indice >= solicitudes.length) {
+        if (indice < 0 || indice >= cantidadSolicitudes) {
             return null;
         }
         SolicitudConsumo eliminada = solicitudes[indice];
-        SolicitudConsumo[] nuevo = new SolicitudConsumo[solicitudes.length - 1];
-        for (int i = 0, j = 0; i < solicitudes.length; i++) {
+        SolicitudConsumo[] aux = new SolicitudConsumo[solicitudes.length];
+        for (int i = 0, j = 0; i < cantidadSolicitudes; i++) {
             if (i != indice) {
-                nuevo[j++] = solicitudes[i];
+                aux[j++] = solicitudes[i];
             }
         }
-        solicitudes = nuevo;
+        solicitudes = aux;
+        cantidadSolicitudes--;
         return eliminada;
     }
 
-    /** Elimina la solicitud indicada (buscándola con equals). Devuelve true si se eliminó. */
+    /**
+     * Elimina la solicitud indicada (buscándola con equals). Devuelve true si se eliminó.
+     */
     public boolean eliminarSolicitud(SolicitudConsumo solicitud) {
-        if (solicitud == null) return false;
-        for (int i = 0; i < solicitudes.length; i++) {
+        if (solicitud == null) {
+            return false;
+        }
+        for (int i = 0; i < cantidadSolicitudes; i++) {
             if (solicitudes[i] != null && solicitudes[i].equals(solicitud)) {
                 eliminarSolicitud(i);
                 return true;
@@ -270,7 +314,9 @@ public class Usuario {
 
     // MÉTODOS SOBRESCRITOS
 
-    /** Dos usuarios son iguales si tienen el mismo nombre completo y la misma cuenta. */
+    /**
+     * Dos usuarios son iguales si tienen el mismo nombre completo y la misma cuenta.
+     */
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {
@@ -283,16 +329,13 @@ public class Usuario {
                 && Objects.equals(this.cuenta, u.cuenta);
     }
 
-    /** Genera el hash con los mismos atributos que usa equals(). */
     @Override
     public int hashCode() {
         return Objects.hash(nombreCompleto, cuenta);
     }
 
-    /** Devuelve el id y el nombre del usuario en formato de texto. */
     @Override
     public String toString() {
         return "Id: " + this.getIdUsuario() + ", Nombre: " + this.getNombreCompleto();
     }
 }
-
