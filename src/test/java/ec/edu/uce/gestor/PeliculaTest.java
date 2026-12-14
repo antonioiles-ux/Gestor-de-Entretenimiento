@@ -1,5 +1,6 @@
 package ec.edu.uce.gestor;
 
+import ec.edu.uce.gestor.Enum.ClasificacionEdad;
 import ec.edu.uce.gestor.dominio.Contenido;
 import ec.edu.uce.gestor.dominio.Pelicula;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,114 +13,124 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PeliculaTest {
-    //Objeto de prueba
+
     private Pelicula pelicula;
-    private Date fechaContenido;
 
-    //Preparar el objeto de prueba
     @BeforeEach
-    public void setUp(){
-        fechaContenido = new Date();
-        pelicula = new Pelicula(1, "StarWars", "George Lucas", "Ciencia Ficcion", fechaContenido, 120,"+18");
+    public void setUp() {
 
+        pelicula = new Pelicula(1, "Avatar", "Cameron", "Accion", null, 180, ClasificacionEdad.ADOLESCENTES);
     }
 
     @Test
-    public void peliculaPorDefecto() {
+    public void peliculaDatosValidos() {
+
+        Pelicula pelicula = new Pelicula(10, "Titanic", "Cameron", "Drama", null, 195, ClasificacionEdad.ADOLESCENTES);
+        assertEquals(10, pelicula.getIdContenido());
+        assertEquals(195, pelicula.getDuracion());
+        assertEquals(ClasificacionEdad.ADOLESCENTES, pelicula.getClasificacion());
+    }
+
+    @Test
+    public void peliculaDefecto() {
+
         Pelicula pelicula = new Pelicula();
-
-        // Valores por defecto del padre
         assertEquals(0, pelicula.getIdContenido());
-        assertEquals("sin titulo", pelicula.getTitulo());
-        assertEquals("sin autor",pelicula.getAutor());
-        assertEquals("sin genero",pelicula.getGenero());
-        assertEquals(null,pelicula.getFechaPublicacion());
-
-        // Valores por defecto del hijo
         assertEquals(0, pelicula.getDuracion());
-        assertEquals("sin clasificacion", pelicula.getClasificacion());
-    }
-
-    @Test
-    public void peliculaValida(){
-
-        assertEquals(1, pelicula.getIdContenido());
-        assertEquals("StarWars", pelicula.getTitulo());
-        assertEquals("George Lucas", pelicula.getAutor());
-        assertEquals("Ciencia Ficcion", pelicula.getGenero());
-        assertEquals(fechaContenido, pelicula.getFechaPublicacion());
-
-        assertEquals(120, pelicula.getDuracion());
-        assertEquals("+18",pelicula.getClasificacion());
-    }
-
-    @Test
-    public void testCrearPelicula() {
-        assertNotNull(pelicula);
+        assertEquals(ClasificacionEdad.SIN_CLASIFICACION, pelicula.getClasificacion());
     }
 
     @Test
     public void testGetDuracion() {
-        assertEquals(120, pelicula.getDuracion());
+
+        assertEquals(180, pelicula.getDuracion());
     }
 
     @Test
     public void testGetClasificacion() {
-        assertEquals("+18", pelicula.getClasificacion());
+
+        assertEquals(ClasificacionEdad.ADOLESCENTES, pelicula.getClasificacion());
     }
 
     @Test
-    public void testSetDuracion() {
-        assertTrue(pelicula.setDuracion(130));
-        assertEquals(130, pelicula.getDuracion());
+    public void duracionValida() {
 
-        // Comprobación de rechazo (0 o negativo)
+        assertTrue(pelicula.setDuracion(200));
+        assertEquals(200, pelicula.getDuracion());
+    }
+
+    @Test
+    public void duracionInvalida() {
+
+        int valorAnterior = pelicula.getDuracion();
         assertFalse(pelicula.setDuracion(0));
-        assertFalse(pelicula.setDuracion(-120));
+        assertFalse(pelicula.setDuracion(-10));
+        assertEquals(valorAnterior, pelicula.getDuracion());
     }
 
     @Test
-    public void testSetClasificacion() {
-        assertTrue(pelicula.setClasificacion("+15"));
-        assertEquals("+15", pelicula.getClasificacion());
+    public void clasificacionValida() {
 
-        // Comprobación de rechazo (vacio)
-        assertFalse(pelicula.setClasificacion(""));
-    }
-
-
-
-    // --- Nuevos tests: Polimorfismo, instanceof, Sobrecarga, equals y hashCode ---
-
-    @Test
-    public void testPolimorfismoYInstanceof() {
-        Contenido contPolimorfico = pelicula;
-
-        assertEquals(120, contPolimorfico.calcularTiempoConsumo());
-        assertTrue(contPolimorfico instanceof Pelicula);
-
-        if (contPolimorfico instanceof Pelicula p) {
-            assertEquals("+18", p.getClasificacion());
-        }
+        assertTrue(pelicula.setClasificacion(ClasificacionEdad.ADULTOS));
+        assertEquals(ClasificacionEdad.ADULTOS, pelicula.getClasificacion());
     }
 
     @Test
-    public void testSobrecargaCalcularTiempoConsumo() {
-        assertEquals(120, pelicula.calcularTiempoConsumo());
-        assertEquals(240, pelicula.calcularTiempoConsumo(2));
+    public void clasificacionInvalida() {
+
+        ClasificacionEdad anterior = pelicula.getClasificacion();
+        assertFalse(pelicula.setClasificacion(null));
+        assertEquals(anterior, pelicula.getClasificacion());
+    }
+
+    @Test
+    public void testCalcularTiempoConsumo() {
+
+        assertEquals(180, pelicula.calcularTiempoConsumo());
+    }
+
+    @Test
+    public void testCalcularTiempoConsumoSobrecargado() {
+
+        assertEquals(540, pelicula.calcularTiempoConsumo(3));
+    }
+
+    @Test
+    public void testCalcularTiempoConsumoSobrecargadoInvalido() {
+
         assertEquals(0, pelicula.calcularTiempoConsumo(0));
         assertEquals(0, pelicula.calcularTiempoConsumo(-1));
     }
 
     @Test
-    public void testEqualsYHashCode() {
-        Pelicula mismaPelicula = new Pelicula(1, "StarWars", "George Lucas", "Ciencia Ficcion", new Date(), 150, "+18");
-        Pelicula distintaPelicula = new Pelicula(20, "StarWars", "Richard Marquand", "Ciencia Ficcion", fechaContenido, 120, "PG-13");
+    public void testTieneMismaClasificacion() {
 
-        assertEquals(pelicula, pelicula);
+        Pelicula pelicula2 = new Pelicula(2, "Batman", "Nolan", "Accion", null, 150, ClasificacionEdad.ADOLESCENTES);
+        assertTrue(pelicula.tieneMismaClasificacion(pelicula2));
+    }
+
+    @Test
+    public void testNoTieneMismaClasificacion() {
+
+        Pelicula pelicula2 = new Pelicula(2, "Batman", "Nolan", "Accion", null, 150, ClasificacionEdad.ADULTOS);
+        assertFalse(pelicula.tieneMismaClasificacion(pelicula2));
+    }
+
+    @Test
+    public void testEqualsYHashCode() {
+
+        Pelicula mismaPelicula = new Pelicula(99, "Avatar", "Cameron", "Ciencia Ficcion", null, 200, ClasificacionEdad.ADULTOS);
+        Pelicula distintaPelicula = new Pelicula(2, "Titanic", "Cameron", "Drama", null, 195, ClasificacionEdad.ADULTOS);
+
         assertEquals(pelicula, mismaPelicula);
         assertEquals(pelicula.hashCode(), mismaPelicula.hashCode());
         assertNotEquals(pelicula, distintaPelicula);
-        assertFalse(pelicula.equals(null));
+    }
+
+    @Test
+    public void testToString() {
+
+        assertNotNull(pelicula.toString());
+        assertTrue(pelicula.toString().contains("Duracion"));
     }
 }

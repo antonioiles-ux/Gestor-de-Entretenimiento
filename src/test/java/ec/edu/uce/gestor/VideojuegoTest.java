@@ -1,6 +1,9 @@
 package ec.edu.uce.gestor;
 
+import ec.edu.uce.gestor.Enum.ClasificacionEdad;
 import ec.edu.uce.gestor.dominio.Contenido;
+import ec.edu.uce.gestor.dominio.Usuario;
+import ec.edu.uce.gestor.dominio.Valoracion;
 import ec.edu.uce.gestor.dominio.Videojuego;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,160 +14,188 @@ import java.util.Date;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class VideojuegoTest {
-    private Videojuego videojuego;
-    private Date fechaPublicacion;
 
-    private Date crearFecha(int dia, int mes, int anio) {
-        Calendar cal = Calendar.getInstance();
-        cal.clear();
-        cal.set(anio, mes - 1, dia);
-        return cal.getTime();
-    }
+    private Videojuego juego;
+    private Date fecha;
 
     @BeforeEach
-    public void setUp() {
-        fechaPublicacion = crearFecha(20, 4, 2018);
-        videojuego = new Videojuego(1, "God of War", "Santa Monica", "Accion", fechaPublicacion, "PSP y PS", "+18");
+    void setUp() {
+        fecha = new Date();
+        juego = new Videojuego(1, "Zelda", "Nintendo", "Aventura", fecha, "Switch",
+                ClasificacionEdad.SIN_CLASIFICACION);
     }
 
-    @Test
-    public void videojuegoDefecto() {
-        Videojuego vacio = new Videojuego();
-
-        assertEquals(0, vacio.getIdContenido());
-        assertEquals("sin titulo", vacio.getTitulo());
-        assertEquals("sin autor", vacio.getAutor());
-        assertEquals("sin genero", vacio.getGenero());
-        assertNull(vacio.getFechaPublicacion());
-        assertEquals("Sin plataforma", vacio.getPlataforma());
-        assertEquals("Sin Clasificacion", vacio.getClasificacionEdad());
-    }
-
-    @Test
-    public void videojuegoValido() {
-        assertEquals(1, videojuego.getIdContenido());
-        assertEquals("God of War", videojuego.getTitulo());
-        assertEquals("Santa Monica", videojuego.getAutor());
-        assertEquals("Accion", videojuego.getGenero());
-        assertEquals(fechaPublicacion, videojuego.getFechaPublicacion());
-        assertEquals("PSP y PS", videojuego.getPlataforma());
-        assertEquals("+18", videojuego.getClasificacionEdad());
-    }
-
-    @Test
-    public void testCrearVideojuego() {
-        assertNotNull(videojuego);
-    }
-
-    // Getters
-    @Test
-    public void testGetPlataforma() {
-        assertEquals("PSP y PS", videojuego.getPlataforma());
-    }
-
-    @Test
-    public void testGetClasificacionEdad() {
-        assertEquals("+18", videojuego.getClasificacionEdad());
-    }
-
-    // Setters válidos
-    @Test
-    public void testSetPlataforma() {
-        assertTrue(videojuego.setPlataforma("PC y PS5"));
-        assertEquals("PC y PS5", videojuego.getPlataforma());
-    }
-
-    @Test
-    public void testSetClasificacionEdad() {
-        assertTrue(videojuego.setClasificacionEdad("T"));
-        assertEquals("T", videojuego.getClasificacionEdad());
-    }
-
-    // Setters inválidos (Validaciones)
-    @Test
-    public void plataformaInvalida() {
-        String plataformaAntes = videojuego.getPlataforma();
-
-        assertFalse(videojuego.setPlataforma(""));
-        assertEquals(plataformaAntes, videojuego.getPlataforma());
-    }
-
-    @Test
-    public void plataformaNulaInvalida() {
-        String plataformaAntes = videojuego.getPlataforma();
-
-        assertFalse(videojuego.setPlataforma(null));
-        assertEquals(plataformaAntes, videojuego.getPlataforma());
-    }
-
-    @Test
-    public void clasificacionEdadInvalida() {
-        String clasificacionAntes = videojuego.getClasificacionEdad();
-
-        assertFalse(videojuego.setClasificacionEdad(""));
-        assertEquals(clasificacionAntes, videojuego.getClasificacionEdad());
-    }
-
-    @Test
-    public void clasificacionEdadNulaInvalida() {
-        String clasificacionAntes = videojuego.getClasificacionEdad();
-
-        assertFalse(videojuego.setClasificacionEdad(null));
-        assertEquals(clasificacionAntes, videojuego.getClasificacionEdad());
-    }
-
-    // toString
-    @Test
-    public void testToString() {
-        String esperado = "ID CONTENIDO:1  Titulo:God of War  Autor:Santa Monica  Genero:Accion  Fecha Publicacion:"
-                + fechaPublicacion + "Plataforma: PSP y PS, clasificacionEdad: +18, ";
-
-        assertEquals(esperado, videojuego.toString());
-    }
-
-    @Test
-    public void testToStringPorDefecto() {
-        Videojuego vacio = new Videojuego();
-        String esperado = "ID CONTENIDO:0  Titulo:sin titulo  Autor:sin autor  Genero:sin genero  Fecha Publicacion:null"
-                + "Plataforma: Sin plataforma, clasificacionEdad: Sin Clasificacion, ";
-
-        assertEquals(esperado, vacio.toString());
-    }
-
-
-
-
-    // --- Nuevos tests: Polimorfismo, instanceof, Sobrecarga, equals y hashCode ---
-
-    @Test
-    public void testPolimorfismoYInstanceof() {
-        Contenido contPolimorfico = videojuego;
-
-        assertEquals(600, contPolimorfico.calcularTiempoConsumo());
-        assertTrue(contPolimorfico instanceof Videojuego);
-
-        if (contPolimorfico instanceof Videojuego v) {
-            assertEquals("PSP y PS", v.getPlataforma());
+    /** Devuelve una clasificación distinta de SIN_CLASIFICACION (sin depender de los nombres de tu enum). */
+    private ClasificacionEdad otraClasificacion() {
+        for (ClasificacionEdad c : ClasificacionEdad.values()) {
+            if (c != ClasificacionEdad.SIN_CLASIFICACION) {
+                return c;
+            }
         }
+        throw new IllegalStateException("ClasificacionEdad necesita al menos un valor distinto de SIN_CLASIFICACION");
+    }
+
+    // CONSTRUCTORES
+
+    @Test
+    void constructorPorDefectoUsaValoresPorDefecto() {
+        Videojuego v = new Videojuego();
+        assertEquals(0, v.getIdContenido());
+        assertEquals("sin titulo", v.getTitulo());
+        assertEquals("sin autor", v.getAutor());
+        assertEquals("sin genero", v.getGenero());
+        assertNull(v.getFechaPublicacion());
+        assertEquals("Sin plataforma", v.getPlataforma());
+        assertEquals(ClasificacionEdad.SIN_CLASIFICACION, v.getClasificacionEdad());
     }
 
     @Test
-    public void testSobrecargaCalcularTiempoConsumo() {
-        assertEquals(600, videojuego.calcularTiempoConsumo());
-        assertEquals(300, videojuego.calcularTiempoConsumo(5));
-        assertEquals(0, videojuego.calcularTiempoConsumo(0));
-        assertEquals(0, videojuego.calcularTiempoConsumo(-3));
+    void constructorConParametrosAsignaTodosLosDatos() {
+        ClasificacionEdad clasificacion = otraClasificacion();
+        Videojuego v = new Videojuego(2, "Halo", "Bungie", "Accion", fecha, "Xbox", clasificacion);
+
+        assertEquals(2, v.getIdContenido());
+        assertEquals("Halo", v.getTitulo());
+        assertEquals("Bungie", v.getAutor());
+        assertEquals("Accion", v.getGenero());
+        assertEquals(fecha, v.getFechaPublicacion());
+        assertEquals("Xbox", v.getPlataforma());
+        assertEquals(clasificacion, v.getClasificacionEdad());
     }
 
     @Test
-    public void testEqualsYHashCode() {
-        Videojuego mismoJuego = new Videojuego(1, "God of War", "Santa Monica", "RPG", new Date(), "PSP y PS", "+18");
-        Videojuego distintoJuego = new Videojuego(4, "Otro Videojuego", "Santa Monica", "Accion", fechaPublicacion, "PC", "T");
+    void constructorConClasificacionNullUsaSinClasificacion() {
+        Videojuego v = new Videojuego(3, "Halo", "Bungie", "Accion", fecha, "Xbox", null);
+        assertEquals(ClasificacionEdad.SIN_CLASIFICACION, v.getClasificacionEdad());
+    }
 
-        assertEquals(videojuego, videojuego);
-        assertEquals(videojuego, mismoJuego);
-        assertEquals(videojuego.hashCode(), mismoJuego.hashCode());
-        assertNotEquals(videojuego, distintoJuego);
-        assertFalse(videojuego.equals(null));
+    @Test
+    void elVideojuegoNaceSinOpinionesNiValoraciones() {
+        assertEquals(0, juego.getCantidadOpiniones());
+        assertEquals(0, juego.getCantidadValoraciones());
+    }
+
+    // SETTERS
+
+    @Test
+    void setClasificacionEdadValidaSeAsigna() {
+        ClasificacionEdad nueva = otraClasificacion();
+        assertTrue(juego.setClasificacionEdad(nueva));
+        assertEquals(nueva, juego.getClasificacionEdad());
+    }
+
+    @Test
+    void setClasificacionEdadNullNoCambiaElValor() {
+        assertFalse(juego.setClasificacionEdad(null));
+        assertEquals(ClasificacionEdad.SIN_CLASIFICACION, juego.getClasificacionEdad());
+    }
+
+    @Test
+    void setPlataformaValidaSeAsigna() {
+        assertTrue(juego.setPlataforma("PlayStation"));
+        assertEquals("PlayStation", juego.getPlataforma());
+    }
+
+    @Test
+    void setPlataformaConEspaciosAlBordeSeRecorta() {
+        assertTrue(juego.setPlataforma("  Xbox  "));
+        assertEquals("Xbox", juego.getPlataforma());
+    }
+
+    @Test
+    void setPlataformaInvalidaNoCambiaElValor() {
+        assertFalse(juego.setPlataforma("###"));
+        assertEquals("Switch", juego.getPlataforma());
+    }
+
+    // calcularTiempoConsumo (sobreescritura y sobrecarga)
+
+    @Test
+    void calcularTiempoConsumoDevuelve600Minutos() {
+        assertEquals(600, juego.calcularTiempoConsumo());
+    }
+
+    @Test
+    void calcularTiempoConsumoConHorasJugadasLasConvierteAMinutos() {
+        assertEquals(120, juego.calcularTiempoConsumo(2));
+        assertEquals(60, juego.calcularTiempoConsumo(1));
+    }
+
+    @Test
+    void calcularTiempoConsumoConHorasInvalidasDevuelveCero() {
+        assertEquals(0, juego.calcularTiempoConsumo(0));
+        assertEquals(0, juego.calcularTiempoConsumo(-5));
+    }
+
+    @Test
+    void polimorfismoLaReferenciaContenidoUsaElCalculoDeVideojuego() {
+        Contenido c = juego;
+        assertEquals(600, c.calcularTiempoConsumo());
+    }
+
+    // esCompatibleCon
+
+    @Test
+    void esCompatibleConMismaPlataformaSinDistinguirMayusculas() {
+        Videojuego mismo = new Videojuego(2, "Otro", "Autor", "Genero", fecha, "SWITCH", null);
+        Videojuego distinto = new Videojuego(3, "Otro2", "Autor", "Genero", fecha, "Xbox", null);
+
+        assertTrue(juego.esCompatibleCon(mismo));
+        assertFalse(juego.esCompatibleCon(distinto));
+    }
+
+    @Test
+    void esCompatibleConNullDevuelveFalse() {
+        assertFalse(juego.esCompatibleCon(null));
+    }
+
+    @Test
+    void esCompatibleConPlataformaNullDevuelveFalse() {
+        Videojuego sinPlataforma = new Videojuego(4, "Otro", "Autor", "Genero", fecha, null, null);
+        assertFalse(sinPlataforma.esCompatibleCon(juego));
+    }
+
+    // equals / hashCode / toString
+
+    @Test
+    void equalsCompararPorTituloYAutor() {
+        Videojuego mismosDatos = new Videojuego(99, "Zelda", "Nintendo", "Otro genero", null, "Xbox", null);
+        Videojuego otroTitulo = new Videojuego(1, "Mario", "Nintendo", "Aventura", fecha, "Switch", null);
+        Videojuego otroAutor = new Videojuego(1, "Zelda", "Otro", "Aventura", fecha, "Switch", null);
+
+        assertEquals(juego, juego);
+        assertEquals(juego, mismosDatos);
+        assertNotEquals(juego, otroTitulo);
+        assertNotEquals(juego, otroAutor);
+        assertNotEquals(juego, null);
+        assertNotEquals(juego, "no soy un videojuego");
+    }
+
+    @Test
+    void videojuegosigualesTienenElMismoHashCode() {
+        Videojuego mismosDatos = new Videojuego(99, "Zelda", "Nintendo", "Otro genero", null, "Xbox", null);
+        assertEquals(juego.hashCode(), mismosDatos.hashCode());
+    }
+
+    @Test
+    void toStringContieneLosDatosDeContenidoYDeVideojuego() {
+        String texto = juego.toString();
+        assertTrue(texto.contains("Zelda"));
+        assertTrue(texto.contains("Nintendo"));
+        assertTrue(texto.contains("Plataforma: Switch"));
+        assertTrue(texto.contains(String.valueOf(ClasificacionEdad.SIN_CLASIFICACION)));
+    }
+
+    // MÉTODOS HEREDADOS DE CONTENIDO
+
+    @Test
+    void heredaElCalculoDelPromedioDeValoraciones() {
+        Usuario u1 = new Usuario("Ana", 1);
+        Usuario u2 = new Usuario("Luis", 2);
+
+        assertEquals(0.0, juego.calcularPromedioValoraciones());
+        assertTrue(juego.agregarValoracion(new Valoracion(1, 5, "13/12/2026", u1, juego)));
+        assertTrue(juego.agregarValoracion(new Valoracion(2, 3, "13/12/2026", u2, juego)));
+        assertEquals(4.0, juego.calcularPromedioValoraciones());
     }
 }

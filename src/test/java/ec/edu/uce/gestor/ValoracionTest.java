@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.Date;
 
-class ValoracionTest {
+public class ValoracionTest {
 
     private Valoracion valoracion;
 
