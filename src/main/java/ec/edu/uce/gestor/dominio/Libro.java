@@ -85,7 +85,7 @@ public class Libro extends Contenido {
 
     @Override
     public String toString() {
-        return super.toString() + "Número de páginas: " + this.getNumeroPaginas() + ", Descripcion: " +
+        return super.toString() + ", Número de páginas: " + this.getNumeroPaginas() + ", Descripcion: " +
                 this.getDescripcion() + ", ";
     }
 

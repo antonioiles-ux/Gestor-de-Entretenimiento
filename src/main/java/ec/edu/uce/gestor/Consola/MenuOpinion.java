@@ -142,6 +142,7 @@ public class MenuOpinion {
         } while (comentario.isEmpty());
         return comentario;
     }
+
     // Selecciona una opinión utilizando el CRUD de Contenido.
     private static Opinion seleccionarOpinion(Scanner sc) {
 
@@ -158,7 +159,6 @@ public class MenuOpinion {
         Opinion buscada = new Opinion();
         buscada.setComentario(comentarioBuscar);
 
-        // Se utiliza el método consultarOpinion de Contenido.
         Opinion encontrada = contenido.consultarOpinion(buscada);
 
         if (encontrada == null) {

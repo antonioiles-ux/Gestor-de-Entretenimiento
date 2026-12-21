@@ -47,7 +47,7 @@ public class Serie extends Contenido {
 
     @Override
     public String toString() {
-        return super.toString() + "Temporadas: " + this.getNumeroTemporadas() + ", Episodios: " + this.getNumeroEpisodios() + ", ";
+        return super.toString() + ", Temporadas: " + this.getNumeroTemporadas() + ", Episodios: " + this.getNumeroEpisodios() + ", ";
     }
 
     /**

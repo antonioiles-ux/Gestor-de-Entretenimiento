@@ -49,7 +49,7 @@ public class Pelicula extends Contenido {
 
     @Override
     public String toString() {
-        return super.toString() + "Duracion: " + this.getDuracion() + ", Clasificacion: " + this.getClasificacion() + ", ";
+        return super.toString() + ", Duracion: " + this.getDuracion() + ", Clasificacion: " + this.getClasificacion() + ", ";
     }
 
     /**

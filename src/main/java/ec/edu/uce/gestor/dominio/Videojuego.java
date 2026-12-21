@@ -51,7 +51,7 @@ public class Videojuego extends Contenido {
 
     @Override
     public String toString(){
-        return super.toString() + "Plataforma: " + this.getPlataforma() + ", clasificacionEdad: " +
+        return super.toString() + ", Plataforma: " + this.getPlataforma() + ", Clasificacion de Edad: " +
                 this.getClasificacionEdad() + ", ";
     }
 
