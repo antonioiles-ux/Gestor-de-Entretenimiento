@@ -438,7 +438,7 @@ public class GestorContenidoTest {
         assertFalse(gestor.reactivarCuenta(-1));
         assertFalse(gestor.reactivarCuenta(4));
     }
-
+//
     @Test
     void suspenderYReactivarSinIdDeGestorDevuelvenFalseYNoCambianElEstado() {
         GestorContenido sinId = new GestorContenido(0);
