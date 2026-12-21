@@ -8,7 +8,7 @@ import ec.edu.uce.gestor.Util.Validaciones;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Objects;
-
+//
 /**
  * Representa a un usuario del sistema.
  * - Tiene una relación de Composición 1 a 1 con Cuenta: cada usuario crea su propia cuenta interna.
