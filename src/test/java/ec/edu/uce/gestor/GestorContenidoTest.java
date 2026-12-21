@@ -1,7 +1,7 @@
 package ec.edu.uce.gestor;
 
 import ec.edu.uce.gestor.Enum.EstadoCuenta;
-import ec.edu.uce.gestor.Interface.GestionableContenido;
+import ec.edu.uce.gestor.Interface.IAdminCrud;
 import ec.edu.uce.gestor.dominio.Contenido;
 import ec.edu.uce.gestor.dominio.Cuenta;
 import ec.edu.uce.gestor.dominio.GestorContenido;
@@ -68,8 +68,8 @@ public class GestorContenidoTest {
     }
 
     @Test
-    void elGestorImplementaLaInterfazGestionableContenido() {
-        assertInstanceOf(GestionableContenido.class, gestor);
+    void elGestorImplementaLaInterfazIAdminCrud() {
+        assertInstanceOf(IAdminCrud.class, gestor);
     }
 
     // ---------- MÉTODOS DEL DIAGRAMA (sin parámetros) ----------
@@ -93,98 +93,98 @@ public class GestorContenidoTest {
     @Test
     void agregarContenidoValidoSeGuarda() {
         Contenido c = contenido("Dune", "Herbert");
-        assertTrue(gestor.agregarContenido(c));
+        assertTrue(gestor.agregar(c));
         assertEquals(1, gestor.getCantidadContenidos());
-        assertSame(c, gestor.consultarContenido(0));
+        assertSame(c, gestor.consultar(0));
     }
 
     @Test
     void agregarContenidoNullDevuelveFalse() {
-        assertFalse(gestor.agregarContenido(null));
+        assertFalse(gestor.agregar(null));
         assertEquals(0, gestor.getCantidadContenidos());
     }
 
     @Test
     void agregarContenidoDuplicadoPorTituloYAutorSinDistinguirMayusculas() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
-        assertFalse(gestor.agregarContenido(contenido("DUNE", "herbert")));
+        gestor.agregar(contenido("Dune", "Herbert"));
+        assertFalse(gestor.agregar(contenido("DUNE", "herbert")));
         assertEquals(1, gestor.getCantidadContenidos());
     }
 
     @Test
     void existeContenidoDetectaIgualesYNoIguales() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
-        assertTrue(gestor.existeContenido(contenido("Dune", "Herbert")));
-        assertFalse(gestor.existeContenido(contenido("Otro", "Autor")));
-        assertFalse(gestor.existeContenido(null));
+        gestor.agregar(contenido("Dune", "Herbert"));
+        assertTrue(gestor.existe(contenido("Dune", "Herbert")));
+        assertFalse(gestor.existe(contenido("Otro", "Autor")));
+        assertFalse(gestor.existe(null));
     }
 
     @Test
     void agregarMasContenidosQueLaCapacidadInicialAgrandaElArreglo() {
         int total = GestorContenido.TAMANIO_INICIAL_ARREGLO + 5;
         for (int i = 0; i < total; i++) {
-            assertTrue(gestor.agregarContenido(contenido("Titulo" + i, "Autor" + i)));
+            assertTrue(gestor.agregar(contenido("Titulo" + i, "Autor" + i)));
         }
         assertEquals(total, gestor.getCantidadContenidos());
-        assertNotNull(gestor.consultarContenido(total - 1));
+        assertNotNull(gestor.consultar(total - 1));
     }
 
     // ---------- CONTENIDOS: consultar ----------
 
     @Test
     void consultarContenidoPorIndiceFueraDeRangoDevuelveNull() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
-        assertNull(gestor.consultarContenido(-1));
-        assertNull(gestor.consultarContenido(1));
+        gestor.agregar(contenido("Dune", "Herbert"));
+        assertNull(gestor.consultar(-1));
+        assertNull(gestor.consultar(1));
     }
 
     @Test
     void consultarContenidoPorObjetoDevuelveElAlmacenado() {
         Contenido guardado = contenido("Dune", "Herbert");
-        gestor.agregarContenido(guardado);
+        gestor.agregar(guardado);
 
-        assertSame(guardado, gestor.consultarContenido(contenido("Dune", "Herbert")));
-        assertNull(gestor.consultarContenido(contenido("Otro", "Autor")));
-        assertNull(gestor.consultarContenido((Contenido) null));
+        assertSame(guardado, gestor.consultar(contenido("Dune", "Herbert")));
+        assertNull(gestor.consultar(contenido("Otro", "Autor")));
+        assertNull(gestor.consultar((Contenido) null));
     }
 
     // ---------- CONTENIDOS: editar ----------
 
     @Test
     void editarContenidoPorIndiceReemplazaElContenido() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
+        gestor.agregar(contenido("Dune", "Herbert"));
         Contenido nuevo = contenido("Emma", "Austen");
 
-        assertTrue(gestor.editarContenido(0, nuevo));
-        assertSame(nuevo, gestor.consultarContenido(0));
+        assertTrue(gestor.editar(0, nuevo));
+        assertSame(nuevo, gestor.consultar(0));
     }
 
     @Test
     void editarContenidoPorIndiceInvalidoONullDevuelveFalse() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
-        assertFalse(gestor.editarContenido(-1, contenido("Emma", "Austen")));
-        assertFalse(gestor.editarContenido(3, contenido("Emma", "Austen")));
-        assertFalse(gestor.editarContenido(0, null));
+        gestor.agregar(contenido("Dune", "Herbert"));
+        assertFalse(gestor.editar(-1, contenido("Emma", "Austen")));
+        assertFalse(gestor.editar(3, contenido("Emma", "Austen")));
+        assertFalse(gestor.editar(0, null));
     }
 
     @Test
     void editarContenidoConUnoQueYaExisteEnOtraPosicionDevuelveFalse() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
-        gestor.agregarContenido(contenido("Emma", "Austen"));
+        gestor.agregar(contenido("Dune", "Herbert"));
+        gestor.agregar(contenido("Emma", "Austen"));
 
-        assertFalse(gestor.editarContenido(0, contenido("Emma", "Austen")));
-        assertEquals("Dune", gestor.consultarContenido(0).getTitulo());
+        assertFalse(gestor.editar(0, contenido("Emma", "Austen")));
+        assertEquals("Dune", gestor.consultar(0).getTitulo());
     }
 
     @Test
     void editarContenidoPorObjetoLoBuscaYReemplaza() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
+        gestor.agregar(contenido("Dune", "Herbert"));
         Contenido nuevo = contenido("Emma", "Austen");
 
-        assertTrue(gestor.editarContenido(contenido("Dune", "Herbert"), nuevo));
-        assertSame(nuevo, gestor.consultarContenido(0));
-        assertFalse(gestor.editarContenido(contenido("NoExiste", "Nadie"), contenido("X", "Y")));
-        assertFalse(gestor.editarContenido(null, nuevo));
+        assertTrue(gestor.editar(contenido("Dune", "Herbert"), nuevo));
+        assertSame(nuevo, gestor.consultar(0));
+        assertFalse(gestor.editar(contenido("NoExiste", "Nadie"), contenido("X", "Y")));
+        assertFalse(gestor.editar(null, nuevo));
     }
 
     // ---------- CONTENIDOS: eliminar y listar ----------
@@ -193,52 +193,52 @@ public class GestorContenidoTest {
     void eliminarContenidoPorIndiceLoDevuelveYCompactaElArreglo() {
         Contenido a = contenido("Dune", "Herbert");
         Contenido b = contenido("Emma", "Austen");
-        gestor.agregarContenido(a);
-        gestor.agregarContenido(b);
+        gestor.agregar(a);
+        gestor.agregar(b);
 
-        assertSame(a, gestor.eliminarContenido(0));
+        assertSame(a, gestor.eliminar(0));
         assertEquals(1, gestor.getCantidadContenidos());
-        assertSame(b, gestor.consultarContenido(0));
+        assertSame(b, gestor.consultar(0));
     }
 
     @Test
     void eliminarContenidoPorIndiceInvalidoDevuelveNull() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
-        assertNull(gestor.eliminarContenido(-1));
-        assertNull(gestor.eliminarContenido(1));
+        gestor.agregar(contenido("Dune", "Herbert"));
+        assertNull(gestor.eliminar(-1));
+        assertNull(gestor.eliminar(1));
         assertEquals(1, gestor.getCantidadContenidos());
     }
 
     @Test
     void eliminarContenidoPorObjeto() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
+        gestor.agregar(contenido("Dune", "Herbert"));
 
-        assertTrue(gestor.eliminarContenido(contenido("Dune", "Herbert")));
+        assertTrue(gestor.eliminar(contenido("Dune", "Herbert")));
         assertEquals(0, gestor.getCantidadContenidos());
-        assertFalse(gestor.eliminarContenido(contenido("Dune", "Herbert")));
-        assertFalse(gestor.eliminarContenido((Contenido) null));
+        assertFalse(gestor.eliminar(contenido("Dune", "Herbert")));
+        assertFalse(gestor.eliminar((Contenido) null));
     }
 
     @Test
     void sePuedeAgregarDespuesDeEliminar() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
-        gestor.eliminarContenido(0);
+        gestor.agregar(contenido("Dune", "Herbert"));
+        gestor.eliminar(0);
 
-        assertTrue(gestor.agregarContenido(contenido("Emma", "Austen")));
+        assertTrue(gestor.agregar(contenido("Emma", "Austen")));
         assertEquals(1, gestor.getCantidadContenidos());
-        assertEquals("Emma", gestor.consultarContenido(0).getTitulo());
+        assertEquals("Emma", gestor.consultar(0).getTitulo());
     }
 
     @Test
     void listarContenidosDevuelveUnaCopiaDelTamanioExacto() {
-        gestor.agregarContenido(contenido("Dune", "Herbert"));
-        gestor.agregarContenido(contenido("Emma", "Austen"));
+        gestor.agregar(contenido("Dune", "Herbert"));
+        gestor.agregar(contenido("Emma", "Austen"));
 
         Contenido[] lista = gestor.listarContenidos();
         assertEquals(2, lista.length);
 
         lista[0] = null; // modificar la copia no afecta al gestor
-        assertNotNull(gestor.consultarContenido(0));
+        assertNotNull(gestor.consultar(0));
     }
 
     @Test
@@ -475,4 +475,50 @@ public class GestorContenidoTest {
         assertTrue(texto.contains("Gestor Contenido"));
         assertTrue(texto.contains("Id gestor: 1"));
     }
+
+    // Pruebas del contrato IAdminCrud aplicado al catálogo.
+    @Test
+    void crudGenericoGestionaContenidosPorObjetoYPorIndice() {
+        IAdminCrud crud = gestor;
+        Contenido primero = contenido("Dune", "Herbert");
+        Contenido segundo = contenido("Emma", "Austen");
+        Contenido editado = contenido("Frankenstein", "Shelley");
+        Contenido otro = contenido("Hamlet", "Shakespeare");
+
+        assertTrue(crud.agregar(primero));
+        assertFalse(crud.agregar(primero));
+        assertTrue(crud.existe(primero));
+        assertSame(primero, crud.consultar(0));
+        assertSame(primero, crud.consultar(primero));
+        assertTrue(crud.editar(0, segundo));
+        assertTrue(crud.editar(segundo, editado));
+        assertSame(editado, crud.consultar(0));
+        assertTrue(crud.agregar(otro));
+        assertSame(editado, crud.eliminar(0));
+        assertSame(otro, crud.consultar(0));
+        assertTrue(crud.eliminar(otro));
+        assertEquals(0, gestor.getCantidadContenidos());
+    }
+
+    @Test
+    void crudGenericoRechazaTiposIncorrectosYSoloGestionaCatalogo() {
+        IAdminCrud crud = gestor;
+        Usuario registrado = usuario("Ana", 1, "ana@uce.edu.ec");
+        assertTrue(gestor.agregarUsuario(registrado));
+
+        assertFalse(crud.agregar(registrado));
+        assertFalse(crud.existe(registrado));
+        assertNull(crud.consultar(registrado));
+        assertFalse(crud.editar(0, registrado));
+        assertFalse(crud.editar(registrado, registrado));
+        assertFalse(crud.eliminar(registrado));
+        assertFalse(crud.agregar(null));
+        assertNull(crud.consultar((Object) null));
+        assertNull(crud.consultar(-1));
+        assertNull(crud.eliminar(0));
+        assertFalse(crud.editar(0, contenido("Dune", "Herbert")));
+        assertEquals(1, gestor.getCantidadUsuarios());
+        assertSame(registrado, gestor.consultarUsuario(0));
+    }
+
 }

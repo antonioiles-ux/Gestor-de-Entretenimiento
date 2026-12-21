@@ -127,7 +127,7 @@ public class MenuSolicitud {
             } while (!valido);
         }
 
-        if (MenuPrincipal.usuarioActivo.agregarSolicitud(nueva)) {
+        if (MenuPrincipal.usuarioActivo.agregar(nueva)) {
             contadorIdSolicitud++;
             System.out.println("\n[SOLICITUD CREADA]:");
             System.out.println(" -> " + nueva + " | Contenidos adjuntos: " + cantidadAdjuntos);
@@ -216,7 +216,7 @@ public class MenuSolicitud {
         int idBuscar = solicitarIdSolicitud(sc, "Ingrese el ID de la solicitud a eliminar: ");
         SolicitudConsumo encontrada = buscarSolicitudPorId(lista, idBuscar);
 
-        if (encontrada != null && MenuPrincipal.usuarioActivo.eliminarSolicitud(encontrada)) {
+        if (encontrada != null && MenuPrincipal.usuarioActivo.eliminar(encontrada)) {
             System.out.println("[SISTEMA]: Solicitud eliminada correctamente.");
         } else {
             System.out.println("[ERROR]: El ID ingresado no coincide con ninguna de tus solicitudes.");

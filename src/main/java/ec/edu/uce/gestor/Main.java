@@ -4,8 +4,7 @@ import ec.edu.uce.gestor.Enum.ClasificacionEdad;
 import ec.edu.uce.gestor.Enum.EstadoSolicitud;
 import ec.edu.uce.gestor.Enum.TipoContenido;
 import ec.edu.uce.gestor.Interface.Consumible;
-import ec.edu.uce.gestor.Interface.GestionableContenido;
-import ec.edu.uce.gestor.Interface.GestionableSolicitudes;
+import ec.edu.uce.gestor.Interface.IAdminCrud;
 import ec.edu.uce.gestor.Interface.Opinable;
 import ec.edu.uce.gestor.Interface.Valorable;
 import ec.edu.uce.gestor.dominio.Contenido;
@@ -43,15 +42,15 @@ public class Main {
 
         // 2. Relaciones (Composición 1:1 y 1:*, Asociación 1:1, Agregación 1:*) + Interfaces CRUD
         GestorContenido gestor = new GestorContenido(1);
-        GestionableContenido catalogo = gestor;
+        IAdminCrud catalogo = gestor;
 
         Usuario usuario = new Usuario("Ana Perez", 1); // Composición 1:1 con Cuenta
         gestor.agregarUsuario(usuario);
 
-        catalogo.agregarContenido(c1);
-        catalogo.agregarContenido(c2);
-        catalogo.agregarContenido(c3);
-        catalogo.agregarContenido(c4);
+        catalogo.agregar(c1);
+        catalogo.agregar(c2);
+        catalogo.agregar(c3);
+        catalogo.agregar(c4);
 
         // Composición 1:* usando interfaces Opinable y Valorable
         Opinable opinable = c1;
@@ -62,7 +61,7 @@ public class Main {
         System.out.println("Promedio valoraciones en '" + c1.getTitulo() + "': " + valorable.calcularPromedioValoraciones());
 
         // Asociación 1:1 y Agregación 1:* (Usuario -> SolicitudConsumo -> Contenido[])
-        GestionableSolicitudes gestorSolicitudes = usuario;
+        IAdminCrud gestorSolicitudes = usuario;
 
         SolicitudConsumo solicitud = new SolicitudConsumo(
                 1, EstadoSolicitud.PENDIENTE,
@@ -72,18 +71,18 @@ public class Main {
         solicitud.setContenido(c1);
         solicitud.setTituloSolicitado(c1.getTitulo());
 
-        gestorSolicitudes.agregarSolicitud(solicitud);
+        gestorSolicitudes.agregar(solicitud);
 
         System.out.println("\n=== 2. CRUD EN GESTOR (POR OBJETO Y POR ÍNDICE) ===");
         Contenido filtroBreakingBad = new Serie(0, "Breaking Bad", "Vince Gilligan", "Drama", null, 0, 0);
-        System.out.println("Consultar por objeto: " + catalogo.consultarContenido(filtroBreakingBad));
-        System.out.println("Consultar por posición (0): " + catalogo.consultarContenido(0));
+        System.out.println("Consultar por objeto: " + catalogo.consultar(filtroBreakingBad));
+        System.out.println("Consultar por posición (0): " + catalogo.consultar(0));
 
         Contenido c1Editado = new Libro(1, "Cien Anios Edicion Especial", "Gabriel Garcia Marquez", "Novela", new Date(), 320, "Edicion de lujo");
-        catalogo.editarContenido(0, c1Editado);
-        System.out.println("Después de editar posición 0: " + catalogo.consultarContenido(0).getTitulo());
+        catalogo.editar(0, c1Editado);
+        System.out.println("Después de editar posición 0: " + ((Contenido) catalogo.consultar(0)).getTitulo());
 
-        catalogo.eliminarContenido(c3); // Elimina Interestelar
+        catalogo.eliminar(c3); // Elimina Interestelar
         System.out.println("Cantidad en catálogo tras eliminar: " + gestor.getCantidadContenidos());
     }
 }

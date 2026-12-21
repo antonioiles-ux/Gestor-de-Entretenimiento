@@ -2,7 +2,7 @@ package ec.edu.uce.gestor.dominio;
 
 import ec.edu.uce.gestor.Enum.EstadoSolicitud;
 import ec.edu.uce.gestor.Enum.TipoContenido;
-import ec.edu.uce.gestor.Interface.GestionableSolicitudes;
+import ec.edu.uce.gestor.Interface.IAdminCrud;
 import ec.edu.uce.gestor.Util.Validaciones;
 
 import java.util.Arrays;
@@ -17,7 +17,7 @@ import java.util.Objects;
  *   si el usuario desaparece, su cuenta también.
  */
 
-public class Usuario implements GestionableSolicitudes {
+public class Usuario implements IAdminCrud {
 
     // CONSTANTE
     public static final String NOMBRE_POR_DEFECTO = "Sin nombre";
@@ -122,13 +122,14 @@ public class Usuario implements GestionableSolicitudes {
         return cantidadSolicitudes;
     }
 
-    // CRUD DE SOLICITUDES DE CONSUMO
+    // CRUD DE SOLICITUDES DE CONSUMO (IAdminCrud)
 
     /**
      * Verifica si ya existe una solicitud igual (según equals() de SolicitudConsumo) en este usuario.
      */
-    public boolean existeSolicitud(SolicitudConsumo solicitud) {
-        if (solicitud == null) {
+    @Override
+    public boolean existe(Object o) {
+        if (!(o instanceof SolicitudConsumo solicitud)) {
             return false;
         }
         for (int i = 0; i < cantidadSolicitudes; i++) {
@@ -156,8 +157,9 @@ public class Usuario implements GestionableSolicitudes {
      *
      * @return true si se agregó, false en caso contrario
      */
-    public boolean agregarSolicitud(SolicitudConsumo solicitud) {
-        if (solicitud == null || existeSolicitud(solicitud)) {
+    @Override
+    public boolean agregar(Object o) {
+        if (!(o instanceof SolicitudConsumo solicitud) || existe(solicitud)) {
             return false;
         }
         if (cantidadSolicitudes == solicitudes.length) {
@@ -176,13 +178,13 @@ public class Usuario implements GestionableSolicitudes {
     /**
      * Crea una solicitud a partir de sus datos y la agrega a este usuario.
      * La fecha se asigna automáticamente con la fecha actual.
-     * Delega en agregarSolicitud(SolicitudConsumo), que verifica que no exista una igual.
+     * Delega en agregar(Object), que verifica que no exista una igual.
      *
      * @return true si se agregó, false si estaba duplicada
      */
-    public boolean agregarSolicitud(int idSolicitud, EstadoSolicitud estado, TipoContenido tipoContenido) {
+    public boolean agregar(int idSolicitud, EstadoSolicitud estado, TipoContenido tipoContenido) {
         SolicitudConsumo nueva = new SolicitudConsumo(idSolicitud, estado, new Date(), tipoContenido);
-        return agregarSolicitud(nueva);
+        return agregar(nueva);
     }
 
     // Consultar
@@ -190,7 +192,8 @@ public class Usuario implements GestionableSolicitudes {
     /**
      * Devuelve la solicitud en la posición indicada (desde 0) o null si está fuera de rango.
      */
-    public SolicitudConsumo consultarSolicitud(int indice) {
+    @Override
+    public SolicitudConsumo consultar(int indice) {
         if (indice >= 0 && indice < cantidadSolicitudes) {
             return solicitudes[indice];
         }
@@ -200,8 +203,9 @@ public class Usuario implements GestionableSolicitudes {
     /**
      * Devuelve la solicitud almacenada que sea igual a la buscada, o null si no existe.
      */
-    public SolicitudConsumo consultarSolicitud(SolicitudConsumo buscada) {
-        if (buscada == null) {
+    @Override
+    public SolicitudConsumo consultar(Object o) {
+        if (!(o instanceof SolicitudConsumo buscada)) {
             return null;
         }
         for (int i = 0; i < cantidadSolicitudes; i++) {
@@ -216,11 +220,12 @@ public class Usuario implements GestionableSolicitudes {
      * Reemplaza la solicitud de la posición indicada por una nueva.
      * Falla si el índice es inválido, si la nueva es null o si ya existe otra igual.
      */
-    public boolean editarSolicitud(int indice, SolicitudConsumo nuevaSolicitud) {
-        if (indice < 0 || indice >= cantidadSolicitudes || nuevaSolicitud == null) {
+    @Override
+    public boolean editar(int indice, Object nuevo) {
+        if (indice < 0 || indice >= cantidadSolicitudes || !(nuevo instanceof SolicitudConsumo nuevaSolicitud)) {
             return false;
         }
-        if (!solicitudes[indice].equals(nuevaSolicitud) && existeSolicitud(nuevaSolicitud)) {
+        if (!solicitudes[indice].equals(nuevaSolicitud) && existe(nuevaSolicitud)) {
             return false;
         }
         nuevaSolicitud.setSolicitante(this);
@@ -231,13 +236,14 @@ public class Usuario implements GestionableSolicitudes {
     /**
      * Busca la solicitud actual y la reemplaza por la nueva (delegando en la versión por índice).
      */
-    public boolean editarSolicitud(SolicitudConsumo actual, SolicitudConsumo nuevaSolicitud) {
-        if (actual == null || nuevaSolicitud == null) {
+    @Override
+    public boolean editar(Object actual, Object nuevo) {
+        if (!(actual instanceof SolicitudConsumo objetoActual) || !(nuevo instanceof SolicitudConsumo nuevaSolicitud)) {
             return false;
         }
         for (int i = 0; i < cantidadSolicitudes; i++) {
-            if (solicitudes[i] != null && solicitudes[i].equals(actual)) {
-                return editarSolicitud(i, nuevaSolicitud);
+            if (solicitudes[i] != null && solicitudes[i].equals(objetoActual)) {
+                return editar(i, nuevaSolicitud);
             }
         }
         return false;
@@ -249,7 +255,7 @@ public class Usuario implements GestionableSolicitudes {
      * @return true si el estado fue válido y se aplicó
      */
     public boolean actualizarEstadoSolicitud(int indice, EstadoSolicitud nuevoEstado) {
-        SolicitudConsumo encontrada = consultarSolicitud(indice);
+        SolicitudConsumo encontrada = consultar(indice);
         if (encontrada == null || nuevoEstado == null) {
             return false;
         }
@@ -283,7 +289,8 @@ public class Usuario implements GestionableSolicitudes {
      *
      * @return la solicitud eliminada o null si el índice es inválido
      */
-    public SolicitudConsumo eliminarSolicitud(int indice) {
+    @Override
+    public SolicitudConsumo eliminar(int indice) {
         if (indice < 0 || indice >= cantidadSolicitudes) {
             return null;
         }
@@ -302,13 +309,14 @@ public class Usuario implements GestionableSolicitudes {
     /**
      * Elimina la solicitud indicada (buscándola con equals). Devuelve true si se eliminó.
      */
-    public boolean eliminarSolicitud(SolicitudConsumo solicitud) {
-        if (solicitud == null) {
+    @Override
+    public boolean eliminar(Object o) {
+        if (!(o instanceof SolicitudConsumo solicitud)) {
             return false;
         }
         for (int i = 0; i < cantidadSolicitudes; i++) {
             if (solicitudes[i] != null && solicitudes[i].equals(solicitud)) {
-                eliminarSolicitud(i);
+                eliminar(i);
                 return true;
             }
         }

@@ -1,5 +1,6 @@
 package ec.edu.uce.gestor.Consola;
 
+import ec.edu.uce.gestor.Consola.MenuPrincipal;
 import ec.edu.uce.gestor.Enum.ClasificacionEdad;
 import ec.edu.uce.gestor.Util.Validaciones;
 
@@ -270,7 +271,7 @@ public class MenuContenido {
     }
 
     private static void guardarEnCatalogo(Contenido nuevo) {
-        if (MenuPrincipal.gestorGlobal.agregarContenido(nuevo)) {
+        if (MenuPrincipal.gestorGlobal.agregar(nuevo)) {
             contadorIdContenido++;
             System.out.println("\n[REGISTRO EXITOSO]: " + nuevo.toString());
         } else {
@@ -408,7 +409,7 @@ public class MenuContenido {
 
         System.out.print("Ingrese nuevo título: ");
         String nuevoTitulo = sc.nextLine();
-        if (c.setTitulo(nuevoTitulo) && MenuPrincipal.gestorGlobal.editarContenido(c, c)) {
+        if (c.setTitulo(nuevoTitulo) && MenuPrincipal.gestorGlobal.editar(c, c)) {
             System.out.println("[EDICIÓN EXITOSA]: " + c.toString());
         } else {
             System.out.println("[ERROR]: Título inválido (use solo letras y espacios).");
@@ -438,7 +439,7 @@ public class MenuContenido {
         } while (!valido);
 
         Contenido c = obtenerContenidoPorId(idBuscar);
-        if (c != null && MenuPrincipal.gestorGlobal.eliminarContenido(c)) {
+        if (c != null && MenuPrincipal.gestorGlobal.eliminar(c)) {
             System.out.println("[SISTEMA]: Contenido eliminado correctamente del catálogo.");
         } else {
             System.out.println("[ERROR]: El ID ingresado no coincide con ninguno de los contenidos mostrados.");

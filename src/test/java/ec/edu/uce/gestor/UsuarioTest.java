@@ -2,6 +2,7 @@ package ec.edu.uce.gestor;
 
 import ec.edu.uce.gestor.Enum.EstadoSolicitud;
 import ec.edu.uce.gestor.Enum.TipoContenido;
+import ec.edu.uce.gestor.Interface.IAdminCrud;
 import ec.edu.uce.gestor.dominio.Contenido;
 import ec.edu.uce.gestor.dominio.Cuenta;
 import ec.edu.uce.gestor.dominio.SolicitudConsumo;
@@ -84,7 +85,7 @@ public class UsuarioTest {
     public void agregarSolicitudValida() {
 
         SolicitudConsumo solicitud = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
-        assertTrue(usuario.agregarSolicitud(solicitud));
+        assertTrue(usuario.agregar(solicitud));
         assertEquals(1, usuario.getCantidadSolicitudes());
     }
 
@@ -93,16 +94,16 @@ public class UsuarioTest {
 
         SolicitudConsumo solicitud1 = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
         SolicitudConsumo solicitud2 = new SolicitudConsumo(2, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
-        assertTrue(usuario.agregarSolicitud(solicitud1));
-        assertFalse(usuario.agregarSolicitud(solicitud2));
+        assertTrue(usuario.agregar(solicitud1));
+        assertFalse(usuario.agregar(solicitud2));
     }
 
     @Test
     public void consultarSolicitudExistente() {
 
         SolicitudConsumo solicitud = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.SERIE);
-        usuario.agregarSolicitud(solicitud);
-        assertNotNull(usuario.consultarSolicitud(0));
+        usuario.agregar(solicitud);
+        assertNotNull(usuario.consultar(0));
     }
 
     @Test
@@ -110,16 +111,16 @@ public class UsuarioTest {
 
         SolicitudConsumo solicitud1 = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
         SolicitudConsumo solicitud2 = new SolicitudConsumo(2, EstadoSolicitud.APROBADA, new java.util.Date(), TipoContenido.PELICULA);
-        usuario.agregarSolicitud(solicitud1);
-        assertTrue(usuario.editarSolicitud(0, solicitud2));
+        usuario.agregar(solicitud1);
+        assertTrue(usuario.editar(0, solicitud2));
     }
 
     @Test
     public void eliminarSolicitudValida() {
 
         SolicitudConsumo solicitud = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.VIDEOJUEGO);
-        usuario.agregarSolicitud(solicitud);
-        assertNotNull(usuario.eliminarSolicitud(0));
+        usuario.agregar(solicitud);
+        assertNotNull(usuario.eliminar(0));
         assertEquals(0, usuario.getCantidadSolicitudes());
     }
 
@@ -129,10 +130,10 @@ public class UsuarioTest {
     public void actualizarEstadoSolicitud() {
 
         SolicitudConsumo solicitud = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE,
-                        new java.util.Date(),
-                        TipoContenido.SERIE
-                );
-        usuario.agregarSolicitud(
+                new java.util.Date(),
+                TipoContenido.SERIE
+        );
+        usuario.agregar(
                 solicitud
         );
 
@@ -160,4 +161,62 @@ public class UsuarioTest {
 
         assertEquals("Id: 1, Nombre: Antonio", usuario.toString());
     }
+
+    // Pruebas del contrato IAdminCrud aplicado a las solicitudes.
+    @Test
+    void crudGenericoGestionaSolicitudesPorObjetoYPorIndice() {
+        IAdminCrud crud = usuario;
+        SolicitudConsumo primera = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE,
+                new Date(), TipoContenido.LIBRO, "Dune");
+        SolicitudConsumo segunda = new SolicitudConsumo(2, EstadoSolicitud.PENDIENTE,
+                new Date(), TipoContenido.SERIE, "Dark");
+        SolicitudConsumo editada = new SolicitudConsumo(3, EstadoSolicitud.PENDIENTE,
+                new Date(), TipoContenido.PELICULA, "Interestelar");
+        SolicitudConsumo otra = new SolicitudConsumo(4, EstadoSolicitud.PENDIENTE,
+                new Date(), TipoContenido.VIDEOJUEGO, "Zelda");
+
+        assertTrue(crud.agregar(primera));
+        assertFalse(crud.agregar(primera));
+        assertTrue(crud.existe(primera));
+        assertSame(primera, crud.consultar(0));
+        assertSame(primera, crud.consultar(primera));
+        assertTrue(crud.editar(0, segunda));
+        assertTrue(crud.editar(segunda, editada));
+        assertSame(editada, crud.consultar(0));
+        assertSame(usuario, editada.getSolicitante());
+        assertTrue(crud.agregar(otra));
+        assertSame(editada, crud.eliminar(0));
+        assertSame(otra, crud.consultar(0));
+        assertTrue(crud.eliminar(otra));
+        assertEquals(0, usuario.getCantidadSolicitudes());
+    }
+
+    @Test
+    void crudGenericoRechazaTiposIncorrectosYNulos() {
+        IAdminCrud crud = usuario;
+        SolicitudConsumo solicitud = new SolicitudConsumo();
+
+        assertFalse(crud.existe("Solicitud"));
+        assertFalse(crud.agregar("Solicitud"));
+        assertFalse(crud.agregar(null));
+        assertNull(crud.consultar("Solicitud"));
+        assertNull(crud.consultar((Object) null));
+        assertNull(crud.consultar(-1));
+        assertFalse(crud.editar(0, "Solicitud"));
+        assertFalse(crud.editar("Solicitud", solicitud));
+        assertFalse(crud.editar(solicitud, null));
+        assertNull(crud.eliminar(0));
+        assertFalse(crud.eliminar("Solicitud"));
+        assertEquals(0, usuario.getCantidadSolicitudes());
+    }
+
+    @Test
+    void agregarSolicitudMedianteSobrecargaDeDatos() {
+        assertTrue(usuario.agregar(10, EstadoSolicitud.PENDIENTE, TipoContenido.LIBRO));
+        SolicitudConsumo solicitud = usuario.consultar(0);
+        assertNotNull(solicitud);
+        assertEquals(10, solicitud.getIdSolicitud());
+        assertSame(usuario, solicitud.getSolicitante());
+    }
+
 }

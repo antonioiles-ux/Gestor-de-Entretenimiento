@@ -1,7 +1,7 @@
 package ec.edu.uce.gestor.dominio;
 
 import ec.edu.uce.gestor.Enum.EstadoCuenta;
-import ec.edu.uce.gestor.Interface.GestionableContenido;
+import ec.edu.uce.gestor.Interface.IAdminCrud;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -12,7 +12,7 @@ import java.util.Objects;
  * - catalogo: guarda cualquier subtipo de Contenido (Libro, Pelicula, Serie, Videojuego).
  * - usuarios: guarda los usuarios registrados en la plataforma.
  */
-public class GestorContenido implements GestionableContenido {
+public class GestorContenido implements IAdminCrud {
 
     //CONSTANTE
     public static final int TAMANIO_INICIAL_ARREGLO = 50;
@@ -70,10 +70,12 @@ public class GestorContenido implements GestionableContenido {
         return this.idGestor > 0;
     }
 
+    // CRUD DEL CATÁLOGO (IAdminCrud)
     // VALIDAR DUPLICADOS
 
-    public boolean existeContenido(Contenido contenido) {
-        if (contenido == null) {
+    @Override
+    public boolean existe(Object o) {
+        if (!(o instanceof Contenido contenido)) {
             return false;
         }
         for (int i = 0; i < cantidadContenidos; i++) {
@@ -91,11 +93,12 @@ public class GestorContenido implements GestionableContenido {
     }
 
     /**
-     * Añade un contenido al catálogo si no es nulo ni está repetido (por ID o por título + autor).
+     * Añade un contenido al catálogo si no es nulo ni está repetido (según equals o por título + autor).
      * Si el arreglo ya no tiene espacio, lo agranda con Arrays.copyOf antes de guardarlo.
      */
-    public boolean agregarContenido(Contenido contenido) {
-        if (contenido == null || existeContenido(contenido)) {
+    @Override
+    public boolean agregar(Object o) {
+        if (!(o instanceof Contenido contenido) || existe(contenido)) {
             return false;
         }
 
@@ -109,11 +112,12 @@ public class GestorContenido implements GestionableContenido {
 
     //Consultar
     /**
-     * Sobrecarga: busca un contenido ya sea por la posicion o el obejto
+     * Sobrecarga: busca un contenido por objeto.
      * Aplica el enfoque del modelo de negocio (buscar por nombre en lugar de ID).
      */
-    public Contenido consultarContenido(Contenido buscado) {
-        if (buscado == null) {
+    @Override
+    public Contenido consultar(Object o) {
+        if (!(o instanceof Contenido buscado)) {
             return null;
         }
 
@@ -129,7 +133,8 @@ public class GestorContenido implements GestionableContenido {
     /**
      * Devuelve el contenido guardado en una posición específica del arreglo (base 0).
      */
-    public Contenido consultarContenido(int indice) {
+    @Override
+    public Contenido consultar(int indice) {
         if (indice >= 0 && indice < cantidadContenidos) {
             return catalogo[indice];
         }
@@ -140,15 +145,15 @@ public class GestorContenido implements GestionableContenido {
     /**
      * Sobrecarga: busca el contenido por la posicion o el objeto.
      */
-    public boolean editarContenido(Contenido actual, Contenido nuevoContenido) {
-
-        if (actual == null || nuevoContenido == null) {
+    @Override
+    public boolean editar(Object actual, Object nuevo) {
+        if (!(actual instanceof Contenido objetoActual) || !(nuevo instanceof Contenido nuevoContenido)) {
             return false;
         }
 
         for (int i = 0; i < cantidadContenidos; i++) {
-            if (catalogo[i] != null && catalogo[i].equals(actual)) {
-                return editarContenido(i, nuevoContenido);
+            if (catalogo[i] != null && catalogo[i].equals(objetoActual)) {
+                return editar(i, nuevoContenido);
             }
         }
 
@@ -158,14 +163,14 @@ public class GestorContenido implements GestionableContenido {
     /**
      * Cambia el contenido ubicado en la posición indicada del arreglo.
      */
-    public boolean editarContenido(int indice, Contenido nuevoContenido) {
-
-        if (indice < 0 || indice >= cantidadContenidos || nuevoContenido == null) {
+    @Override
+    public boolean editar(int indice, Object nuevo) {
+        if (indice < 0 || indice >= cantidadContenidos || !(nuevo instanceof Contenido nuevoContenido)) {
             return false;
         }
 
         if (!catalogo[indice].equals(nuevoContenido)
-                && existeContenido(nuevoContenido)) {
+                && existe(nuevoContenido)) {
             return false;
         }
 
@@ -176,9 +181,10 @@ public class GestorContenido implements GestionableContenido {
     //Eliminar
     /**
      * Quita un contenido del catálogo por la posicion o el objeto, mueve los demás a la izquierda
-     * y recorta el arreglo al tamaño exacto con Arrays.copyOf.
+     * y construye un arreglo de tamaño exacto.
      */
-    public Contenido eliminarContenido(int indice) {
+    @Override
+    public Contenido eliminar(int indice) {
 
         if (indice < 0 || indice >= cantidadContenidos) {
             return null;
@@ -202,15 +208,15 @@ public class GestorContenido implements GestionableContenido {
     /**
      * Sobrecarga: busca el contenido por su posicion u objeto y lo elimina del catálogo.
      */
-    public boolean eliminarContenido(Contenido contenido) {
-
-        if (contenido == null) {
+    @Override
+    public boolean eliminar(Object o) {
+        if (!(o instanceof Contenido contenido)) {
             return false;
         }
 
         for (int i = 0; i < cantidadContenidos; i++) {
             if (catalogo[i] != null && catalogo[i].equals(contenido)) {
-                eliminarContenido(i);
+                eliminar(i);
                 return true;
             }
         }
