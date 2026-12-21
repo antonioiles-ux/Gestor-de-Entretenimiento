@@ -13,6 +13,12 @@ import ec.edu.uce.gestor.Interface.GestionableContenido;
 
 public class SolicitudConsumo implements GestionableContenido {
 
+    // CONSTANTE (arriba junto a los atributos)
+    public static final String TITULO_NO_ESPECIFICADO = "Sin título especificado";
+
+    // NUEVO ATRIBUTO
+    private String tituloSolicitado;
+
     // FINAL: el id se asigna una sola vez, al crear la solicitud
     private final int idSolicitud;
     private Date fechaSolicitud;
@@ -26,25 +32,49 @@ public class SolicitudConsumo implements GestionableContenido {
 
     /** Constructor por defecto. */
     public SolicitudConsumo() {
-        this(0, EstadoSolicitud.PENDIENTE, new Date(), TipoContenido.SIN_ASIGNAR);
+        this(0, EstadoSolicitud.PENDIENTE, new Date(), TipoContenido.SIN_ASIGNAR, TITULO_NO_ESPECIFICADO);
     }
 
-    /** Crea una solicitud con sus datos básicos, sin solicitante y con un arreglo de contenidos vacío (capacidad 20). */
+    /** Constructor existente (mantiene compatibilidad con todo tu código actual). */
     public SolicitudConsumo(int idSolicitud, EstadoSolicitud estado, Date fechaSolicitud, TipoContenido tipoContenido) {
+        this(idSolicitud, estado, fechaSolicitud, tipoContenido, TITULO_NO_ESPECIFICADO);
+    }
+
+    /** Nuevo constructor sobrecargado con título solicitado. */
+    public SolicitudConsumo(int idSolicitud, EstadoSolicitud estado, Date fechaSolicitud,
+                            TipoContenido tipoContenido, String tituloSolicitado) {
         this.idSolicitud = idSolicitud;
         this.estado = (estado != null) ? estado : EstadoSolicitud.PENDIENTE;
         this.fechaSolicitud = fechaSolicitud;
         this.tipoContenido = (tipoContenido != null) ? tipoContenido : TipoContenido.SIN_ASIGNAR;
+        this.tituloSolicitado = (tituloSolicitado != null && !tituloSolicitado.trim().isEmpty())
+                ? tituloSolicitado.trim() : TITULO_NO_ESPECIFICADO;
         this.solicitante = null;
         this.catalogo = new Contenido[20];
         this.cantidadContenidos = 0;
     }
 
-    /** Crea una solicitud con sus datos básicos y la asocia con el usuario solicitante. */
-    public SolicitudConsumo(int idSolicitud, EstadoSolicitud estado, Date fechaSolicitud, TipoContenido tipoContenido, Usuario solicitante) {
-        this(idSolicitud, estado, fechaSolicitud, tipoContenido);
+    /** Constructor con solicitante. */
+    public SolicitudConsumo(int idSolicitud, EstadoSolicitud estado, Date fechaSolicitud,
+                            TipoContenido tipoContenido, Usuario solicitante) {
+        this(idSolicitud, estado, fechaSolicitud, tipoContenido, TITULO_NO_ESPECIFICADO);
         this.solicitante = solicitante;
     }
+
+
+
+    public String getTituloSolicitado() {
+        return tituloSolicitado;
+    }
+
+    public boolean setTituloSolicitado(String tituloSolicitado) {
+        if (!ec.edu.uce.gestor.Util.Validaciones.validarTextoConLetras(tituloSolicitado)) {
+            return false;
+        }
+        this.tituloSolicitado = tituloSolicitado.trim();
+        return true;
+    }
+
 
     /** Devuelve el id de la solicitud. */
     public int getIdSolicitud() {
@@ -252,14 +282,15 @@ public class SolicitudConsumo implements GestionableContenido {
         return false;
     }
 
-    /** Devuelve el id, el estado, la fecha y el tipo de contenido de la solicitud en formato de texto. */
     @Override
     public String toString() {
-        return "id: " + this.getIdSolicitud() + "Estado: " + this.getEstado() + "Fecha: " + this.getFechaSolicitud() + "Tipo de contenido:" + this.getTipoContenido();
+        return "ID: " + this.getIdSolicitud()
+                + " | Título: " + this.getTituloSolicitado()
+                + " | Tipo: " + this.getTipoContenido()
+                + " | Estado: " + this.getEstado()
+                + " | Fecha: " + this.getFechaSolicitud();
     }
-    // EQUALS Y HASHCODE
 
-    /** Dos solicitudes son iguales si tienen el mismo tipo de contenido. */
     @Override
     public boolean equals(Object otro) {
         if (this == otro) {
@@ -268,12 +299,13 @@ public class SolicitudConsumo implements GestionableContenido {
         if (!(otro instanceof SolicitudConsumo s)) {
             return false;
         }
-        return Objects.equals(this.tipoContenido, s.tipoContenido);
+        return Objects.equals(this.tipoContenido, s.tipoContenido)
+                && Objects.equals(this.tituloSolicitado.toLowerCase(), s.tituloSolicitado.toLowerCase());
     }
 
-    /** Genera el hash con los mismos atributos que usa equals(). */
     @Override
     public int hashCode() {
-        return Objects.hash(tipoContenido);
+        return Objects.hash(tipoContenido, tituloSolicitado.toLowerCase());
     }
+
 }

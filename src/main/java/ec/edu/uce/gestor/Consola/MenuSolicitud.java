@@ -67,13 +67,18 @@ public class MenuSolicitud {
         EstadoSolicitud estado = solicitarEstadoSolicitud(sc, "Seleccione estado inicial de la solicitud:");
 
         SolicitudConsumo nueva = new SolicitudConsumo(contadorIdSolicitud, estado, new Date(), tipo);
-
-        // AGREGACIÓN: Asociar un contenido real del catálogo si existen registrados
         int cantidadAdjuntos = 0;
-        if (MenuContenido.mostrarResumenContenidos(tipo.getEtiqueta())) {
+
+        // Elegir entre contenido existente o un título nuevo que aún no está en el catálogo
+        System.out.println("¿Cómo desea especificar el contenido?");
+        System.out.println(" 1. Seleccionar un contenido existente del catálogo");
+        System.out.println(" 2. Ingresar el título de un contenido que aún no existe en el sistema");
+        int modo = MenuPrincipal.leerNumero(sc, "Opción: ");
+
+        if (modo == 1 && MenuContenido.mostrarResumenContenidos(tipo.getEtiqueta())) {
             boolean terminarSeleccion = false;
             do {
-                System.out.print("Ingrese el ID de un contenido para adjuntar (o 0 para omitir): ");
+                System.out.print("Ingrese el ID del contenido para adjuntar (o 0 para omitir): ");
                 String idContTxt = sc.nextLine().trim();
                 if (!Validaciones.validarNumeros(idContTxt)) {
                     System.out.println("[ERROR]: Ingrese un ID numérico.");
@@ -85,6 +90,7 @@ public class MenuSolicitud {
                         Contenido contenido = MenuContenido.obtenerContenidoPorId(idContenido);
                         if (MenuContenido.coincideTipo(contenido, tipo.getEtiqueta())) {
                             if (nueva.agregarContenido(contenido)) {
+                                nueva.setTituloSolicitado(contenido.getTitulo());
                                 cantidadAdjuntos++;
                                 terminarSeleccion = true;
                             } else {
@@ -96,19 +102,41 @@ public class MenuSolicitud {
                     }
                 }
             } while (!terminarSeleccion);
+        } else if (modo == 2) {
+            String tituloNuevo;
+            boolean valido;
+            do {
+                System.out.print("Ingrese el título que desea solicitar (ej. Harry Potter): ");
+                tituloNuevo = sc.nextLine().trim();
+                valido = nueva.setTituloSolicitado(tituloNuevo);
+                if (!valido) {
+                    System.out.println("[ERROR]: El título debe contener al menos una letra.");
+                }
+            } while (!valido);
+        } else {
+            System.out.println("[AVISO]: No hay contenidos de ese tipo. Ingrese el título manualmente.");
+            String tituloNuevo;
+            boolean valido;
+            do {
+                System.out.print("Ingrese el título que desea solicitar (ej. Harry Potter): ");
+                tituloNuevo = sc.nextLine().trim();
+                valido = nueva.setTituloSolicitado(tituloNuevo);
+                if (!valido) {
+                    System.out.println("[ERROR]: El título debe contener al menos una letra.");
+                }
+            } while (!valido);
         }
 
         if (MenuPrincipal.usuarioActivo.agregarSolicitud(nueva)) {
             contadorIdSolicitud++;
             System.out.println("\n[SOLICITUD CREADA]:");
-            System.out.println(" -> ID: " + nueva.getIdSolicitud()
-                    + " | Tipo: " + nueva.getTipoContenido()
-                    + " | Estado: " + nueva.getEstado()
-                    + " | Contenidos adjuntos: " + cantidadAdjuntos);
+            System.out.println(" -> " + nueva + " | Contenidos adjuntos: " + cantidadAdjuntos);
         } else {
-            System.out.println("\n[ERROR]: Ya tienes una solicitud Pendiente duplicada para ese tipo de contenido.");
+            System.out.println("\n[ERROR]: Ya tienes una solicitud registrada para '"
+                    + nueva.getTituloSolicitado() + "' de tipo " + nueva.getTipoContenido() + ".");
         }
     }
+
 
     private static void consultarSolicitud(Scanner sc) {
         SolicitudConsumo[] lista = MenuPrincipal.usuarioActivo.getSolicitudes();
@@ -125,6 +153,7 @@ public class MenuSolicitud {
         for (SolicitudConsumo s : lista) {
             if (s.tieneMismoTipoContenido(temp)) {
                 System.out.println(" -> ID: " + s.getIdSolicitud()
+                        + " | Título: " + s.getTituloSolicitado()
                         + " | Tipo: " + s.getTipoContenido()
                         + " | Estado: " + s.getEstado()
                         + " | Fecha: " + s.getFechaSolicitud());

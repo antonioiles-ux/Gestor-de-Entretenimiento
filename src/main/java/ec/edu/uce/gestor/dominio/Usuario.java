@@ -140,12 +140,14 @@ public class Usuario implements GestionableSolicitudes {
                     && actual.getEstado() == EstadoSolicitud.PENDIENTE
                     && solicitud.getEstado() == EstadoSolicitud.PENDIENTE
                     && actual.getTipoContenido() != TipoContenido.SIN_ASIGNAR
-                    && actual.getTipoContenido() == solicitud.getTipoContenido()) {
+                    && actual.getTipoContenido() == solicitud.getTipoContenido()
+                    && actual.getTituloSolicitado().equalsIgnoreCase(solicitud.getTituloSolicitado())) {
                 return true;
             }
         }
         return false;
     }
+
 
     /**
      * Agrega una solicitud a este usuario.
