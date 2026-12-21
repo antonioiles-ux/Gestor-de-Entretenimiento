@@ -1,17 +1,15 @@
 package ec.edu.uce.gestor.dominio;
 
-import java.util.Arrays;
 import java.util.Date;
 import java.util.Objects;
 import ec.edu.uce.gestor.Enum.EstadoSolicitud;
 import ec.edu.uce.gestor.Enum.TipoContenido;
-import ec.edu.uce.gestor.Interface.GestionableContenido;
 
 /**
  * Representa una solicitud de consumo hecha por un usuario.
  */
 
-public class SolicitudConsumo implements GestionableContenido {
+public class SolicitudConsumo {
 
     // CONSTANTE (arriba junto a los atributos)
     public static final String TITULO_NO_ESPECIFICADO = "Sin título especificado";
@@ -24,13 +22,18 @@ public class SolicitudConsumo implements GestionableContenido {
     private Date fechaSolicitud;
     private EstadoSolicitud estado;
     private TipoContenido tipoContenido;
-
+    private Contenido contenido;
     private Usuario solicitante;
-
-    private Contenido[] catalogo;
-    private int cantidadContenidos;
-
     /** Constructor por defecto. */
+
+    public Contenido getContenido() {
+        return contenido;
+    }
+
+    public void setContenido(Contenido contenido) {
+        this.contenido = contenido;
+    }
+
     public SolicitudConsumo() {
         this(0, EstadoSolicitud.PENDIENTE, new Date(), TipoContenido.SIN_ASIGNAR, TITULO_NO_ESPECIFICADO);
     }
@@ -50,8 +53,6 @@ public class SolicitudConsumo implements GestionableContenido {
         this.tituloSolicitado = (tituloSolicitado != null && !tituloSolicitado.trim().isEmpty())
                 ? tituloSolicitado.trim() : TITULO_NO_ESPECIFICADO;
         this.solicitante = null;
-        this.catalogo = new Contenido[20];
-        this.cantidadContenidos = 0;
     }
 
     /** Constructor con solicitante. */
@@ -60,7 +61,6 @@ public class SolicitudConsumo implements GestionableContenido {
         this(idSolicitud, estado, fechaSolicitud, tipoContenido, TITULO_NO_ESPECIFICADO);
         this.solicitante = solicitante;
     }
-
 
 
     public String getTituloSolicitado() {
@@ -148,138 +148,6 @@ public class SolicitudConsumo implements GestionableContenido {
     /** Asigna el usuario que realiza la solicitud. */
     public void setSolicitante(Usuario solicitante) {
         this.solicitante = solicitante;
-    }
-
-    //CRUD
-    /**
-     * Verifica si ya existe un contenido igual en esta solicitud
-     * (según equals() o con el mismo título y autor, sin distinguir mayúsculas).
-     */
-    public boolean existeContenido(Contenido contenido) {
-        if (contenido == null) {
-            return false;
-        }
-        for (int i = 0; i < cantidadContenidos; i++) {
-            if (catalogo[i].equals(contenido)) {
-                return true;
-            }
-            if (catalogo[i].getTitulo().equalsIgnoreCase(contenido.getTitulo())
-                    && catalogo[i].getAutor().equalsIgnoreCase(contenido.getAutor())) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Adjunta un contenido del catálogo a esta solicitud si no está repetido.
-     * Si el arreglo está lleno, lo agranda automáticamente con Arrays.copyOf.
-     *
-     * @return true si se agregó, false si es null o ya existe
-     */
-    public boolean agregarContenido(Contenido contenido) {
-        if (contenido == null || existeContenido(contenido)) {
-            return false;
-        }
-
-        if (cantidadContenidos == catalogo.length) {
-            catalogo = Arrays.copyOf(catalogo, cantidadContenidos + 1);
-        }
-        catalogo[cantidadContenidos] = contenido;
-        cantidadContenidos++;
-        return true;
-    }
-
-
-    /** Devuelve el contenido en la posición indicada (desde 0) o null si está fuera de rango. */
-    public Contenido consultarContenido(int indice) {
-        if (indice >= 0 && indice < cantidadContenidos) {
-            return catalogo[indice];
-        }
-        return null;
-    }
-
-    /**
-     * Busca un contenido adjunto por su título y autor (atributos del negocio).
-     */
-    public Contenido consultarContenido(Contenido buscado) {
-        if (buscado == null) {
-            return null;
-        }
-        for (Contenido c : catalogo) {
-            if (c != null && c.equals(buscado)) {
-                return c;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Busca un contenido por título y autor y lo reemplaza por otro contenido del catálogo.
-     */
-    public boolean editarContenido(Contenido actual, Contenido nuevoContenido) {
-        if (actual == null || nuevoContenido == null) {
-            return false;
-        }
-        for (int i = 0; i < cantidadContenidos; i++) {
-            if (catalogo[i] != null && catalogo[i].equals(actual)) {
-                return editarContenido(i, nuevoContenido);
-            }
-        }
-        return false;
-    }
-
-
-    /**
-     * Reemplaza el contenido ubicado en la posición indicada por uno nuevo.
-     */
-    public boolean editarContenido(int indice, Contenido nuevoContenido) {
-        if (indice < 0 || indice >= cantidadContenidos || nuevoContenido == null) {
-            return false;
-        }
-        if (!catalogo[indice].equals(nuevoContenido)
-                && existeContenido(nuevoContenido)) {
-            return false;
-        }
-        catalogo[indice] = nuevoContenido;
-        return true;
-    }
-
-    /**
-     * Quita de la solicitud el contenido de la posición indicada y lo devuelve.
-     * Construye un arreglo nuevo de tamaño exacto, sin dejar huecos.
-     *
-     * @return el contenido eliminado o null si el índice es inválido
-     */
-    public Contenido eliminarContenido(int indice) {
-        if (indice < 0 || indice >= cantidadContenidos) {
-            return null;
-        }
-        Contenido eliminado = catalogo[indice];
-        Contenido[] nuevo = new Contenido[cantidadContenidos - 1];
-        for (int i = 0, j = 0; i < cantidadContenidos; i++) {
-            if (i != indice) {
-                nuevo[j++] = catalogo[i];
-            }
-        }
-        catalogo = nuevo;
-        cantidadContenidos--;
-        return eliminado;
-    }
-
-    /** Quita de la solicitud el contenido indicado (buscándolo con equals). Devuelve true si se eliminó. */
-    public boolean eliminarContenido(Contenido contenido) {
-        if (contenido == null) {
-            return false;
-        }
-        for (int i = 0; i < cantidadContenidos; i++) {
-            if (catalogo[i] != null && catalogo[i].equals(contenido)) {
-                eliminarContenido(i);
-                return true;
-            }
-        }
-        return false;
     }
 
     @Override

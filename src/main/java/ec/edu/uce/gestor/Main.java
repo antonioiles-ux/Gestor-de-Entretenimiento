@@ -63,8 +63,15 @@ public class Main {
 
         // Asociación 1:1 y Agregación 1:* (Usuario -> SolicitudConsumo -> Contenido[])
         GestionableSolicitudes gestorSolicitudes = usuario;
-        SolicitudConsumo solicitud = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new Date(), TipoContenido.LIBRO, usuario);
-        solicitud.agregarContenido(c1);
+
+        SolicitudConsumo solicitud = new SolicitudConsumo(
+                1, EstadoSolicitud.PENDIENTE,
+                new Date(), TipoContenido.LIBRO, usuario
+        );
+
+        solicitud.setContenido(c1);
+        solicitud.setTituloSolicitado(c1.getTitulo());
+
         gestorSolicitudes.agregarSolicitud(solicitud);
 
         System.out.println("\n=== 2. CRUD EN GESTOR (POR OBJETO Y POR ÍNDICE) ===");

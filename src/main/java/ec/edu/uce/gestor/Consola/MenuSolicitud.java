@@ -89,12 +89,12 @@ public class MenuSolicitud {
                     } else {
                         Contenido contenido = MenuContenido.obtenerContenidoPorId(idContenido);
                         if (MenuContenido.coincideTipo(contenido, tipo.getEtiqueta())) {
-                            if (nueva.agregarContenido(contenido)) {
-                                nueva.setTituloSolicitado(contenido.getTitulo());
-                                cantidadAdjuntos++;
+                            if (nueva.setTituloSolicitado(contenido.getTitulo())) {
+                                nueva.setContenido(contenido);
+                                cantidadAdjuntos = 1;
                                 terminarSeleccion = true;
                             } else {
-                                System.out.println("[ERROR]: Ese contenido ya está adjunto.");
+                                System.out.println("[ERROR]: Título inválido.");
                             }
                         } else {
                             System.out.println("[ERROR]: El ID debe corresponder a un contenido de tipo " + tipo + ".");
@@ -158,12 +158,10 @@ public class MenuSolicitud {
                         + " | Estado: " + s.getEstado()
                         + " | Fecha: " + s.getFechaSolicitud());
 
-                int i = 0;
-                Contenido adjunto = s.consultarContenido(i);
-                while (adjunto != null) {
+                Contenido adjunto = s.getContenido();
+
+                if (adjunto != null) {
                     System.out.println("    * Contenido adjunto: " + adjunto.getTitulo());
-                    i++;
-                    adjunto = s.consultarContenido(i);
                 }
                 encontrada = true;
             }
