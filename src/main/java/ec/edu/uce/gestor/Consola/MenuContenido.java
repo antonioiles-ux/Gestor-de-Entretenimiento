@@ -275,7 +275,7 @@ public class MenuContenido {
             nuevo.setCreador(MenuPrincipal.usuarioActivo);
         }
 
-        if (MenuPrincipal.gestorGlobal.agregarContenido(nuevo)) {
+        if (MenuPrincipal.gestorGlobal.agregar(nuevo)) {
             contadorIdContenido++;
             System.out.println("\n[REGISTRO EXITOSO]: " + nuevo.toString());
         } else {
@@ -419,7 +419,7 @@ public class MenuContenido {
 
         System.out.print("Ingrese nuevo título: ");
         String nuevoTitulo = sc.nextLine();
-        if (c.setTitulo(nuevoTitulo) && MenuPrincipal.gestorGlobal.editarContenido(c, c)) {
+        if (c.setTitulo(nuevoTitulo) && MenuPrincipal.gestorGlobal.editar(c, c)) {
             System.out.println("[EDICIÓN EXITOSA]: " + c.toString());
         } else {
             System.out.println("[ERROR]: Título inválido (use solo letras y espacios).");
@@ -460,7 +460,7 @@ public class MenuContenido {
             return;
         }
 
-        if (MenuPrincipal.gestorGlobal.eliminarContenido(c)) {
+        if (MenuPrincipal.gestorGlobal.eliminar(c)) {
             System.out.println("[SISTEMA]: Contenido eliminado correctamente del catálogo.");
         } else {
             System.out.println("[ERROR]: No se pudo eliminar el contenido.");
