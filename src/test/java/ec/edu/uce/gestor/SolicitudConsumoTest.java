@@ -328,8 +328,11 @@ public class SolicitudConsumoTest {
 
     @Test
     void toStringContieneLosDatosPrincipales() {
+        solicitud.setTituloSolicitado("Harry Potter");
         String texto = solicitud.toString();
-        assertTrue(texto.contains("id: 1"));
+
+        assertTrue(texto.contains("ID: 1"));
+        assertTrue(texto.contains("Harry Potter"));
         assertTrue(texto.contains(String.valueOf(EstadoSolicitud.PENDIENTE)));
         assertTrue(texto.contains(String.valueOf(TipoContenido.SIN_ASIGNAR)));
     }
