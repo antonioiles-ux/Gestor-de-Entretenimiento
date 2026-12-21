@@ -1,6 +1,5 @@
 package ec.edu.uce.gestor.Consola;
 
-import ec.edu.uce.gestor.Consola.MenuPrincipal;
 import ec.edu.uce.gestor.Enum.ClasificacionEdad;
 import ec.edu.uce.gestor.Util.Validaciones;
 
@@ -271,7 +270,12 @@ public class MenuContenido {
     }
 
     private static void guardarEnCatalogo(Contenido nuevo) {
-        if (MenuPrincipal.gestorGlobal.agregar(nuevo)) {
+        // Si es un usuario normal (no admin), se guarda como dueño del contenido
+        if (!MenuPrincipal.esAdmin && MenuPrincipal.usuarioActivo != null) {
+            nuevo.setCreador(MenuPrincipal.usuarioActivo);
+        }
+
+        if (MenuPrincipal.gestorGlobal.agregarContenido(nuevo)) {
             contadorIdContenido++;
             System.out.println("\n[REGISTRO EXITOSO]: " + nuevo.toString());
         } else {
@@ -407,9 +411,15 @@ public class MenuContenido {
             return;
         }
 
+        if (!MenuPrincipal.esAdmin && (c.getCreador() == null || !c.getCreador().equals(MenuPrincipal.usuarioActivo))) {
+            System.out.println("[ACCESO DENEGADO]: Solo puedes editar los contenidos que tú registraste.");
+            return;
+        }
+
+
         System.out.print("Ingrese nuevo título: ");
         String nuevoTitulo = sc.nextLine();
-        if (c.setTitulo(nuevoTitulo) && MenuPrincipal.gestorGlobal.editar(c, c)) {
+        if (c.setTitulo(nuevoTitulo) && MenuPrincipal.gestorGlobal.editarContenido(c, c)) {
             System.out.println("[EDICIÓN EXITOSA]: " + c.toString());
         } else {
             System.out.println("[ERROR]: Título inválido (use solo letras y espacios).");
@@ -439,11 +449,23 @@ public class MenuContenido {
         } while (!valido);
 
         Contenido c = obtenerContenidoPorId(idBuscar);
-        if (c != null && MenuPrincipal.gestorGlobal.eliminar(c)) {
+        if (c == null) {
+            System.out.println("[ERROR]: El ID ingresado no coincide con ninguno de los contenidos mostrados.");
+            return;
+        }
+
+        // Validar que sea el dueño o el Administrador
+        if (!MenuPrincipal.esAdmin && (c.getCreador() == null || !c.getCreador().equals(MenuPrincipal.usuarioActivo))) {
+            System.out.println("[ACCESO DENEGADO]: Solo puedes eliminar los contenidos que tú registraste.");
+            return;
+        }
+
+        if (MenuPrincipal.gestorGlobal.eliminarContenido(c)) {
             System.out.println("[SISTEMA]: Contenido eliminado correctamente del catálogo.");
         } else {
-            System.out.println("[ERROR]: El ID ingresado no coincide con ninguno de los contenidos mostrados.");
+            System.out.println("[ERROR]: No se pudo eliminar el contenido.");
         }
+
     }
 
     private static void menuCatalogo(Scanner sc) {
