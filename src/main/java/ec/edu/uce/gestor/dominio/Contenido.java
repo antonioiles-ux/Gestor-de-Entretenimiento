@@ -28,6 +28,8 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
     private String autor;
     private String genero;
     private Date fechaPublicacion;
+    private Usuario creador;
+
 
     // RELACIÓN DE COMPOSICIÓN
     private Opinion[] opiniones;
@@ -56,6 +58,18 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
     }
 
     // GETTERS Y SETTERS
+
+    public Usuario getCreador() {
+        return creador;
+    }
+
+    public boolean setCreador(Usuario creador) {
+        if (creador == null) {
+            return false;
+        }
+        this.creador = creador;
+        return true;
+    }
 
     public int getIdContenido() {
         return idContenido;
