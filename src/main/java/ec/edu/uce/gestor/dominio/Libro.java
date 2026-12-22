@@ -66,23 +66,6 @@ public class Libro extends Contenido {
         return this.numeroPaginas > otroLibro.numeroPaginas;
     }
 
-    // --- EQUALS Y HASHCODE ---
-    @Override
-    public boolean equals(Object otro) {
-        if (this == otro) {
-            return true;
-        }
-        if (!(otro instanceof Libro l)) {
-            return false;
-        }
-        return super.equals(l);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode());
-    }
-
     @Override
     public String toString() {
         return super.toString() + ", Número de páginas: " + this.getNumeroPaginas() + ", Descripcion: " +

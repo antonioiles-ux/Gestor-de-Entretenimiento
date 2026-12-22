@@ -77,20 +77,4 @@ public class Pelicula extends Contenido {
         return this.clasificacion == otraPelicula.clasificacion;
     }
 
-    // --- EQUALS Y HASHCODE ---
-    @Override
-    public boolean equals(Object otro) {
-        if (this == otro) {
-            return true;
-        }
-        if (!(otro instanceof Pelicula p)) {
-            return false;
-        }
-        return super.equals(p);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode());
-    }
 }

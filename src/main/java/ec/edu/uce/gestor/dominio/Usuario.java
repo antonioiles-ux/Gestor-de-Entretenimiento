@@ -47,7 +47,7 @@ public class Usuario implements IAdminCrud {
      * Crea un usuario con nombre e id; su cuenta y su arreglo de solicitudes se inicializan aquí.
      */
     public Usuario(String nombreCompleto, int idUsuario) {
-        super();
+
         this.nombreCompleto = nombreCompleto;
         this.idUsuario = idUsuario;
         this.cuenta = new Cuenta();

@@ -14,6 +14,7 @@ public class Opinion {
     public static final String SIN_FECHA_EDICION = "Sin fecha de edicion";
 
     // ATRIBUTOS
+    public static int contador;
     private final int idOpinion;
     private String comentario;
     private final String fechaRegistroOp;
@@ -26,21 +27,21 @@ public class Opinion {
 
     /** Constructor por defecto. */
     public Opinion() {
-        this(0, "sin comentario", "sin fecha de registro", SIN_FECHA_EDICION);
+        this("sin comentario", "sin fecha de registro", SIN_FECHA_EDICION);
     }
 
     /** Crea una opinión con sus datos básicos, sin usuario ni contenido asociados. */
-    public Opinion(int idOpinion, String comentario, String fechaRegistroOp, String fechaEdicion) {
-        this.idOpinion = idOpinion;
+    public Opinion(String comentario, String fechaRegistroOp, String fechaEdicion) {
+        this.idOpinion = contador++;
         this.comentario = comentario;
         this.fechaRegistroOp = fechaRegistroOp;
         this.fechaEdicion = fechaEdicion;
     }
 
     /** Crea una opinión con sus datos básicos y la asocia con el usuario que la escribió y el contenido opinado. */
-    public Opinion(int idOpinion, String comentario, String fechaRegistroOp, String fechaEdicion,
+    public Opinion(String comentario, String fechaRegistroOp, String fechaEdicion,
                    Usuario usuario, Contenido contenido) {
-        this(idOpinion, comentario, fechaRegistroOp, fechaEdicion);
+        this(comentario, fechaRegistroOp, fechaEdicion);
         this.usuario = usuario;
         this.contenido = contenido;
     }

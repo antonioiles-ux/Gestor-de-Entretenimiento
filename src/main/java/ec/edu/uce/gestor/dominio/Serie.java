@@ -74,21 +74,4 @@ public class Serie extends Contenido {
         }
         return this.numeroTemporadas > otraSerie.numeroTemporadas;
     }
-
-    // --- EQUALS Y HASHCODE ---
-    @Override
-    public boolean equals(Object otro) {
-        if (this == otro) {
-            return true;
-        }
-        if (!(otro instanceof Serie s)) {
-            return false;
-        }
-        return super.equals(s);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode());
-    }
 }

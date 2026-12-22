@@ -24,7 +24,7 @@ public class Videojuego extends Contenido {
         this.clasificacionEdad = (clasificacionEdad != null) ? clasificacionEdad : ClasificacionEdad.SIN_CLASIFICACION;
     }
 
-    public String getPlataforma(){
+    public String getPlataforma() {
         return plataforma;
     }
 
@@ -50,7 +50,7 @@ public class Videojuego extends Contenido {
 
 
     @Override
-    public String toString(){
+    public String toString() {
         return super.toString() + ", Plataforma: " + this.getPlataforma() + ", Clasificacion de Edad: " +
                 this.getClasificacionEdad() + ", ";
     }
@@ -81,20 +81,4 @@ public class Videojuego extends Contenido {
         return this.plataforma.equalsIgnoreCase(otroVideojuego.plataforma);
     }
 
-    // --- EQUALS Y HASHCODE ---
-    @Override
-    public boolean equals(Object otro) {
-        if (this == otro) {
-            return true;
-        }
-        if (!(otro instanceof Videojuego v)) {
-            return false;
-        }
-        return super.equals(v);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode());
-    }
 }

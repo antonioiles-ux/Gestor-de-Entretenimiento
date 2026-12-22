@@ -14,12 +14,12 @@ public class OpinionTest {
 
     @BeforeEach
     void setUp() {
-        opinion = new Opinion(1, "Muy buen contenido", "13/12/2026", Opinion.SIN_FECHA_EDICION);
+        opinion = new Opinion("Muy buen contenido", "13/12/2026", Opinion.SIN_FECHA_EDICION);
     }
 
     /** Contenido es abstracta: se crea una subclase mínima solo para las pruebas. */
     private Contenido contenidoDePrueba() {
-        return new Contenido(1, "Titulo", "Autor", "Genero", null) {
+        return new Contenido( 1,"Titulo", "Autor", "Genero", null) {
             @Override
             public int calcularTiempoConsumo() {
                 return 0;
@@ -54,7 +54,7 @@ public class OpinionTest {
     void constructorCompletoAsociaUsuarioYContenido() {
         Usuario usuario = new Usuario("Jose", 1);
         Contenido contenido = contenidoDePrueba();
-        Opinion o = new Opinion(2, "Comentario", "13/12/2026", Opinion.SIN_FECHA_EDICION, usuario, contenido);
+        Opinion o = new Opinion("Comentario", "13/12/2026", Opinion.SIN_FECHA_EDICION, usuario, contenido);
 
         assertSame(usuario, o.getUsuario());
         assertSame(contenido, o.getContenido());
@@ -109,7 +109,7 @@ public class OpinionTest {
 
     @Test
     void copiarDesdeCopiaElComentario() {
-        Opinion otra = new Opinion(2, "Comentario copiado", "13/12/2026", Opinion.SIN_FECHA_EDICION);
+        Opinion otra = new Opinion("Comentario copiado", "13/12/2026", Opinion.SIN_FECHA_EDICION);
         assertTrue(opinion.copiarDesde(otra));
         assertEquals("Comentario copiado", opinion.getComentario());
         assertEquals(1, opinion.getIdOpinion()); // el id no cambia
@@ -123,7 +123,7 @@ public class OpinionTest {
 
     @Test
     void copiarDesdeConComentarioInvalidoDevuelveFalse() {
-        Opinion vacia = new Opinion(2, "", "13/12/2026", Opinion.SIN_FECHA_EDICION);
+        Opinion vacia = new Opinion("", "13/12/2026", Opinion.SIN_FECHA_EDICION);
         assertFalse(opinion.copiarDesde(vacia));
         assertEquals("Muy buen contenido", opinion.getComentario());
     }
@@ -131,8 +131,8 @@ public class OpinionTest {
     @Test
     void equalsCompararPorComentario() {
 
-        Opinion igual = new Opinion(99, "Muy buen contenido", "otra fecha", "otra edicion");
-        Opinion distinto = new Opinion(1, "Comentario diferente", "13/12/2026", Opinion.SIN_FECHA_EDICION);
+        Opinion igual = new Opinion("Muy buen contenido", "otra fecha", "otra edicion");
+        Opinion distinto = new Opinion("Comentario diferente", "13/12/2026", Opinion.SIN_FECHA_EDICION);
 
         assertEquals(opinion, opinion);
         assertEquals(opinion, igual);
@@ -143,7 +143,7 @@ public class OpinionTest {
 
     @Test
     void opinionesigualesTienenElMismoHashCode() {
-        Opinion igual = new Opinion(1, "Muy buen contenido", "otra fecha", "otra edicion");
+        Opinion igual = new Opinion("Muy buen contenido", "otra fecha", "otra edicion");
         assertEquals(opinion.hashCode(), igual.hashCode());
     }
 

@@ -196,7 +196,7 @@ public class MenuOpinion {
         Contenido c = op.getContenido();
 
         // Se crea la opinión actualizada conservando sus atributos final.
-        Opinion nuevaOpinion = new Opinion(op.getIdOpinion(), nuevoComentario, op.getFechaRegistroOp(), obtenerFechaActual(), op.getUsuario(), c);
+        Opinion nuevaOpinion = new Opinion(nuevoComentario, op.getFechaRegistroOp(), obtenerFechaActual(), op.getUsuario(), c);
 
         // Se utiliza el método CRUD editarOpinion.
         if (c.editarOpinion(op, nuevaOpinion)) {

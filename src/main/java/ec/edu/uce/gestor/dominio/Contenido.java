@@ -1,6 +1,7 @@
 package ec.edu.uce.gestor.dominio;
 
 import ec.edu.uce.gestor.Interface.Consumible;
+import ec.edu.uce.gestor.Interface.IAdminCrud;
 import ec.edu.uce.gestor.Interface.Opinable;
 import ec.edu.uce.gestor.Interface.Valorable;
 import ec.edu.uce.gestor.Util.Validaciones;
@@ -196,6 +197,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
      *
      * @return true si se agregó, false en caso contrario
      */
+
     public boolean agregarOpinion(Opinion opinion) {
 
         if (opinion == null || existeOpinion(opinion)) {
@@ -218,13 +220,14 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
      * @return true si se agregó, false si estaba duplicada
      */
     public boolean agregarOpinion(int idOpinion, String comentario, String fechaRegistroOp, String fechaEdicion, Usuario usuario) {
-        Opinion nueva = new Opinion(idOpinion, comentario, fechaRegistroOp, fechaEdicion, usuario, this);
+        Opinion nueva = new Opinion(comentario, fechaRegistroOp, fechaEdicion, usuario, this);
         return agregarOpinion(nueva);
     }
 
     // Consultar
 
     /** Devuelve la opinión en la posición indicada (desde 0) o null si está fuera de rango. */
+
     public Opinion consultarOpinion(int indice) {
         if (indice >= 0 && indice < opiniones.length) {
             return opiniones[indice];
@@ -233,6 +236,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
     }
 
     /** Devuelve la opinión almacenada que sea igual a la buscada, o null si no existe. */
+
     public Opinion consultarOpinion(Opinion buscada) {
         if (buscada == null) return null;
         for (Opinion o : opiniones) {
@@ -250,6 +254,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
      * Falla si el índice es inválido, si la nueva es null o si otra opinión ya tiene
      * el mismo comentario o el mismo usuario.
      */
+
     public boolean editarOpinion(int indice, Opinion nuevaOpinion) {
         if (indice < 0 || indice >= opiniones.length || nuevaOpinion == null) {
             return false;
@@ -269,6 +274,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
     }
 
     /** Busca la opinión actual y la reemplaza por la nueva. */
+
     public boolean editarOpinion(Opinion actual, Opinion nuevaOpinion) {
         if (actual == null || nuevaOpinion == null) return false;
         for (int i = 0; i < opiniones.length; i++) {
@@ -287,6 +293,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
      *
      * @return la opinión eliminada o null si el índice es inválido
      */
+
     public Opinion eliminarOpinion(int indice) {
         if (indice < 0 || indice >= opiniones.length) {
             return null;
@@ -304,6 +311,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
     }
 
     /** Elimina la opinión indicada. Devuelve true si se eliminó. */
+
     public boolean eliminarOpinion(Opinion opinion) {
         if (opinion == null) return false;
         for (int i = 0; i < opiniones.length; i++) {
@@ -318,6 +326,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
     // CRUD DE VALORACION
 
     /** Verifica si ya existe una valoración igual o del mismo usuario en este contenido. */
+
     public boolean existeValoracion(Valoracion valoracion) {
         if (valoracion == null || valoracion.getUsuario() == null) return false;
         for (Valoracion v : valoraciones) {
@@ -331,6 +340,11 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
         }
         return false;
     }
+
+//    @Override
+//    public boolean agregar(Object o){
+//
+//    }
 
     // Crear
 

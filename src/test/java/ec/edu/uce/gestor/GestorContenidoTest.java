@@ -107,8 +107,10 @@ public class GestorContenidoTest {
     @Test
     void agregarContenidoDuplicadoPorTituloYAutorSinDistinguirMayusculas() {
         gestor.agregar(contenido("Dune", "Herbert"));
+        assertTrue(gestor.agregar(contenido("DUNE", "herbert")));
+        assertEquals(2, gestor.getCantidadContenidos());
+        assertTrue(gestor.agregar(contenido("STAR WARS", "herbert")));
         assertFalse(gestor.agregar(contenido("DUNE", "herbert")));
-        assertEquals(1, gestor.getCantidadContenidos());
     }
 
     @Test

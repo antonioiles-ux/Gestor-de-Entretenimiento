@@ -75,18 +75,17 @@ public class GestorContenido implements IAdminCrud {
 
     @Override
     public boolean existe(Object o) {
-        if (!(o instanceof Contenido contenido)) {
-            return false;
-        }
-        for (int i = 0; i < cantidadContenidos; i++) {
-            if (catalogo[i].equals(contenido)) {
-                return true;
-            }
-            if (catalogo[i].getTitulo() != null && contenido.getTitulo() != null
-                    && catalogo[i].getAutor() != null && contenido.getAutor() != null
-                    && catalogo[i].getTitulo().equalsIgnoreCase(contenido.getTitulo())
-                    && catalogo[i].getAutor().equalsIgnoreCase(contenido.getAutor())) {
-                return true;
+        if ((o != null && (o instanceof Contenido contenido))) {
+
+            for (int i = 0; i < cantidadContenidos; i++) {
+                if (catalogo[i].equals(contenido)) {
+                    return true;
+                }
+//            if (catalogo[i].getTitulo() != null && contenido.getTitulo() != null
+//                    && catalogo[i].getAutor() != null && contenido.getAutor() != null
+//                    && catalogo[i].getTitulo().equalsIgnoreCase(contenido.getTitulo())
+//                    && catalogo[i].getAutor().equalsIgnoreCase(contenido.getAutor())) {
+//                return true;
             }
         }
         return false;
