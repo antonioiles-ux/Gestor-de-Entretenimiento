@@ -295,23 +295,22 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
      */
 
     public Opinion eliminarOpinion(int indice) {
-        if (indice < 0 || indice >= opiniones.length) {
+        if (indice < 0 || indice >= cantidadOpiniones) {
             return null;
         }
+
         Opinion eliminada = opiniones[indice];
-        Opinion[] nuevo = new Opinion[opiniones.length - 1];
-        for (int i = 0, j = 0; i < opiniones.length; i++) {
-            if (i != indice) {
-                nuevo[j++] = opiniones[i];
-            }
+
+        for (int i = indice; i < cantidadOpiniones - 1; i++) {
+            opiniones [i] = opiniones[i + 1];
         }
-        opiniones = nuevo;
+
+        opiniones = Arrays.copyOf(opiniones,opiniones.length - 1);
         cantidadOpiniones --;
         return eliminada;
     }
 
     /** Elimina la opinión indicada. Devuelve true si se eliminó. */
-
     public boolean eliminarOpinion(Opinion opinion) {
         if (opinion == null) return false;
         for (int i = 0; i < opiniones.length; i++) {
@@ -447,17 +446,17 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
      * @return la valoración eliminada o null si el índice es inválido
      */
     public Valoracion eliminarValoracion(int indice) {
-        if (indice < 0 || indice >= valoraciones.length) {
+        if (indice < 0 || indice >= cantidadValoraciones) {
             return null;
         }
+
         Valoracion eliminada = valoraciones[indice];
-        Valoracion[] nuevo = new Valoracion[valoraciones.length - 1];
-        for (int i = 0, j = 0; i < valoraciones.length; i++) {
-            if (i != indice) {
-                nuevo[j++] = valoraciones[i];
-            }
+
+        for (int i = indice; i < cantidadValoraciones - 1; i++) {
+            valoraciones [i] = valoraciones[i + 1];
         }
-        valoraciones = nuevo;
+
+        valoraciones = Arrays.copyOf(valoraciones, valoraciones.length - 1);
         cantidadValoraciones --;
         return eliminada;
     }

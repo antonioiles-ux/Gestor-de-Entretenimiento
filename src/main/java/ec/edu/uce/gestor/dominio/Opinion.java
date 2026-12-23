@@ -13,9 +13,10 @@ public class Opinion {
     //CONSTANTE
     public static final String SIN_FECHA_EDICION = "Sin fecha de edicion";
 
-    // ATRIBUTOS
+    // ATRIBUTO ID AUTOMATIC
     public static int contador;
     private final int idOpinion;
+    // ATRIBUTOS
     private String comentario;
     private final String fechaRegistroOp;
     private String fechaEdicion;

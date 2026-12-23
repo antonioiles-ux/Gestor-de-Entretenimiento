@@ -168,8 +168,7 @@ public class GestorContenido implements IAdminCrud {
             return false;
         }
 
-        if (!catalogo[indice].equals(nuevoContenido)
-                && existe(nuevoContenido)) {
+        if (!catalogo[indice].equals(nuevoContenido) && existe(nuevoContenido)) {
             return false;
         }
 
@@ -190,17 +189,13 @@ public class GestorContenido implements IAdminCrud {
         }
 
         Contenido eliminado = catalogo[indice];
-        Contenido[] nuevo = new Contenido[cantidadContenidos - 1];
 
-        for (int i = 0, j = 0; i < cantidadContenidos; i++) {
-            if (i != indice) {
-                nuevo[j++] = catalogo[i];
-            }
+        for (int i = indice; i < cantidadContenidos - 1; i++) {
+            catalogo [i] = catalogo[i + 1];
         }
 
-        catalogo = nuevo;
+        catalogo = Arrays.copyOf(catalogo, catalogo.length - 1);
         cantidadContenidos--;
-
         return eliminado;
     }
 
@@ -258,21 +253,24 @@ public class GestorContenido implements IAdminCrud {
 
     /**
      * Agrega un usuario usando el contador cantidadUsuarios.
-     * Si se llena la capacidad inicial, amplía el arreglo con un auxiliar.
+     * Falla si es null o si ya existe uno igual.
+     * Si el arreglo se llena, aumenta su capacidad en una posición con Arrays.copyOf.
+     *
+     * @return true si se agregó, false en caso contrario
      */
     public boolean agregarUsuario(Usuario usuario) {
+
         if (usuario == null || existeUsuario(usuario)) {
             return false;
         }
+
         if (cantidadUsuarios == usuarios.length) {
-            Usuario[] aux = new Usuario[usuarios.length + TAMANIO_INICIAL_ARREGLO];
-            for (int i = 0; i < cantidadUsuarios; i++) {
-                aux[i] = usuarios[i];
-            }
-            usuarios = aux;
+            usuarios = Arrays.copyOf(usuarios, cantidadUsuarios + 1);
         }
+
         usuarios[cantidadUsuarios] = usuario;
         cantidadUsuarios++;
+
         return true;
     }
 
@@ -346,15 +344,14 @@ public class GestorContenido implements IAdminCrud {
         if (indice < 0 || indice >= cantidadUsuarios) {
             return null;
         }
+
         Usuario eliminado = usuarios[indice];
-        Usuario[] aux = new Usuario[usuarios.length];
-        for (int i = 0, j = 0; i < cantidadUsuarios; i++) {
-            if (i != indice) {
-                aux[j++] = usuarios[i];
-            }
+
+        for (int i = indice; i < cantidadUsuarios - 1; i++) {
+            usuarios [i] = usuarios [i + 1];
         }
 
-        usuarios = aux;
+        usuarios = Arrays.copyOf(usuarios,usuarios.length - 1);
         cantidadUsuarios--;
         return eliminado;
     }
@@ -378,7 +375,6 @@ public class GestorContenido implements IAdminCrud {
     /**
      * Devuelve una copia limpia del arreglo con solo los usuarios activos.
      */
-
     public Usuario[] listarUsuarios() {
         return Arrays.copyOf(usuarios, cantidadUsuarios);
     }

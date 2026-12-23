@@ -159,19 +159,19 @@ public class Usuario implements IAdminCrud {
      */
     @Override
     public boolean agregar(Object o) {
-        if (!(o instanceof SolicitudConsumo solicitud) || existe(solicitud)) {
+
+        if (o == null || existe(o)) {
             return false;
         }
-        if (cantidadSolicitudes == solicitudes.length) {
-            SolicitudConsumo[] aux = new SolicitudConsumo[solicitudes.length + TAMANIO_INICIAL_ARREGLO];
-            for (int i = 0; i < cantidadSolicitudes; i++) {
-                aux[i] = solicitudes[i];
-            }
-            solicitudes = aux;
-        }
+
+        SolicitudConsumo solicitud = (SolicitudConsumo) o;
+
         solicitud.setSolicitante(this);
+
+        solicitudes = Arrays.copyOf(solicitudes, cantidadSolicitudes + 1);
         solicitudes[cantidadSolicitudes] = solicitud;
         cantidadSolicitudes++;
+
         return true;
     }
 
@@ -294,14 +294,15 @@ public class Usuario implements IAdminCrud {
         if (indice < 0 || indice >= cantidadSolicitudes) {
             return null;
         }
+
         SolicitudConsumo eliminada = solicitudes[indice];
-        SolicitudConsumo[] aux = new SolicitudConsumo[solicitudes.length];
-        for (int i = 0, j = 0; i < cantidadSolicitudes; i++) {
-            if (i != indice) {
-                aux[j++] = solicitudes[i];
-            }
+
+        for (int i = indice; i < cantidadSolicitudes - 1; i++) {
+            solicitudes[i] = solicitudes[i + 1];
+
         }
-        solicitudes = aux;
+
+        solicitudes = Arrays.copyOf(solicitudes, solicitudes.length - 1);
         cantidadSolicitudes--;
         return eliminada;
     }
