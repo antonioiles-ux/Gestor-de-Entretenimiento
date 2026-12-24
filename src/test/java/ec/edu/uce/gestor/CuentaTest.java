@@ -25,7 +25,6 @@ public class CuentaTest {
     @Test
     void constructorPorDefectoUsaValoresPorDefecto() {
         Cuenta c = new Cuenta();
-        assertEquals(0, c.getIdCuenta());
         assertEquals(Cuenta.CORREO_POR_DEFECTO, c.getCorreoElectronico());
         assertEquals(Cuenta.CONTRASENA_POR_DEFECTO, c.getContrasena());
         assertNotNull(c.getFechaRegistro());
@@ -34,7 +33,6 @@ public class CuentaTest {
 
     @Test
     void constructorConParametrosAsignaTodosLosDatos() {
-        assertEquals(1, cuenta.getIdCuenta());
         assertEquals("jose@uce.edu.ec", cuenta.getCorreoElectronico());
         assertEquals("clave123", cuenta.getContrasena());
         assertEquals(fecha, cuenta.getFechaRegistro());
@@ -142,7 +140,6 @@ public class CuentaTest {
     @Test
     void toStringContieneLosDatosPrincipales() {
         String texto = cuenta.toString();
-        assertTrue(texto.contains("Id Cuenta: 1"));
         assertTrue(texto.contains("jose@uce.edu.ec"));
         assertTrue(texto.contains("Activa"));
     }

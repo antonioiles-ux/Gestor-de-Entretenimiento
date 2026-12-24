@@ -178,7 +178,7 @@ public class Usuario implements IAdminCrud {
      *
      * @return true si se agregó, false si estaba duplicada
      */
-    public boolean agregar(int idSolicitud, EstadoSolicitud estado, TipoContenido tipoContenido) {
+    public boolean agregar(EstadoSolicitud estado, TipoContenido tipoContenido) {
         SolicitudConsumo nueva = new SolicitudConsumo(estado, new Date(), tipoContenido);
         return agregar(nueva);
     }

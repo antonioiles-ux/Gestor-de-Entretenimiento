@@ -54,7 +54,7 @@ public class ValoracionTest {
     void constructorCompletoAsociaUsuarioYContenido() {
         Usuario usuario = new Usuario("Jose");
         Contenido contenido = contenidoDePrueba();
-        Valoracion v = new Valoracion(2, 5, "13/12/2026", usuario, contenido);
+        Valoracion v = new Valoracion(5, "13/12/2026", usuario, contenido);
 
         assertSame(usuario, v.getUsuario());
         assertSame(contenido, v.getContenido());

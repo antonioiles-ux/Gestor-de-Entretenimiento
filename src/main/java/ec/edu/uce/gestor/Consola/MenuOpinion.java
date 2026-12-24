@@ -12,9 +12,6 @@ import java.util.Scanner;
  * Muestra la asociación 1 a 1 de la opinión con su autor y la composición 1 a muchos dentro de Contenido.
  */
 public class MenuOpinion {
-
-    private static int contadorIdOpinion = 1;
-
     /**
      * Muestra el menú de opiniones usando switch clásico y respetando las reglas del administrador.
      */
@@ -94,7 +91,6 @@ public class MenuOpinion {
 
         // Se utiliza la sobrecarga del método agregarOpinion.
         if (contenidoSeleccionado.agregarOpinion( comentarioTxt, obtenerFechaActual(), Opinion.SIN_FECHA_EDICION, MenuPrincipal.usuarioActivo)) {
-            contadorIdOpinion++;
             System.out.println("\n[OPINIÓN REGISTRADA]: Sobre -> " + contenidoSeleccionado.getTitulo());
             System.out.println(" -> Comentario: " + comentarioTxt);
 

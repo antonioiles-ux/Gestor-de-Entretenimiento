@@ -18,7 +18,7 @@ public class SerieTest {
     @BeforeEach
     void setUp() {
         fecha = new Date();
-        serie = new Serie(1, "Dark", "Baran bo Odar", "Ciencia ficcion", fecha, 3, 26);
+        serie = new Serie("Dark", "Baran bo Odar", "Ciencia ficcion", fecha, 3, 26);
     }
 
     // CONSTRUCTORES
@@ -113,9 +113,9 @@ public class SerieTest {
 
     @Test
     void tieneMasTemporadasQueCompararTemporadas() {
-        Serie menos = new Serie(2, "Otra", "Autor", "Genero", fecha, 1, 8);
-        Serie igual = new Serie(3, "Otra2", "Autor", "Genero", fecha, 3, 8);
-        Serie mas = new Serie(4, "Otra3", "Autor", "Genero", fecha, 7, 8);
+        Serie menos = new Serie("Otra", "Autor", "Genero", fecha, 1, 8);
+        Serie igual = new Serie( "Otra2", "Autor", "Genero", fecha, 3, 8);
+        Serie mas = new Serie("Otra3", "Autor", "Genero", fecha, 7, 8);
 
         assertTrue(serie.tieneMasTemporadasQue(menos));
         assertFalse(serie.tieneMasTemporadasQue(igual));
@@ -131,9 +131,9 @@ public class SerieTest {
 
     @Test
     void equalsCompararPorTituloYAutor() {
-        Serie mismosDatos = new Serie(99, "Dark", "Baran bo Odar", "Otro genero", null, 1, 1);
-        Serie otroTitulo = new Serie(1, "Otra", "Baran bo Odar", "Ciencia ficcion", fecha, 3, 26);
-        Serie otroAutor = new Serie(1, "Dark", "Otro autor", "Ciencia ficcion", fecha, 3, 26);
+        Serie mismosDatos = new Serie("Dark", "Baran bo Odar", "Otro genero", null, 1, 1);
+        Serie otroTitulo = new Serie("Otra", "Baran bo Odar", "Ciencia ficcion", fecha, 3, 26);
+        Serie otroAutor = new Serie("Dark", "Otro autor", "Ciencia ficcion", fecha, 3, 26);
 
         assertEquals(serie, serie);
         assertEquals(serie, mismosDatos);
@@ -145,7 +145,7 @@ public class SerieTest {
 
     @Test
     void seriesigualesTienenElMismoHashCode() {
-        Serie mismosDatos = new Serie(99, "Dark", "Baran bo Odar", "Otro genero", null, 1, 1);
+        Serie mismosDatos = new Serie("Dark", "Baran bo Odar", "Otro genero", null, 1, 1);
         assertEquals(serie.hashCode(), mismosDatos.hashCode());
     }
 
@@ -162,12 +162,12 @@ public class SerieTest {
 
     @Test
     void heredaElCalculoDelPromedioDeValoraciones() {
-        Usuario u1 = new Usuario("Ana", 1);
-        Usuario u2 = new Usuario("Luis", 2);
+        Usuario u1 = new Usuario("Ana");
+        Usuario u2 = new Usuario("Luis");
 
         assertEquals(0.0, serie.calcularPromedioValoraciones());
-        assertTrue(serie.agregarValoracion(new Valoracion(1, 4, "13/12/2026", u1, serie)));
-        assertTrue(serie.agregarValoracion(new Valoracion(2, 2, "13/12/2026", u2, serie)));
+        assertTrue(serie.agregarValoracion(new Valoracion(4, "13/12/2026", u1, serie)));
+        assertTrue(serie.agregarValoracion(new Valoracion(2, "13/12/2026", u2, serie)));
         assertEquals(3.0, serie.calcularPromedioValoraciones());
     }
 }

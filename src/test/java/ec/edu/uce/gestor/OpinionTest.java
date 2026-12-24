@@ -19,7 +19,7 @@ public class OpinionTest {
 
     /** Contenido es abstracta: se crea una subclase mínima solo para las pruebas. */
     private Contenido contenidoDePrueba() {
-        return new Contenido( 1,"Titulo", "Autor", "Genero", null) {
+        return new Contenido( "Titulo", "Autor", "Genero", null) {
             @Override
             public int calcularTiempoConsumo() {
                 return 0;
@@ -52,7 +52,7 @@ public class OpinionTest {
 
     @Test
     void constructorCompletoAsociaUsuarioYContenido() {
-        Usuario usuario = new Usuario("Jose", 1);
+        Usuario usuario = new Usuario("Jose");
         Contenido contenido = contenidoDePrueba();
         Opinion o = new Opinion("Comentario", "13/12/2026", Opinion.SIN_FECHA_EDICION, usuario, contenido);
 
@@ -95,7 +95,7 @@ public class OpinionTest {
 
     @Test
     void setUsuarioYSetContenidoAsignanLasReferencias() {
-        Usuario usuario = new Usuario("Jose", 1);
+        Usuario usuario = new Usuario("Jose");
         Contenido contenido = contenidoDePrueba();
 
         opinion.setUsuario(usuario);

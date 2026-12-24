@@ -29,10 +29,6 @@ public class GestorContenido implements IAdminCrud {
     private Usuario[] usuarios;
     private int cantidadUsuarios;
 
-    public GestorContenido() {
-        this(0);
-    }
-
     public GestorContenido(int idGestor) {
         this.idGestor = contador++;
         this.catalogo = new Contenido[TAMANIO_INICIAL_ARREGLO];

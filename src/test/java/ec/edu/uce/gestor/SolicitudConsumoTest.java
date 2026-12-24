@@ -27,7 +27,7 @@ public class SolicitudConsumoTest {
 
     /** Contenido es abstracta: se crea una subclase mínima solo para las pruebas. */
     private Contenido contenido(String titulo, String autor) {
-        return new Contenido(1, titulo, autor, "Genero", null) {
+        return new Contenido(titulo, autor, "Genero", null) {
             @Override
             public int calcularTiempoConsumo() {
                 return 0;
@@ -128,7 +128,7 @@ public class SolicitudConsumoTest {
 
     @Test
     void setSolicitanteAsignaLaReferencia() {
-        Usuario usuario = new Usuario("Jose", 1);
+        Usuario usuario = new Usuario("Jose");
         solicitud.setSolicitante(usuario);
         assertSame(usuario, solicitud.getSolicitante());
     }

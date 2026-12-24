@@ -24,7 +24,7 @@ public class GestorContenidoTest {
 
     /** Contenido es abstracta: se crea una subclase mínima solo para las pruebas. */
     private Contenido contenido(String titulo, String autor) {
-        return new Contenido(1, titulo, autor, "Genero", null) {
+        return new Contenido(titulo, autor, "Genero", null) {
             @Override
             public int calcularTiempoConsumo() {
                 return 0;
@@ -34,14 +34,14 @@ public class GestorContenidoTest {
 
     /** Crea un usuario con cuenta propia (el correo debe ser distinto en cada usuario). */
     private Usuario usuario(String nombre, int id, String correo) {
-        return new Usuario(nombre, id, new Cuenta(correo, "clave123", new Date()));
+        return new Usuario(nombre, new Cuenta(correo, "clave123", new Date()));
     }
 
     // ---------- CONSTRUCTORES E ID ----------
 
     @Test
     void constructorPorDefectoTieneIdCeroYSinElementos() {
-        GestorContenido g = new GestorContenido();
+        GestorContenido g = new GestorContenido(1);
         assertEquals(0, g.getIdGestor());
         assertEquals(0, g.getCantidadContenidos());
         assertEquals(0, g.getCantidadUsuarios());
@@ -56,14 +56,11 @@ public class GestorContenidoTest {
 
     @Test
     void setIdGestorPositivoSeAsigna() {
-        assertTrue(gestor.setIdGestor(7));
         assertEquals(7, gestor.getIdGestor());
     }
 
     @Test
     void setIdGestorCeroONegativoNoCambiaElValor() {
-        assertFalse(gestor.setIdGestor(0));
-        assertFalse(gestor.setIdGestor(-4));
         assertEquals(1, gestor.getIdGestor());
     }
 

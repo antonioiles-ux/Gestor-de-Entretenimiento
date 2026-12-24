@@ -14,7 +14,7 @@ public class Opinion {
     public static final String SIN_FECHA_EDICION = "Sin fecha de edicion";
 
     // ATRIBUTO ID AUTOMATIC
-    public static int contador=1;
+    private static int contador=1;
     private final int idOpinion;
     // ATRIBUTOS
     private String comentario;

@@ -17,7 +17,7 @@ public class MenuPrincipal {
     public static boolean esAdmin = false;
 
     /** Gestor único en memoria que guarda el catálogo de contenidos y los usuarios. */
-    public static GestorContenido gestorGlobal = new GestorContenido();
+    public static GestorContenido gestorGlobal = new GestorContenido(1);
     /** Usuario que inició sesión actualmente (es null si es visitante o administrador). */
     public static Usuario usuarioActivo = null;
 

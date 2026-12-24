@@ -27,14 +27,12 @@ public class UsuarioTest {
     public void usuarioDefecto() {
         Usuario usuario = new Usuario();
         assertEquals(Usuario.NOMBRE_POR_DEFECTO, usuario.getNombreCompleto());
-        assertEquals(0, usuario.getIdUsuario());
     }
 
     @Test
     public void usuarioDatosValidos() {
         Usuario usuario = new Usuario("Carlos");
         assertEquals("Carlos", usuario.getNombreCompleto());
-        assertEquals(10, usuario.getIdUsuario());
     }
 
     @Test
@@ -45,11 +43,6 @@ public class UsuarioTest {
     @Test
     public void testGetNombreCompleto() {
         assertEquals("Antonio", usuario.getNombreCompleto());
-    }
-
-    @Test
-    public void testGetIdUsuario() {
-        assertEquals(1, usuario.getIdUsuario());
     }
 
     @Test
@@ -212,7 +205,7 @@ public class UsuarioTest {
 
     @Test
     void agregarSolicitudMedianteSobrecargaDeDatos() {
-        assertTrue(usuario.agregar(10, EstadoSolicitud.PENDIENTE, TipoContenido.LIBRO));
+        assertTrue(usuario.agregar(EstadoSolicitud.PENDIENTE, TipoContenido.LIBRO));
         SolicitudConsumo solicitud = usuario.consultar(0);
         assertNotNull(solicitud);
         assertEquals(10, solicitud.getIdSolicitud());

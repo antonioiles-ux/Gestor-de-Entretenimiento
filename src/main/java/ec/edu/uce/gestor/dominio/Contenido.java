@@ -220,7 +220,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
      *
      * @return true si se agregó, false si estaba duplicada
      */
-    public boolean agregarOpinion(int idOpinion, String comentario, String fechaRegistroOp, String fechaEdicion, Usuario usuario) {
+    public boolean agregarOpinion(String comentario, String fechaRegistroOp, String fechaEdicion, Usuario usuario) {
         Opinion nueva = new Opinion(comentario, fechaRegistroOp, fechaEdicion, usuario, this);
         return agregarOpinion(nueva);
     }

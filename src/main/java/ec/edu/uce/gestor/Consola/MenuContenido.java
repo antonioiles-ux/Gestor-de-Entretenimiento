@@ -17,8 +17,6 @@ import java.util.Scanner;
 
 public class MenuContenido {
 
-    private static int contadorIdContenido = 1;
-
     // Obtiene una copia defensiva del arreglo polimórfico del gestor
     private static Contenido[] obtenerContenidosActuales() {
         return MenuPrincipal.gestorGlobal.listarContenidos();
@@ -276,7 +274,6 @@ public class MenuContenido {
         }
 
         if (MenuPrincipal.gestorGlobal.agregar(nuevo)) {
-            contadorIdContenido++;
             System.out.println("\n[REGISTRO EXITOSO]: " + nuevo.toString());
         } else {
             System.out.println("\n[ERROR]: No se pudo registrar (posible contenido duplicado).");

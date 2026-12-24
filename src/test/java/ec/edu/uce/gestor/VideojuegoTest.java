@@ -194,8 +194,8 @@ public class VideojuegoTest {
         Usuario u2 = new Usuario("Luis");
 
         assertEquals(0.0, juego.calcularPromedioValoraciones());
-        assertTrue(juego.agregarValoracion(new Valoracion(1, 5, "13/12/2026", u1, juego)));
-        assertTrue(juego.agregarValoracion(new Valoracion(2, 3, "13/12/2026", u2, juego)));
+        assertTrue(juego.agregarValoracion(new Valoracion( 5, "13/12/2026", u1, juego)));
+        assertTrue(juego.agregarValoracion(new Valoracion(3, "13/12/2026", u2, juego)));
         assertEquals(4.0, juego.calcularPromedioValoraciones());
     }
 }

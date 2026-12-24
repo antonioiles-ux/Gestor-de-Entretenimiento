@@ -15,11 +15,6 @@ public class ContenidoTest {
     }
 
     @Test
-    public void testGetIdContenido() {
-        assertEquals(1, contenido.getIdContenido());
-    }
-
-    @Test
     public void testGetTitulo() {
         assertEquals("Harry Potter", contenido.getTitulo());
     }
@@ -85,7 +80,7 @@ public class ContenidoTest {
     public void agregarValoracionValida() {
 
         Usuario usuario = new Usuario("Antonio");
-        Valoracion valoracion = new Valoracion(1, 5, "01/01/2025", usuario, contenido);
+        Valoracion valoracion = new Valoracion(5, "01/01/2025", usuario, contenido);
 
         assertTrue(contenido.agregarValoracion(valoracion));
         assertEquals(1, contenido.getCantidadValoraciones());
@@ -95,7 +90,7 @@ public class ContenidoTest {
     public void eliminarValoracionValida() {
 
         Usuario usuario = new Usuario("Antonio");
-        Valoracion valoracion = new Valoracion(1, 5, "01/01/2025", usuario, contenido);
+        Valoracion valoracion = new Valoracion( 5, "01/01/2025", usuario, contenido);
         contenido.agregarValoracion(valoracion);
 
         assertNotNull(contenido.eliminarValoracion(0));
@@ -108,8 +103,8 @@ public class ContenidoTest {
         Usuario u1 = new Usuario("A");
         Usuario u2 = new Usuario("B");
 
-        contenido.agregarValoracion(new Valoracion(1, 5, "01/01/2025", u1, contenido));
-        contenido.agregarValoracion(new Valoracion(2, 3, "01/01/2025", u2, contenido));
+        contenido.agregarValoracion(new Valoracion(5, "01/01/2025", u1, contenido));
+        contenido.agregarValoracion(new Valoracion(3, "01/01/2025", u2, contenido));
 
         assertEquals(4.0, contenido.calcularPromedioValoraciones());
     }

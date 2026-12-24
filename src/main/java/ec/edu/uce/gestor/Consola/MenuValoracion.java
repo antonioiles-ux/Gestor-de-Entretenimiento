@@ -15,8 +15,6 @@ import java.util.Scanner;
 public class MenuValoracion {
 
     private static final SimpleDateFormat FORMATO_FECHA = new SimpleDateFormat("dd/MM/yyyy");
-    private static int contadorIdValoracion = 1;
-
     public static void mostrarMenu() {
         Scanner sc = new Scanner(System.in);
         int opcion;
@@ -77,7 +75,6 @@ public class MenuValoracion {
         // Usa la sobrecarga de Valorable que construye e inserta Valoracion con sus atributos final
         if (valorable.agregarValoracion(calificacion, obtenerFechaActual(), MenuPrincipal.usuarioActivo)) {
             Valoracion creada = valorable.consultarValoracion(contenidoSeleccionado.getCantidadValoraciones() - 1);
-            contadorIdValoracion++;
             System.out.println("\n[VALORACIÓN CREADA]: Sobre -> " + contenidoSeleccionado.getTitulo());
             System.out.println(" -> " + creada);
             System.out.printf(" -> Promedio actual: %.1f/5.0%n", valorable.calcularPromedioValoraciones());
@@ -118,13 +115,7 @@ public class MenuValoracion {
         int nuevaCalificacion = solicitarCalificacion(sc, "Ingrese nueva calificación (1 al 5): ");
 
         // Se crea una nueva instancia porque idValoracion y fechaValoracion son final
-        Valoracion nueva = new Valoracion(
-                actual.getIdValoracion(),
-                nuevaCalificacion,
-                obtenerFechaActual(),
-                MenuPrincipal.usuarioActivo,
-                contenido
-        );
+        Valoracion nueva = new Valoracion(nuevaCalificacion, obtenerFechaActual(), MenuPrincipal.usuarioActivo, contenido);
 
         if (valorable.editarValoracion(actual, nueva)) {
             System.out.println("\n[ACTUALIZACIÓN EXITOSA]: " + nueva);

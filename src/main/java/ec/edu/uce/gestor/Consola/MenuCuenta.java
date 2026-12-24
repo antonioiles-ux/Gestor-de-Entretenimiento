@@ -12,8 +12,6 @@ import java.util.Scanner;
  */
 public class MenuCuenta {
 
-    private static int contadorIdUsuario = 1;
-    private static int contadorIdCuenta = 1;
     private static Cuenta cuentaAdmin = new Cuenta("adminJose@uce.edu.ec", "admin123", new Date());
 
     /**
@@ -124,8 +122,6 @@ public class MenuCuenta {
         } while (!valido);
 
         if (MenuPrincipal.gestorGlobal.agregarUsuario(nuevoUsuario)) {
-            contadorIdUsuario++;
-            contadorIdCuenta++;
             System.out.println("\n[REGISTRO EXITOSO]: Usuario y cuenta compuesta almacenados:");
             System.out.println(" -> " + nuevoUsuario);
             System.out.println(" -> " + nuevoUsuario.getCuenta());

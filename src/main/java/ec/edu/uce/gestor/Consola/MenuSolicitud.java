@@ -13,8 +13,6 @@ import java.util.Scanner;
 
 public class MenuSolicitud {
 
-    private static int contadorIdSolicitud = 1;
-
     public static void mostrarMenu() {
 
         Scanner sc = new Scanner(System.in);
@@ -128,7 +126,6 @@ public class MenuSolicitud {
         }
 
         if (MenuPrincipal.usuarioActivo.agregar(nueva)) {
-            contadorIdSolicitud++;
             System.out.println("\n[SOLICITUD CREADA]:");
             System.out.println(" -> " + nueva + " | Contenidos adjuntos: " + cantidadAdjuntos);
         } else {
@@ -146,12 +143,10 @@ public class MenuSolicitud {
         }
 
         TipoContenido tipoBuscado = solicitarTipoContenido(sc);
-        SolicitudConsumo temp = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, new Date(), tipoBuscado);
-
         boolean encontrada = false;
         System.out.println("\n--- SOLICITUDES ENCONTRADAS ---");
         for (SolicitudConsumo s : lista) {
-            if (s.tieneMismoTipoContenido(temp)) {
+            if (s != null && s.getTipoContenido() == tipoBuscado) {
                 System.out.println(" -> ID: " + s.getIdSolicitud()
                         + " | Título: " + s.getTituloSolicitado()
                         + " | Tipo: " + s.getTipoContenido()

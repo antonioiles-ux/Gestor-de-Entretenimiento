@@ -16,7 +16,7 @@ public interface Opinable {
     boolean agregarOpinion(Opinion opinion);
 
     /** Crea una opinión a partir de sus datos y la agrega. */
-    boolean agregarOpinion(int idOpinion, String comentario, String fechaRegistroOp, String fechaEdicion, Usuario usuario);
+    boolean agregarOpinion(String comentario, String fechaRegistroOp, String fechaEdicion, Usuario usuario);
 
     /** Devuelve la opinión de la posición indicada o null si está fuera de rango. */
     Opinion consultarOpinion(int indice);
