@@ -14,7 +14,7 @@ public class MenuCuenta {
 
     private static int contadorIdUsuario = 1;
     private static int contadorIdCuenta = 1;
-    private static Cuenta cuentaAdmin = new Cuenta(99, "adminJose@uce.edu.ec", "admin123", new Date());
+    private static Cuenta cuentaAdmin = new Cuenta("adminJose@uce.edu.ec", "admin123", new Date());
 
     /**
      * Muestra las opciones de cuenta en pantalla y procesa cada caso con un switch clásico.
@@ -92,9 +92,9 @@ public class MenuCuenta {
      */
     private static void registrarUsuario(Scanner sc) {
         // Se crea la cuenta con su identificador y fecha de registro.
-        Cuenta cuenta = new Cuenta(contadorIdCuenta, Cuenta.CORREO_POR_DEFECTO, Cuenta.CONTRASENA_POR_DEFECTO, new Date());
+        Cuenta cuenta = new Cuenta( Cuenta.CORREO_POR_DEFECTO, Cuenta.CONTRASENA_POR_DEFECTO, new Date());
         // Se crea el usuario asociando su cuenta.
-        Usuario nuevoUsuario = new Usuario(Usuario.NOMBRE_POR_DEFECTO, contadorIdUsuario, cuenta);
+        Usuario nuevoUsuario = new Usuario(Usuario.NOMBRE_POR_DEFECTO, cuenta);
         boolean valido;
 
         System.out.println("\n--- REGISTRO DE USUARIO ---");

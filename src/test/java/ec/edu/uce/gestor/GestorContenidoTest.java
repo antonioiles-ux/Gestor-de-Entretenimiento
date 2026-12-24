@@ -34,7 +34,7 @@ public class GestorContenidoTest {
 
     /** Crea un usuario con cuenta propia (el correo debe ser distinto en cada usuario). */
     private Usuario usuario(String nombre, int id, String correo) {
-        return new Usuario(nombre, id, new Cuenta(id, correo, "clave123", new Date()));
+        return new Usuario(nombre, id, new Cuenta(correo, "clave123", new Date()));
     }
 
     // ---------- CONSTRUCTORES E ID ----------
@@ -281,7 +281,7 @@ public class GestorContenidoTest {
 
     @Test
     void agregarUsuarioPorNombreEIdCreaUnUsuarioConCuentaPorDefecto() {
-        assertTrue(gestor.agregarUsuario("Ana", 1));
+        assertTrue(gestor.agregarUsuario("Ana"));
         assertEquals(1, gestor.getCantidadUsuarios());
         assertEquals("Ana", gestor.consultarUsuario(0).getNombreCompleto());
     }
@@ -289,8 +289,8 @@ public class GestorContenidoTest {
     @Test
     void agregarUsuarioPorNombreEIdUnSegundoSinCorreoSeRechazaPorCorreoDuplicado() {
         // Ambos usuarios quedan con el correo por defecto "Sin correo", por eso el segundo se detecta como duplicado.
-        assertTrue(gestor.agregarUsuario("Ana", 1));
-        assertFalse(gestor.agregarUsuario("Luis", 2));
+        assertTrue(gestor.agregarUsuario("Ana"));
+        assertFalse(gestor.agregarUsuario("Luis"));
         assertEquals(1, gestor.getCantidadUsuarios());
     }
 

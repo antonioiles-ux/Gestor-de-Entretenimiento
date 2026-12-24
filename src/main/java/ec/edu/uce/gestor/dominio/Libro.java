@@ -15,11 +15,11 @@ public class Libro extends Contenido {
     private String descripcion;
 
     public Libro() {
-        this(0, "sin titulo", "sin autor", "sin genero", null, 0, "Sin descripcion");
+        this("sin titulo", "sin autor", "sin genero", null, 0, "Sin descripcion");
     }
 
-    public Libro(int idContenido, String titulo, String autor, String genero, Date fechaPublicacion, int numeroPaginas, String descripcion) {
-        super(idContenido, titulo, autor, genero, fechaPublicacion);
+    public Libro(String titulo, String autor, String genero, Date fechaPublicacion, int numeroPaginas, String descripcion) {
+        super(titulo, autor, genero, fechaPublicacion);
         this.numeroPaginas = numeroPaginas;
         this.descripcion = descripcion;
     }

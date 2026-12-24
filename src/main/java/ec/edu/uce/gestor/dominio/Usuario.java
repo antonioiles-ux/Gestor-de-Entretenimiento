@@ -25,6 +25,7 @@ public class Usuario implements IAdminCrud {
 
     // ATRIBUTOS
     private String nombreCompleto;
+    private static int contador=1;
     private final int idUsuario;
 
     // COMPOSICIÓN (1 a 1), cada usuario crea y posee su propia Cuenta
@@ -40,29 +41,24 @@ public class Usuario implements IAdminCrud {
      * Constructor por defecto
      */
     public Usuario() {
-        this(NOMBRE_POR_DEFECTO, 0);
+        this(NOMBRE_POR_DEFECTO);
     }
 
-    /**
-     * Crea un usuario con nombre e id; su cuenta y su arreglo de solicitudes se inicializan aquí.
-     */
-    public Usuario(String nombreCompleto, int idUsuario) {
+    public Usuario(String nombreCompleto) {
+        this(nombreCompleto, null);
+    }
 
+    public Usuario(String nombreCompleto, Cuenta cuenta) {
+
+        this.idUsuario = contador++;
         this.nombreCompleto = nombreCompleto;
-        this.idUsuario = idUsuario;
-        this.cuenta = new Cuenta();
-        this.solicitudes = new SolicitudConsumo[TAMANIO_INICIAL_ARREGLO];
-        this.cantidadSolicitudes = 0;
-    }
-
-    /**
-     * Crea un usuario con nombre, id y una cuenta ya construida.
-     */
-    public Usuario(String nombreCompleto, int idUsuario, Cuenta cuenta) {
-        this(nombreCompleto, idUsuario);
         if (cuenta != null) {
             this.cuenta = cuenta;
+        } else {
+            this.cuenta = new Cuenta();
         }
+        this.solicitudes = new SolicitudConsumo[TAMANIO_INICIAL_ARREGLO];
+        this.cantidadSolicitudes = 0;
     }
 
     // GETTERS Y SETTERS
@@ -183,7 +179,7 @@ public class Usuario implements IAdminCrud {
      * @return true si se agregó, false si estaba duplicada
      */
     public boolean agregar(int idSolicitud, EstadoSolicitud estado, TipoContenido tipoContenido) {
-        SolicitudConsumo nueva = new SolicitudConsumo(idSolicitud, estado, new Date(), tipoContenido);
+        SolicitudConsumo nueva = new SolicitudConsumo(estado, new Date(), tipoContenido);
         return agregar(nueva);
     }
 

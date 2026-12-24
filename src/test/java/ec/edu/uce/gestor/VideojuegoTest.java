@@ -21,7 +21,7 @@ public class VideojuegoTest {
     @BeforeEach
     void setUp() {
         fecha = new Date();
-        juego = new Videojuego(1, "Zelda", "Nintendo", "Aventura", fecha, "Switch",
+        juego = new Videojuego("Zelda", "Nintendo", "Aventura", fecha, "Switch",
                 ClasificacionEdad.SIN_CLASIFICACION);
     }
 
@@ -52,7 +52,7 @@ public class VideojuegoTest {
     @Test
     void constructorConParametrosAsignaTodosLosDatos() {
         ClasificacionEdad clasificacion = otraClasificacion();
-        Videojuego v = new Videojuego(2, "Halo", "Bungie", "Accion", fecha, "Xbox", clasificacion);
+        Videojuego v = new Videojuego("Halo", "Bungie", "Accion", fecha, "Xbox", clasificacion);
 
         assertEquals(2, v.getIdContenido());
         assertEquals("Halo", v.getTitulo());
@@ -65,7 +65,7 @@ public class VideojuegoTest {
 
     @Test
     void constructorConClasificacionNullUsaSinClasificacion() {
-        Videojuego v = new Videojuego(3, "Halo", "Bungie", "Accion", fecha, "Xbox", null);
+        Videojuego v = new Videojuego("Halo", "Bungie", "Accion", fecha, "Xbox", null);
         assertEquals(ClasificacionEdad.SIN_CLASIFICACION, v.getClasificacionEdad());
     }
 
@@ -137,8 +137,8 @@ public class VideojuegoTest {
 
     @Test
     void esCompatibleConMismaPlataformaSinDistinguirMayusculas() {
-        Videojuego mismo = new Videojuego(2, "Otro", "Autor", "Genero", fecha, "SWITCH", null);
-        Videojuego distinto = new Videojuego(3, "Otro2", "Autor", "Genero", fecha, "Xbox", null);
+        Videojuego mismo = new Videojuego("Otro", "Autor", "Genero", fecha, "SWITCH", null);
+        Videojuego distinto = new Videojuego("Otro2", "Autor", "Genero", fecha, "Xbox", null);
 
         assertTrue(juego.esCompatibleCon(mismo));
         assertFalse(juego.esCompatibleCon(distinto));
@@ -151,7 +151,7 @@ public class VideojuegoTest {
 
     @Test
     void esCompatibleConPlataformaNullDevuelveFalse() {
-        Videojuego sinPlataforma = new Videojuego(4, "Otro", "Autor", "Genero", fecha, null, null);
+        Videojuego sinPlataforma = new Videojuego("Otro", "Autor", "Genero", fecha, null, null);
         assertFalse(sinPlataforma.esCompatibleCon(juego));
     }
 
@@ -159,9 +159,9 @@ public class VideojuegoTest {
 
     @Test
     void equalsCompararPorTituloYAutor() {
-        Videojuego mismosDatos = new Videojuego(99, "Zelda", "Nintendo", "Otro genero", null, "Xbox", null);
-        Videojuego otroTitulo = new Videojuego(1, "Mario", "Nintendo", "Aventura", fecha, "Switch", null);
-        Videojuego otroAutor = new Videojuego(1, "Zelda", "Otro", "Aventura", fecha, "Switch", null);
+        Videojuego mismosDatos = new Videojuego("Zelda", "Nintendo", "Otro genero", null, "Xbox", null);
+        Videojuego otroTitulo = new Videojuego("Mario", "Nintendo", "Aventura", fecha, "Switch", null);
+        Videojuego otroAutor = new Videojuego("Zelda", "Otro", "Aventura", fecha, "Switch", null);
 
         assertEquals(juego, juego);
         assertEquals(juego, mismosDatos);
@@ -173,7 +173,7 @@ public class VideojuegoTest {
 
     @Test
     void videojuegosigualesTienenElMismoHashCode() {
-        Videojuego mismosDatos = new Videojuego(99, "Zelda", "Nintendo", "Otro genero", null, "Xbox", null);
+        Videojuego mismosDatos = new Videojuego("Zelda", "Nintendo", "Otro genero", null, "Xbox", null);
         assertEquals(juego.hashCode(), mismosDatos.hashCode());
     }
 
@@ -190,8 +190,8 @@ public class VideojuegoTest {
 
     @Test
     void heredaElCalculoDelPromedioDeValoraciones() {
-        Usuario u1 = new Usuario("Ana", 1);
-        Usuario u2 = new Usuario("Luis", 2);
+        Usuario u1 = new Usuario("Ana");
+        Usuario u2 = new Usuario("Luis");
 
         assertEquals(0.0, juego.calcularPromedioValoraciones());
         assertTrue(juego.agregarValoracion(new Valoracion(1, 5, "13/12/2026", u1, juego)));

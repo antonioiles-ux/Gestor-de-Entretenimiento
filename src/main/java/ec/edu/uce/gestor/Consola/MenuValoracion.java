@@ -75,7 +75,7 @@ public class MenuValoracion {
         int calificacion = solicitarCalificacion(sc, "Ingrese calificación para '" + contenidoSeleccionado.getTitulo() + "' (1 al 5): ");
 
         // Usa la sobrecarga de Valorable que construye e inserta Valoracion con sus atributos final
-        if (valorable.agregarValoracion(contadorIdValoracion, calificacion, obtenerFechaActual(), MenuPrincipal.usuarioActivo)) {
+        if (valorable.agregarValoracion(calificacion, obtenerFechaActual(), MenuPrincipal.usuarioActivo)) {
             Valoracion creada = valorable.consultarValoracion(contenidoSeleccionado.getCantidadValoraciones() - 1);
             contadorIdValoracion++;
             System.out.println("\n[VALORACIÓN CREADA]: Sobre -> " + contenidoSeleccionado.getTitulo());

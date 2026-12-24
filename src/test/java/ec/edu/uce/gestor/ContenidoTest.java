@@ -11,7 +11,7 @@ public class ContenidoTest {
 
     @BeforeEach
     public void setUp() {
-        contenido = new Libro(1, "Harry Potter", "Rowling", "Fantasia", null, 200, "Descripcion");
+        contenido = new Libro("Harry Potter", "Rowling", "Fantasia", null, 200, "Descripcion");
     }
 
     @Test
@@ -52,8 +52,8 @@ public class ContenidoTest {
     @Test
     public void agregarOpinionValida() {
 
-        Usuario usuario = new Usuario("Antonio", 1);
-        Opinion opinion = new Opinion(1, "Excelente", "01/01/2025", "01/01/2025", usuario, contenido);
+        Usuario usuario = new Usuario("Antonio");
+        Opinion opinion = new Opinion( "Excelente", "01/01/2025", "01/01/2025", usuario, contenido);
 
         assertTrue(contenido.agregarOpinion(opinion));
         assertEquals(1, contenido.getCantidadOpiniones());
@@ -62,9 +62,9 @@ public class ContenidoTest {
     @Test
     public void agregarOpinionDuplicada() {
 
-        Usuario usuario = new Usuario("Antonio", 1);
-        Opinion opinion1 = new Opinion(1, "Excelente", "01/01/2025", "01/01/2025", usuario, contenido);
-        Opinion opinion2 = new Opinion(2, "Excelente", "02/01/2025", "02/01/2025", usuario, contenido);
+        Usuario usuario = new Usuario("Antonio");
+        Opinion opinion1 = new Opinion( "Excelente", "01/01/2025", "01/01/2025", usuario, contenido);
+        Opinion opinion2 = new Opinion( "Excelente", "02/01/2025", "02/01/2025", usuario, contenido);
 
         assertTrue(contenido.agregarOpinion(opinion1));
         assertFalse(contenido.agregarOpinion(opinion2));
@@ -73,8 +73,8 @@ public class ContenidoTest {
     @Test
     public void eliminarOpinionValida() {
 
-        Usuario usuario = new Usuario("Antonio", 1);
-        Opinion opinion = new Opinion(1, "Excelente", "01/01/2025", "01/01/2025", usuario, contenido);
+        Usuario usuario = new Usuario("Antonio");
+        Opinion opinion = new Opinion( "Excelente", "01/01/2025", "01/01/2025", usuario, contenido);
 
         contenido.agregarOpinion(opinion);
         assertNotNull(contenido.eliminarOpinion(0));
@@ -84,7 +84,7 @@ public class ContenidoTest {
     @Test
     public void agregarValoracionValida() {
 
-        Usuario usuario = new Usuario("Antonio", 1);
+        Usuario usuario = new Usuario("Antonio");
         Valoracion valoracion = new Valoracion(1, 5, "01/01/2025", usuario, contenido);
 
         assertTrue(contenido.agregarValoracion(valoracion));
@@ -94,7 +94,7 @@ public class ContenidoTest {
     @Test
     public void eliminarValoracionValida() {
 
-        Usuario usuario = new Usuario("Antonio", 1);
+        Usuario usuario = new Usuario("Antonio");
         Valoracion valoracion = new Valoracion(1, 5, "01/01/2025", usuario, contenido);
         contenido.agregarValoracion(valoracion);
 
@@ -105,8 +105,8 @@ public class ContenidoTest {
     @Test
     public void calcularPromedioValoraciones() {
 
-        Usuario u1 = new Usuario("A", 1);
-        Usuario u2 = new Usuario("B", 2);
+        Usuario u1 = new Usuario("A");
+        Usuario u2 = new Usuario("B");
 
         contenido.agregarValoracion(new Valoracion(1, 5, "01/01/2025", u1, contenido));
         contenido.agregarValoracion(new Valoracion(2, 3, "01/01/2025", u2, contenido));
@@ -117,8 +117,8 @@ public class ContenidoTest {
     @Test
     public void testEqualsYHashCode() {
 
-        Contenido mismoContenido = new Libro(99, "Harry Potter", "Rowling", "Drama", null, 300, "Otra descripcion");
-        Contenido diferente = new Libro(2, "Avatar", "Cameron", "Accion", null, 100, "Descripcion");
+        Contenido mismoContenido = new Libro("Harry Potter", "Rowling", "Drama", null, 300, "Otra descripcion");
+        Contenido diferente = new Libro("Avatar", "Cameron", "Accion", null, 100, "Descripcion");
 
         assertEquals(contenido, mismoContenido);
         assertEquals(contenido.hashCode(), mismoContenido.hashCode());

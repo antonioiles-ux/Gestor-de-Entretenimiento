@@ -19,13 +19,13 @@ public class PeliculaTest {
     @BeforeEach
     public void setUp() {
 
-        pelicula = new Pelicula(1, "Avatar", "Cameron", "Accion", null, 180, ClasificacionEdad.ADOLESCENTES);
+        pelicula = new Pelicula("Avatar", "Cameron", "Accion", null, 180, ClasificacionEdad.ADOLESCENTES);
     }
 
     @Test
     public void peliculaDatosValidos() {
 
-        Pelicula pelicula = new Pelicula(10, "Titanic", "Cameron", "Drama", null, 195, ClasificacionEdad.ADOLESCENTES);
+        Pelicula pelicula = new Pelicula("Titanic", "Cameron", "Drama", null, 195, ClasificacionEdad.ADOLESCENTES);
         assertEquals(10, pelicula.getIdContenido());
         assertEquals(195, pelicula.getDuracion());
         assertEquals(ClasificacionEdad.ADOLESCENTES, pelicula.getClasificacion());
@@ -105,22 +105,22 @@ public class PeliculaTest {
     @Test
     public void testTieneMismaClasificacion() {
 
-        Pelicula pelicula2 = new Pelicula(2, "Batman", "Nolan", "Accion", null, 150, ClasificacionEdad.ADOLESCENTES);
+        Pelicula pelicula2 = new Pelicula("Batman", "Nolan", "Accion", null, 150, ClasificacionEdad.ADOLESCENTES);
         assertTrue(pelicula.tieneMismaClasificacion(pelicula2));
     }
 
     @Test
     public void testNoTieneMismaClasificacion() {
 
-        Pelicula pelicula2 = new Pelicula(2, "Batman", "Nolan", "Accion", null, 150, ClasificacionEdad.ADULTOS);
+        Pelicula pelicula2 = new Pelicula("Batman", "Nolan", "Accion", null, 150, ClasificacionEdad.ADULTOS);
         assertFalse(pelicula.tieneMismaClasificacion(pelicula2));
     }
 
     @Test
     public void testEqualsYHashCode() {
 
-        Pelicula mismaPelicula = new Pelicula(99, "Avatar", "Cameron", "Ciencia Ficcion", null, 200, ClasificacionEdad.ADULTOS);
-        Pelicula distintaPelicula = new Pelicula(2, "Titanic", "Cameron", "Drama", null, 195, ClasificacionEdad.ADULTOS);
+        Pelicula mismaPelicula = new Pelicula("Avatar", "Cameron", "Ciencia Ficcion", null, 200, ClasificacionEdad.ADULTOS);
+        Pelicula distintaPelicula = new Pelicula("Titanic", "Cameron", "Drama", null, 195, ClasificacionEdad.ADULTOS);
 
         assertEquals(pelicula, mismaPelicula);
         assertEquals(pelicula.hashCode(), mismaPelicula.hashCode());

@@ -284,7 +284,7 @@ public class MenuContenido {
     }
 
     private static void registrarLibro(Scanner sc) {
-        Libro libro = new Libro(contadorIdContenido, Contenido.TITULO_POR_DEFECTO,
+        Libro libro = new Libro(Contenido.TITULO_POR_DEFECTO,
                 Contenido.AUTOR_POR_DEFECTO, Contenido.GENERO_POR_DEFECTO, null, 0, "Sin descripcion");
         System.out.println("\n--- NUEVO LIBRO (H2.1.2) ---");
         cargarDatosComunes(sc, libro);
@@ -312,7 +312,7 @@ public class MenuContenido {
     }
 
     private static void registrarPelicula(Scanner sc) {
-        Pelicula pelicula = new Pelicula(contadorIdContenido, Contenido.TITULO_POR_DEFECTO,
+        Pelicula pelicula = new Pelicula(Contenido.TITULO_POR_DEFECTO,
                 Contenido.AUTOR_POR_DEFECTO, Contenido.GENERO_POR_DEFECTO, null, 0, ClasificacionEdad.SIN_CLASIFICACION);
         System.out.println("\n--- NUEVA PELÍCULA (H2.1.1) ---");
         cargarDatosComunes(sc, pelicula);
@@ -334,8 +334,7 @@ public class MenuContenido {
     }
 
     private static void registrarSerie(Scanner sc) {
-        Serie serie = new Serie(contadorIdContenido, Contenido.TITULO_POR_DEFECTO,
-                Contenido.AUTOR_POR_DEFECTO, Contenido.GENERO_POR_DEFECTO, null, 0, 0);
+        Serie serie = new Serie(Contenido.TITULO_POR_DEFECTO, Contenido.AUTOR_POR_DEFECTO, Contenido.GENERO_POR_DEFECTO, null, 0, 0);
         System.out.println("\n--- NUEVA SERIE (H2.1.3) ---");
         cargarDatosComunes(sc, serie);
         boolean valido = false;
@@ -363,8 +362,7 @@ public class MenuContenido {
     }
 
     private static void registrarVideojuego(Scanner sc) {
-        Videojuego videojuego = new Videojuego(contadorIdContenido, Contenido.TITULO_POR_DEFECTO,
-                Contenido.AUTOR_POR_DEFECTO, Contenido.GENERO_POR_DEFECTO, null, "Sin plataforma", ClasificacionEdad.SIN_CLASIFICACION);
+        Videojuego videojuego = new Videojuego(Contenido.TITULO_POR_DEFECTO,Contenido.AUTOR_POR_DEFECTO, Contenido.GENERO_POR_DEFECTO, null, "Sin plataforma", ClasificacionEdad.SIN_CLASIFICACION);
         System.out.println("\n--- NUEVO VIDEOJUEGO (H2.1.4) ---");
         cargarDatosComunes(sc, videojuego);
         boolean valido = false;

@@ -18,6 +18,7 @@ public class SolicitudConsumo {
     private String tituloSolicitado;
 
     // FINAL: el id se asigna una sola vez, al crear la solicitud
+    private static int contador = 1;
     private final int idSolicitud;
     private Date fechaSolicitud;
     private EstadoSolicitud estado;
@@ -35,18 +36,18 @@ public class SolicitudConsumo {
     }
 
     public SolicitudConsumo() {
-        this(0, EstadoSolicitud.PENDIENTE, new Date(), TipoContenido.SIN_ASIGNAR, TITULO_NO_ESPECIFICADO);
+        this(EstadoSolicitud.PENDIENTE, new Date(), TipoContenido.SIN_ASIGNAR, TITULO_NO_ESPECIFICADO);
     }
 
     /** Constructor existente (mantiene compatibilidad con todo tu código actual). */
-    public SolicitudConsumo(int idSolicitud, EstadoSolicitud estado, Date fechaSolicitud, TipoContenido tipoContenido) {
-        this(idSolicitud, estado, fechaSolicitud, tipoContenido, TITULO_NO_ESPECIFICADO);
+    public SolicitudConsumo(EstadoSolicitud estado, Date fechaSolicitud, TipoContenido tipoContenido) {
+        this(estado, fechaSolicitud, tipoContenido, TITULO_NO_ESPECIFICADO);
     }
 
     /** Nuevo constructor sobrecargado con título solicitado. */
-    public SolicitudConsumo(int idSolicitud, EstadoSolicitud estado, Date fechaSolicitud,
+    public SolicitudConsumo( EstadoSolicitud estado, Date fechaSolicitud,
                             TipoContenido tipoContenido, String tituloSolicitado) {
-        this.idSolicitud = idSolicitud;
+        this.idSolicitud = contador++;
         this.estado = (estado != null) ? estado : EstadoSolicitud.PENDIENTE;
         this.fechaSolicitud = fechaSolicitud;
         this.tipoContenido = (tipoContenido != null) ? tipoContenido : TipoContenido.SIN_ASIGNAR;
@@ -56,9 +57,9 @@ public class SolicitudConsumo {
     }
 
     /** Constructor con solicitante. */
-    public SolicitudConsumo(int idSolicitud, EstadoSolicitud estado, Date fechaSolicitud,
+    public SolicitudConsumo( EstadoSolicitud estado, Date fechaSolicitud,
                             TipoContenido tipoContenido, Usuario solicitante) {
-        this(idSolicitud, estado, fechaSolicitud, tipoContenido, TITULO_NO_ESPECIFICADO);
+        this(estado, fechaSolicitud, tipoContenido, TITULO_NO_ESPECIFICADO);
         this.solicitante = solicitante;
     }
 

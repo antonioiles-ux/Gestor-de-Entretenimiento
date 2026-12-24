@@ -93,7 +93,7 @@ public class MenuOpinion {
         } while (!valido);
 
         // Se utiliza la sobrecarga del método agregarOpinion.
-        if (contenidoSeleccionado.agregarOpinion(contadorIdOpinion, comentarioTxt, obtenerFechaActual(), Opinion.SIN_FECHA_EDICION, MenuPrincipal.usuarioActivo)) {
+        if (contenidoSeleccionado.agregarOpinion( comentarioTxt, obtenerFechaActual(), Opinion.SIN_FECHA_EDICION, MenuPrincipal.usuarioActivo)) {
             contadorIdOpinion++;
             System.out.println("\n[OPINIÓN REGISTRADA]: Sobre -> " + contenidoSeleccionado.getTitulo());
             System.out.println(" -> Comentario: " + comentarioTxt);

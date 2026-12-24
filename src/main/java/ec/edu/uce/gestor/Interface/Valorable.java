@@ -16,7 +16,7 @@ public interface Valorable {
     boolean agregarValoracion(Valoracion valoracion);
 
     /** Crea una valoración a partir de sus datos y la agrega. */
-    boolean agregarValoracion(int idValoracion, int calificacion, String fechaValoracion, Usuario usuario);
+    boolean agregarValoracion(int calificacion, String fechaValoracion, Usuario usuario);
 
     /** Devuelve la valoración de la posición indicada o null si está fuera de rango. */
     Valoracion consultarValoracion(int indice);

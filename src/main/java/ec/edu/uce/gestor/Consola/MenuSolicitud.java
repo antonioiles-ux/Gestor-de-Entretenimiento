@@ -66,7 +66,7 @@ public class MenuSolicitud {
         TipoContenido tipo = solicitarTipoContenido(sc);
         EstadoSolicitud estado = solicitarEstadoSolicitud(sc, "Seleccione estado inicial de la solicitud:");
 
-        SolicitudConsumo nueva = new SolicitudConsumo(contadorIdSolicitud, estado, new Date(), tipo);
+        SolicitudConsumo nueva = new SolicitudConsumo( estado, new Date(), tipo);
         int cantidadAdjuntos = 0;
 
         // Elegir entre contenido existente o un título nuevo que aún no está en el catálogo
@@ -146,7 +146,7 @@ public class MenuSolicitud {
         }
 
         TipoContenido tipoBuscado = solicitarTipoContenido(sc);
-        SolicitudConsumo temp = new SolicitudConsumo(0, EstadoSolicitud.PENDIENTE, new Date(), tipoBuscado);
+        SolicitudConsumo temp = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, new Date(), tipoBuscado);
 
         boolean encontrada = false;
         System.out.println("\n--- SOLICITUDES ENCONTRADAS ---");

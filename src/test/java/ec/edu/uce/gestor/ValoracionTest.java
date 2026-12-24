@@ -15,12 +15,12 @@ public class ValoracionTest {
 
     @BeforeEach
     void setUp() {
-        valoracion = new Valoracion(1, 4, "13/12/2026");
+        valoracion = new Valoracion(4, "13/12/2026");
     }
 
     /** Contenido es abstracta: se crea una subclase mínima solo para las pruebas. */
     private Contenido contenidoDePrueba() {
-        return new Contenido(1, "Titulo", "Autor", "Genero", null) {
+        return new Contenido("Titulo", "Autor", "Genero", null) {
             @Override
             public int calcularTiempoConsumo() {
                 return 0;
@@ -52,7 +52,7 @@ public class ValoracionTest {
 
     @Test
     void constructorCompletoAsociaUsuarioYContenido() {
-        Usuario usuario = new Usuario("Jose", 1);
+        Usuario usuario = new Usuario("Jose");
         Contenido contenido = contenidoDePrueba();
         Valoracion v = new Valoracion(2, 5, "13/12/2026", usuario, contenido);
 
@@ -80,10 +80,10 @@ public class ValoracionTest {
 
     @Test
     void setUsuarioContenidoYSolicitudAsignanLasReferencias() {
-        Usuario usuario = new Usuario("Jose", 1);
+        Usuario usuario = new Usuario("Jose");
         Contenido contenido = contenidoDePrueba();
         SolicitudConsumo solicitud =
-                new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new Date(), TipoContenido.SIN_ASIGNAR);
+                new SolicitudConsumo(EstadoSolicitud.PENDIENTE, new Date(), TipoContenido.SIN_ASIGNAR);
 
         valoracion.setUsuario(usuario);
         valoracion.setContenido(contenido);
@@ -98,9 +98,9 @@ public class ValoracionTest {
 
     @Test
     void esMejorQueCompararCalificaciones() {
-        Valoracion menor = new Valoracion(2, 2, "13/12/2026");
-        Valoracion igual = new Valoracion(3, 4, "13/12/2026");
-        Valoracion mayor = new Valoracion(4, 5, "13/12/2026");
+        Valoracion menor = new Valoracion(2, "13/12/2026");
+        Valoracion igual = new Valoracion(4, "13/12/2026");
+        Valoracion mayor = new Valoracion(5, "13/12/2026");
 
         assertTrue(valoracion.esMejorQue(menor));
         assertFalse(valoracion.esMejorQue(igual));
@@ -116,8 +116,8 @@ public class ValoracionTest {
 
     @Test
     void equalsCompararSoloPorId() {
-        Valoracion mismoId = new Valoracion(1, 2, "otra fecha");
-        Valoracion otroId = new Valoracion(2, 4, "13/12/2026");
+        Valoracion mismoId = new Valoracion(2, "otra fecha");
+        Valoracion otroId = new Valoracion(4, "13/12/2026");
 
         assertEquals(valoracion, valoracion);
         assertEquals(valoracion, mismoId);
@@ -130,7 +130,7 @@ public class ValoracionTest {
     void valoracionesIgualesDebenTenerElMismoHashCode() {
         // Este test FALLA con tu código actual: equals usa solo el id,
         // pero hashCode usa id + calificacion. Ver nota de corrección.
-        Valoracion mismoId = new Valoracion(1, 2, "otra fecha");
+        Valoracion mismoId = new Valoracion(2, "otra fecha");
         assertEquals(valoracion.hashCode(), mismoId.hashCode());
     }
 

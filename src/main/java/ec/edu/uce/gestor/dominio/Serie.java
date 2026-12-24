@@ -12,11 +12,11 @@ public class Serie extends Contenido {
     private int numeroEpisodios;
 
     public Serie() {
-        this(0, "sin titulo", "sin autor", "sin genero", null, 0, 0);
+        this("sin titulo", "sin autor", "sin genero", null, 0, 0);
     }
 
-    public Serie(int idContenido, String titulo, String autor, String genero, Date fechaPublicacion, int numeroTemporadas, int numeroEpisodios) {
-        super(idContenido, titulo, autor, genero, fechaPublicacion);
+    public Serie(String titulo, String autor, String genero, Date fechaPublicacion, int numeroTemporadas, int numeroEpisodios) {
+        super(titulo, autor, genero, fechaPublicacion);
         this.numeroTemporadas = numeroTemporadas;
         this.numeroEpisodios = numeroEpisodios;
     }

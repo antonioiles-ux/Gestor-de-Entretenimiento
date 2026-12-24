@@ -24,6 +24,7 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
     public static final String GENERO_POR_DEFECTO = "Sin genero";
 
     // ATRIBUTOS
+    private static int contador = 1;
     private final int idContenido;
     private String titulo;
     private String autor;
@@ -42,12 +43,12 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
 
     /** Constructor por defecto */
     public Contenido() {
-        this(0, TITULO_POR_DEFECTO, AUTOR_POR_DEFECTO, GENERO_POR_DEFECTO, null);
+        this(TITULO_POR_DEFECTO, AUTOR_POR_DEFECTO, GENERO_POR_DEFECTO, null);
     }
 
     /** Crea un contenido con sus datos básicos; sus arreglos de opiniones y valoraciones se inicializan aquí. */
-    public Contenido(int idContenido, String titulo, String autor, String genero, Date fechaPublicacion) {
-        this.idContenido = idContenido;
+    public Contenido(String titulo, String autor, String genero, Date fechaPublicacion) {
+        this.idContenido = contador++;
         this.titulo = titulo;
         this.autor = autor;
         this.genero = genero;
@@ -375,8 +376,9 @@ public abstract class Contenido  implements Opinable, Valorable, Consumible {
      *
      * @return true si se agregó, false en caso contrario
      */
-    public boolean agregarValoracion(int idValoracion, int calificacion, String fechaValoracion, Usuario usuario) {
-        Valoracion nueva = new Valoracion(idValoracion, calificacion, fechaValoracion, usuario, this);
+    @Override
+    public boolean agregarValoracion(int calificacion, String fechaValoracion, Usuario usuario) {
+        Valoracion nueva = new Valoracion(calificacion, fechaValoracion, usuario, this);
         return agregarValoracion(nueva);
     }
 

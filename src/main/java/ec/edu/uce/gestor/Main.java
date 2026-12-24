@@ -26,11 +26,11 @@ public class Main {
 
     public static void main(String[] args) {
         // 1. Herencia, Polimorfismo, Enums, Sobreescritura, Sobrecarga y equals/hashCode
-        Contenido c1 = new Libro(1, "Cien anios de soledad", "Gabriel Garcia Marquez", "Novela", new Date(), 300, "Clasico");
-        Contenido c2 = new Serie(2, "Breaking Bad", "Vince Gilligan", "Drama", new Date(), 5, 62);
-        Contenido c3 = new Pelicula(3, "Interestelar", "Christopher Nolan", "Ciencia Ficcion", new Date(), 169, ClasificacionEdad.ADOLESCENTES);
-        Contenido c4 = new Videojuego(4, "The Legend of Zelda", "Nintendo", "Aventura", new Date(), "Nintendo Switch", ClasificacionEdad.MAYORES_10);
-        Contenido copiaC1 = new Libro(1, "Cien anios de soledad", "Gabriel Garcia Marquez", "Novela", new Date(), 300, "Clasico");
+        Contenido c1 = new Libro("Cien anios de soledad", "Gabriel Garcia Marquez", "Novela", new Date(), 300, "Clasico");
+        Contenido c2 = new Serie("Breaking Bad", "Vince Gilligan", "Drama", new Date(), 5, 62);
+        Contenido c3 = new Pelicula("Interestelar", "Christopher Nolan", "Ciencia Ficcion", new Date(), 169, ClasificacionEdad.ADOLESCENTES);
+        Contenido c4 = new Videojuego("The Legend of Zelda", "Nintendo", "Aventura", new Date(), "Nintendo Switch", ClasificacionEdad.MAYORES_10);
+        Contenido copiaC1 = new Libro("Cien anios de soledad", "Gabriel Garcia Marquez", "Novela", new Date(), 300, "Clasico");
 
         System.out.println("=== 1. POLIMORFISMO, INTERFACES Y SOBREESCRITURA ===");
         Consumible[] consumibles = {c1, c2, c3, c4};
@@ -44,7 +44,7 @@ public class Main {
         GestorContenido gestor = new GestorContenido(1);
         IAdminCrud catalogo = gestor;
 
-        Usuario usuario = new Usuario("Ana Perez", 1); // Composición 1:1 con Cuenta
+        Usuario usuario = new Usuario("Ana Perez"); // Composición 1:1 con Cuenta
         gestor.agregarUsuario(usuario);
 
         catalogo.agregar(c1);
@@ -54,19 +54,16 @@ public class Main {
 
         // Composición 1:* usando interfaces Opinable y Valorable
         Opinable opinable = c1;
-        opinable.agregarOpinion(new Opinion(1, "Excelente novela", "03/12/2026", Opinion.SIN_FECHA_EDICION, usuario, c1));
+        opinable.agregarOpinion(new Opinion("Excelente novela", "03/12/2026", Opinion.SIN_FECHA_EDICION, usuario, c1));
 
         Valorable valorable = c1;
-        valorable.agregarValoracion(1, 5, "03/12/2026", usuario);
+        valorable.agregarValoracion( 5, "03/12/2026", usuario);
         System.out.println("Promedio valoraciones en '" + c1.getTitulo() + "': " + valorable.calcularPromedioValoraciones());
 
         // Asociación 1:1 y Agregación 1:* (Usuario -> SolicitudConsumo -> Contenido[])
         IAdminCrud gestorSolicitudes = usuario;
 
-        SolicitudConsumo solicitud = new SolicitudConsumo(
-                1, EstadoSolicitud.PENDIENTE,
-                new Date(), TipoContenido.LIBRO, usuario
-        );
+        SolicitudConsumo solicitud = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, new Date(), TipoContenido.LIBRO, usuario);
 
         solicitud.setContenido(c1);
         solicitud.setTituloSolicitado(c1.getTitulo());
@@ -74,11 +71,11 @@ public class Main {
         gestorSolicitudes.agregar(solicitud);
 
         System.out.println("\n=== 2. CRUD EN GESTOR (POR OBJETO Y POR ÍNDICE) ===");
-        Contenido filtroBreakingBad = new Serie(0, "Breaking Bad", "Vince Gilligan", "Drama", null, 0, 0);
+        Contenido filtroBreakingBad = new Serie("Breaking Bad", "Vince Gilligan", "Drama", null, 0, 0);
         System.out.println("Consultar por objeto: " + catalogo.consultar(filtroBreakingBad));
         System.out.println("Consultar por posición (0): " + catalogo.consultar(0));
 
-        Contenido c1Editado = new Libro(1, "Cien Anios Edicion Especial", "Gabriel Garcia Marquez", "Novela", new Date(), 320, "Edicion de lujo");
+        Contenido c1Editado = new Libro("Cien Anios Edicion Especial", "Gabriel Garcia Marquez", "Novela", new Date(), 320, "Edicion de lujo");
         catalogo.editar(0, c1Editado);
         System.out.println("Después de editar posición 0: " + ((Contenido) catalogo.consultar(0)).getTitulo());
 

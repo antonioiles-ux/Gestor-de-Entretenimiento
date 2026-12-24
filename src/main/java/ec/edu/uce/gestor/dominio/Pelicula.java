@@ -14,11 +14,11 @@ public class Pelicula extends Contenido {
     private ClasificacionEdad clasificacion;
 
     public Pelicula() {
-        this(0, "sin titulo", "sin autor", "sin genero", null, 0, ClasificacionEdad.SIN_CLASIFICACION);
+        this("sin titulo", "sin autor", "sin genero", null, 0, ClasificacionEdad.SIN_CLASIFICACION);
     }
 
-    public Pelicula(int idContenido, String titulo, String autor, String genero, Date fechaPublicacion, int duracion, ClasificacionEdad clasificacion) {
-        super(idContenido, titulo, autor, genero, fechaPublicacion);
+    public Pelicula( String titulo, String autor, String genero, Date fechaPublicacion, int duracion, ClasificacionEdad clasificacion) {
+        super(titulo, autor, genero, fechaPublicacion);
         this.duracion = duracion;
         this.clasificacion = (clasificacion != null) ? clasificacion : ClasificacionEdad.SIN_CLASIFICACION;
     }

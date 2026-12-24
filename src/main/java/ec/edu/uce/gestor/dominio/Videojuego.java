@@ -15,11 +15,11 @@ public class Videojuego extends Contenido {
     private ClasificacionEdad clasificacionEdad;
 
     public Videojuego() {
-        this(0, "sin titulo", "sin autor", "sin genero", null, "Sin plataforma", ClasificacionEdad.SIN_CLASIFICACION);
+        this("sin titulo", "sin autor", "sin genero", null, "Sin plataforma", ClasificacionEdad.SIN_CLASIFICACION);
     }
 
-    public Videojuego(int idContenido, String titulo, String autor, String genero, Date fechaPublicacion, String plataforma, ClasificacionEdad clasificacionEdad) {
-        super(idContenido, titulo, autor, genero, fechaPublicacion);
+    public Videojuego(String titulo, String autor, String genero, Date fechaPublicacion, String plataforma, ClasificacionEdad clasificacionEdad) {
+        super(titulo, autor, genero, fechaPublicacion);
         this.plataforma = plataforma;
         this.clasificacionEdad = (clasificacionEdad != null) ? clasificacionEdad : ClasificacionEdad.SIN_CLASIFICACION;
     }

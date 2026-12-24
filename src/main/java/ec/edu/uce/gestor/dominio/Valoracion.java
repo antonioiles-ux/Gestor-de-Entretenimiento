@@ -10,6 +10,7 @@ import java.util.Objects;
 public class Valoracion {
 
     // ATRIBUTOS
+    private static int contador =1;
     private final int idValoracion;
     private int calificacion;
     private final String fechaValoracion;
@@ -22,19 +23,19 @@ public class Valoracion {
 
     /** Constructor por defecto. */
     public Valoracion() {
-        this(0, 1, "sin fecha");
+        this(1, "sin fecha");
     }
 
     /** Crea una valoración con sus datos básicos, sin usuario ni contenido asociados. */
-    public Valoracion(int idValoracion, int calificacion, String fechaValoracion) {
-        this.idValoracion = idValoracion;
+    public Valoracion(int calificacion, String fechaValoracion) {
+        this.idValoracion = contador++;
         this.calificacion = calificacion;
         this.fechaValoracion = fechaValoracion;
     }
 
     /** Crea una valoración con sus datos básicos y la asocia con el usuario que la dio y el contenido valorado. */
     public Valoracion(int idValoracion, int calificacion, String fechaValoracion, Usuario usuario, Contenido contenido) {
-        this(idValoracion, calificacion, fechaValoracion);
+        this(calificacion, fechaValoracion);
         this.usuario = usuario;
         this.contenido = contenido;
     }

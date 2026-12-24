@@ -17,7 +17,7 @@ public class CuentaTest {
     @BeforeEach
     void setUp() {
         fecha = new Date();
-        cuenta = new Cuenta(1, "jose@uce.edu.ec", "clave123", fecha);
+        cuenta = new Cuenta("jose@uce.edu.ec", "clave123", fecha);
     }
 
     // CONSTRUCTORES
@@ -106,8 +106,8 @@ public class CuentaTest {
 
     @Test
     void validarCredencialesConOtraCuenta() {
-        Cuenta igual = new Cuenta(2, "jose@uce.edu.ec", "clave123", new Date());
-        Cuenta distinta = new Cuenta(3, "jose@uce.edu.ec", "otraClave", new Date());
+        Cuenta igual = new Cuenta("jose@uce.edu.ec", "clave123", new Date());
+        Cuenta distinta = new Cuenta("jose@uce.edu.ec", "otraClave", new Date());
         assertTrue(cuenta.validarCredenciales(igual));
         assertFalse(cuenta.validarCredenciales(distinta));
     }
@@ -121,8 +121,8 @@ public class CuentaTest {
 
     @Test
     void equalsCompararPorCorreo() {
-        Cuenta mismoCorreo = new Cuenta(99, "jose@uce.edu.ec", "otraClave", new Date());
-        Cuenta otroCorreo = new Cuenta(1, "otro@uce.edu.ec", "clave123", fecha);
+        Cuenta mismoCorreo = new Cuenta( "jose@uce.edu.ec", "otraClave", new Date());
+        Cuenta otroCorreo = new Cuenta("otro@uce.edu.ec", "clave123", fecha);
 
         assertEquals(cuenta, cuenta);
         assertEquals(cuenta, mismoCorreo);
@@ -135,7 +135,7 @@ public class CuentaTest {
     void cuentasIgualesDebenTenerElMismoHashCode() {
         // Este test FALLA con tu código actual: equals usa solo el correo,
         // pero hashCode usa idCuenta + correo. Ver nota de corrección.
-        Cuenta mismoCorreo = new Cuenta(99, "jose@uce.edu.ec", "otraClave", new Date());
+        Cuenta mismoCorreo = new Cuenta("jose@uce.edu.ec", "otraClave", new Date());
         assertEquals(cuenta.hashCode(), mismoCorreo.hashCode());
     }
 

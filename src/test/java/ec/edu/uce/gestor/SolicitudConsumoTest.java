@@ -20,7 +20,7 @@ public class SolicitudConsumoTest {
     @BeforeEach
     void setUp() {
         fecha = new Date();
-        solicitud = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, fecha, TipoContenido.SIN_ASIGNAR);
+        solicitud = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, fecha, TipoContenido.SIN_ASIGNAR);
     }
 
     // ---------- AYUDAS ----------
@@ -78,15 +78,15 @@ public class SolicitudConsumoTest {
 
     @Test
     void constructorConEstadoYTipoNullUsaValoresPorDefecto() {
-        SolicitudConsumo s = new SolicitudConsumo(2, null, fecha, null);
+        SolicitudConsumo s = new SolicitudConsumo(null, fecha, null);
         assertEquals(EstadoSolicitud.PENDIENTE, s.getEstado());
         assertEquals(TipoContenido.SIN_ASIGNAR, s.getTipoContenido());
     }
 
     @Test
     void constructorConSolicitanteLoAsocia() {
-        Usuario usuario = new Usuario("Jose", 1);
-        SolicitudConsumo s = new SolicitudConsumo(3, EstadoSolicitud.PENDIENTE, fecha,
+        Usuario usuario = new Usuario("Jose");
+        SolicitudConsumo s = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, fecha,
                 TipoContenido.SIN_ASIGNAR, usuario);
         assertSame(usuario, s.getSolicitante());
     }
@@ -164,9 +164,8 @@ public class SolicitudConsumoTest {
 
     @Test
     void tieneMismoTipoContenidoCompararTipos() {
-        SolicitudConsumo mismoTipo = new SolicitudConsumo(2, EstadoSolicitud.PENDIENTE, fecha,
-                TipoContenido.SIN_ASIGNAR);
-        SolicitudConsumo otroTipoSol = new SolicitudConsumo(3, EstadoSolicitud.PENDIENTE, fecha, otroTipo());
+        SolicitudConsumo mismoTipo = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, fecha, TipoContenido.SIN_ASIGNAR);
+        SolicitudConsumo otroTipoSol = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, fecha, otroTipo());
 
         assertTrue(solicitud.tieneMismoTipoContenido(mismoTipo));
         assertFalse(solicitud.tieneMismoTipoContenido(otroTipoSol));
@@ -178,9 +177,8 @@ public class SolicitudConsumoTest {
 
     @Test
     void equalsCompararSoloPorTipoContenido() {
-        SolicitudConsumo mismoTipo = new SolicitudConsumo(99, otroEstado(), new Date(0),
-                TipoContenido.SIN_ASIGNAR);
-        SolicitudConsumo otroTipoSol = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, fecha, otroTipo());
+        SolicitudConsumo mismoTipo = new SolicitudConsumo(otroEstado(), new Date(0), TipoContenido.SIN_ASIGNAR);
+        SolicitudConsumo otroTipoSol = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, fecha, otroTipo());
 
         assertEquals(solicitud, solicitud);
         assertEquals(solicitud, mismoTipo);
@@ -191,8 +189,7 @@ public class SolicitudConsumoTest {
 
     @Test
     void solicitudesigualesTienenElMismoHashCode() {
-        SolicitudConsumo mismoTipo = new SolicitudConsumo(99, otroEstado(), new Date(0),
-                TipoContenido.SIN_ASIGNAR);
+        SolicitudConsumo mismoTipo = new SolicitudConsumo(otroEstado(), new Date(0), TipoContenido.SIN_ASIGNAR);
         assertEquals(solicitud.hashCode(), mismoTipo.hashCode());
     }
 

@@ -14,10 +14,11 @@ public class Cuenta {
     //CONSTANTE
     public static final String CORREO_POR_DEFECTO = "Sin correo";
     public static final String CONTRASENA_POR_DEFECTO = "Sin contraseña";
-
+    // ATRIBUTO ID AUTOMATIC
+    private static int contador=1;
+    private final int idCuenta;
     // ATRIBUTOS
     // FINAL: el id y la fecha de registro se asignan una sola vez, al crear la cuenta
-    private final int idCuenta;
     private String correoElectronico;
     private String contrasena;
     private final Date fechaRegistro;
@@ -27,12 +28,12 @@ public class Cuenta {
 
     /** Constructor por defecto: la fecha de registro es la fecha actual. */
     public Cuenta() {
-        this(0, CORREO_POR_DEFECTO, CONTRASENA_POR_DEFECTO, new Date());
+        this(CORREO_POR_DEFECTO, CONTRASENA_POR_DEFECTO, new Date());
     }
 
     /** Crea una cuenta con sus datos básicos */
-    public Cuenta(int idCuenta, String correoElectronico, String contrasena, Date fechaRegistro) {
-        this.idCuenta = idCuenta;
+    public Cuenta( String correoElectronico, String contrasena, Date fechaRegistro) {
+        this.idCuenta = contador++;
         this.correoElectronico = correoElectronico;
         this.contrasena = contrasena;
         this.fechaRegistro = fechaRegistro;

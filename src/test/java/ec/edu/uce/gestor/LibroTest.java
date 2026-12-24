@@ -18,7 +18,7 @@ public class LibroTest {
     @BeforeEach
     public void setUp() {
         fechaContenido = new Date();
-        libro = new Libro(1, "Cien años de soledad", "Gabriel Garcia Marquez", "Novela", fechaContenido,300, "Novela clásica de ciencia ficción");
+        libro = new Libro("Cien años de soledad", "Gabriel Garcia Marquez", "Novela", fechaContenido,300, "Novela clásica de ciencia ficción");
     }
 
     // Constructores
@@ -132,8 +132,8 @@ public class LibroTest {
 
     @Test
     public void testEqualsYHashCode() {
-        Libro mismoLibro = new Libro(2, "Cien años de soledad", "Gabriel Garcia Marquez", "Novela", new Date(), 450, "Novela clásica");
-        Libro distintoLibro = new Libro(10, "El amor en los tiempos del colera", "Gabriel Garcia Marquez", "Drama", fechaContenido, 300, "Historia dramatica");
+        Libro mismoLibro = new Libro("Cien años de soledad", "Gabriel Garcia Marquez", "Novela", new Date(), 450, "Novela clásica");
+        Libro distintoLibro = new Libro("El amor en los tiempos del colera", "Gabriel Garcia Marquez", "Drama", fechaContenido, 300, "Historia dramatica");
 
         assertEquals(libro, libro);
         assertEquals(libro, mismoLibro);

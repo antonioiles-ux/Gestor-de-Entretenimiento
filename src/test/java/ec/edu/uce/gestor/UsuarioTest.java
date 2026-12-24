@@ -20,7 +20,7 @@ public class UsuarioTest {
 
     @BeforeEach
     public void setUp() {
-        usuario = new Usuario("Antonio", 1);
+        usuario = new Usuario("Antonio");
     }
 
     @Test
@@ -32,7 +32,7 @@ public class UsuarioTest {
 
     @Test
     public void usuarioDatosValidos() {
-        Usuario usuario = new Usuario("Carlos", 10);
+        Usuario usuario = new Usuario("Carlos");
         assertEquals("Carlos", usuario.getNombreCompleto());
         assertEquals(10, usuario.getIdUsuario());
     }
@@ -84,7 +84,7 @@ public class UsuarioTest {
     @Test
     public void agregarSolicitudValida() {
 
-        SolicitudConsumo solicitud = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
+        SolicitudConsumo solicitud = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
         assertTrue(usuario.agregar(solicitud));
         assertEquals(1, usuario.getCantidadSolicitudes());
     }
@@ -92,8 +92,8 @@ public class UsuarioTest {
     @Test
     public void agregarSolicitudDuplicada() {
 
-        SolicitudConsumo solicitud1 = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
-        SolicitudConsumo solicitud2 = new SolicitudConsumo(2, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
+        SolicitudConsumo solicitud1 = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
+        SolicitudConsumo solicitud2 = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
         assertTrue(usuario.agregar(solicitud1));
         assertFalse(usuario.agregar(solicitud2));
     }
@@ -101,7 +101,7 @@ public class UsuarioTest {
     @Test
     public void consultarSolicitudExistente() {
 
-        SolicitudConsumo solicitud = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.SERIE);
+        SolicitudConsumo solicitud = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.SERIE);
         usuario.agregar(solicitud);
         assertNotNull(usuario.consultar(0));
     }
@@ -109,8 +109,8 @@ public class UsuarioTest {
     @Test
     public void editarSolicitudValida() {
 
-        SolicitudConsumo solicitud1 = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
-        SolicitudConsumo solicitud2 = new SolicitudConsumo(2, EstadoSolicitud.APROBADA, new java.util.Date(), TipoContenido.PELICULA);
+        SolicitudConsumo solicitud1 = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.LIBRO);
+        SolicitudConsumo solicitud2 = new SolicitudConsumo(EstadoSolicitud.APROBADA, new java.util.Date(), TipoContenido.PELICULA);
         usuario.agregar(solicitud1);
         assertTrue(usuario.editar(0, solicitud2));
     }
@@ -118,7 +118,7 @@ public class UsuarioTest {
     @Test
     public void eliminarSolicitudValida() {
 
-        SolicitudConsumo solicitud = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.VIDEOJUEGO);
+        SolicitudConsumo solicitud = new SolicitudConsumo(EstadoSolicitud.PENDIENTE, new java.util.Date(), TipoContenido.VIDEOJUEGO);
         usuario.agregar(solicitud);
         assertNotNull(usuario.eliminar(0));
         assertEquals(0, usuario.getCantidadSolicitudes());
@@ -129,7 +129,7 @@ public class UsuarioTest {
     @Test
     public void actualizarEstadoSolicitud() {
 
-        SolicitudConsumo solicitud = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE,
+        SolicitudConsumo solicitud = new SolicitudConsumo(EstadoSolicitud.PENDIENTE,
                 new java.util.Date(),
                 TipoContenido.SERIE
         );
@@ -143,12 +143,12 @@ public class UsuarioTest {
     @Test
     public void testEqualsYHashCode() {
 
-        Cuenta cuenta1 = new Cuenta(1, "antonio@uce.edu.ec", "1234", new java.util.Date());
-        Cuenta cuenta2 = new Cuenta(99, "antonio@uce.edu.ec", "abcd", new java.util.Date());
+        Cuenta cuenta1 = new Cuenta("antonio@uce.edu.ec", "1234", new java.util.Date());
+        Cuenta cuenta2 = new Cuenta("antonio@uce.edu.ec", "abcd", new java.util.Date());
 
-        Usuario usuario1 = new Usuario("Antonio", 1, cuenta1);
-        Usuario usuario2 = new Usuario("Antonio", 20, cuenta2);
-        Usuario usuario3 = new Usuario("Pedro", 1);
+        Usuario usuario1 = new Usuario("Antonio",  cuenta1);
+        Usuario usuario2 = new Usuario("Antonio",  cuenta2);
+        Usuario usuario3 = new Usuario("Pedro");
 
         assertEquals(usuario1, usuario2);
         assertEquals(usuario1.hashCode(), usuario2.hashCode());
@@ -166,13 +166,13 @@ public class UsuarioTest {
     @Test
     void crudGenericoGestionaSolicitudesPorObjetoYPorIndice() {
         IAdminCrud crud = usuario;
-        SolicitudConsumo primera = new SolicitudConsumo(1, EstadoSolicitud.PENDIENTE,
+        SolicitudConsumo primera = new SolicitudConsumo(EstadoSolicitud.PENDIENTE,
                 new Date(), TipoContenido.LIBRO, "Dune");
-        SolicitudConsumo segunda = new SolicitudConsumo(2, EstadoSolicitud.PENDIENTE,
+        SolicitudConsumo segunda = new SolicitudConsumo(EstadoSolicitud.PENDIENTE,
                 new Date(), TipoContenido.SERIE, "Dark");
-        SolicitudConsumo editada = new SolicitudConsumo(3, EstadoSolicitud.PENDIENTE,
+        SolicitudConsumo editada = new SolicitudConsumo(EstadoSolicitud.PENDIENTE,
                 new Date(), TipoContenido.PELICULA, "Interestelar");
-        SolicitudConsumo otra = new SolicitudConsumo(4, EstadoSolicitud.PENDIENTE,
+        SolicitudConsumo otra = new SolicitudConsumo(EstadoSolicitud.PENDIENTE,
                 new Date(), TipoContenido.VIDEOJUEGO, "Zelda");
 
         assertTrue(crud.agregar(primera));

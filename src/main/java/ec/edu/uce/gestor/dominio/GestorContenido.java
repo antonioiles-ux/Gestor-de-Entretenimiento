@@ -18,7 +18,8 @@ public class GestorContenido implements IAdminCrud {
     public static final int TAMANIO_INICIAL_ARREGLO = 50;
 
     //ATRIBUTO
-    private int idGestor;
+    private static int contador = 1;
+    private final int idGestor;
 
     // RELACIÓN: AGREGACIÓN (Catálogo polimórfico de contenidos)
     private Contenido[] catalogo;
@@ -33,8 +34,7 @@ public class GestorContenido implements IAdminCrud {
     }
 
     public GestorContenido(int idGestor) {
-
-        this.idGestor = idGestor;
+        this.idGestor = contador++;
         this.catalogo = new Contenido[TAMANIO_INICIAL_ARREGLO];
         this.cantidadContenidos = 0;
         this.usuarios = new Usuario[TAMANIO_INICIAL_ARREGLO];
@@ -43,14 +43,6 @@ public class GestorContenido implements IAdminCrud {
 
     public int getIdGestor() {
         return idGestor;
-    }
-
-    public boolean setIdGestor(int idGestor) {
-        if (idGestor <= 0) {
-            return false;
-        }
-        this.idGestor = idGestor;
-        return true;
     }
 
     // Métodos del Diagrama de Clases
@@ -277,8 +269,8 @@ public class GestorContenido implements IAdminCrud {
     /**
      * Sobrecarga: crea un usuario a partir de sus datos y lo agrega al sistema.
      */
-    public boolean agregarUsuario(String nombreCompleto, int idUsuario) {
-        Usuario nuevo = new Usuario(nombreCompleto, idUsuario);
+    public boolean agregarUsuario(String nombreCompleto) {
+        Usuario nuevo = new Usuario(nombreCompleto);
         return agregarUsuario(nuevo);
     }
 
