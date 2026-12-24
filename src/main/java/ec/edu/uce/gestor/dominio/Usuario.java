@@ -156,15 +156,17 @@ public class Usuario implements IAdminCrud {
     @Override
     public boolean agregar(Object o) {
 
-        if (o == null || existe(o)) {
+        if (!(o instanceof SolicitudConsumo solicitud)
+                || existe(solicitud)) {
             return false;
         }
 
-        SolicitudConsumo solicitud = (SolicitudConsumo) o;
-
         solicitud.setSolicitante(this);
 
-        solicitudes = Arrays.copyOf(solicitudes, cantidadSolicitudes + 1);
+        solicitudes = Arrays.copyOf(
+                solicitudes, cantidadSolicitudes + 1
+        );
+
         solicitudes[cantidadSolicitudes] = solicitud;
         cantidadSolicitudes++;
 
